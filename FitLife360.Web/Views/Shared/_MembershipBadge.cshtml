@@ -1,0 +1,6 @@
+@model MembershipRow
+@{
+    var text = MembershipRules.Describe(Model.Status, Model.StartsOn, Model.EndsOn, MembershipRules.Today);
+    var css = text == "Active" ? "text-bg-success" : text == "Starts soon" ? "text-bg-info" : Model.Status == MembershipStatus.Requested ? "text-bg-warning" : "text-bg-secondary";
+}
+<span>@FitnessHtmlExtensions.Badge(css, text)</span>

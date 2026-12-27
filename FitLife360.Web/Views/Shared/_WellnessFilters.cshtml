@@ -1,0 +1,16 @@
+@model FitLife360.Core.Wellness.WellnessCriteria
+@using FitLife360.Core.Enums
+@using FitLife360.Web.Infrastructure
+<form method="get" role="search" class="card card-body mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label" for="Query">Search</label>
+            <input id="Query" name="Query" type="search" maxlength="100" value="@Model.Query" class="form-control" placeholder="Title or keyword" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="Type">Type</label>
+            @Html.DropDownListFor(m => m.Type, FitnessHtmlExtensions.Options<WellnessContentType>(), "All", new { @class = "form-select" })
+        </div>
+        <div class="col-md-2 d-grid"><button class="btn btn-success" type="submit">Search</button></div>
+    </div>
+</form>

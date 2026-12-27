@@ -1,0 +1,32 @@
+@model WorkoutLibraryViewModel
+@{ var c = Model.Criteria; }
+<section class="py-5">
+    <div class="container">
+        <span class="badge rounded-pill fl-badge mb-2">Fitness</span>
+        <h1 class="display-6 fw-bold mb-2">Workout plans</h1>
+        <p class="text-secondary mb-4">Day-by-day plans from FitLife360 and approved trainers.</p>
+        @Html.Partial("_WorkoutFilters", c)
+
+        @if (Model.Results.TotalCount == 0)
+        {
+            <div class="alert alert-light border">@(string.IsNullOrEmpty(c.Query) && c.Goal == null && c.Difficulty == null ? "No workout plans are published yet." : "No workout plans matched. Try another goal or level.")</div>
+        }
+        <div class="row g-4">
+            @foreach (var plan in Model.Results.Items)
+            {
+                <div class="col-sm-6 col-lg-4">
+                    <article class="card h-100 fl-feature-card">
+                        <div class="card-body d-flex flex-column">
+                            <div class="small text-success mb-1">@EnumText.Of(plan.Goal)</div>
+                            <h2 class="h5 fw-semibold">@Html.ActionLink(plan.Name, "Details", new { id = plan.Slug }, new { @class = "text-decoration-none text-body" })</h2>
+                            <p class="small text-secondary">@FitnessHtmlExtensions.Excerpt(plan.Description)</p>
+                            <p class="small mt-auto mb-0">@plan.Difficulty · @plan.DurationWeeks @(plan.DurationWeeks == 1 ? "week" : "weeks") · @plan.DaysPerWeek @(plan.DaysPerWeek == 1 ? "day" : "days") a week</p>
+                            <p class="small text-secondary mb-0">By @(plan.Trainer == null ? "FitLife360" : plan.Trainer.DisplayName)</p>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+        @Html.Pager(Model.Results, "plan", "plans", p => Url.Action("Index", new { c.Query, c.Goal, c.Difficulty, page = p }))
+    </div>
+</section>

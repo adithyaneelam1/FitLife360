@@ -1,0 +1,17 @@
+@{
+    var success = TempData[AppControllerBase.SuccessMessageKey] as string;
+    var error = TempData[AppControllerBase.ErrorMessageKey] as string;
+}
+@if (!string.IsNullOrEmpty(success) || !string.IsNullOrEmpty(error))
+{
+    <div class="container pt-4">
+        @if (!string.IsNullOrEmpty(success))
+        {
+            <div class="alert alert-success mb-0" role="status">@success</div>
+        }
+        @if (!string.IsNullOrEmpty(error))
+        {
+            <div class="alert alert-danger mb-0" role="alert">@error</div>
+        }
+    </div>
+}

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{D0D6A518-ECE6-4BB0-BABF-0AF3B1E0F88B}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>FitLife360.Core</RootNamespace>
+    <AssemblyName>FitLife360.Core</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Core" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Common\OperationResult.cs" />
+    <Compile Include="Common\PagedResult.cs" />
+    <Compile Include="Foods\ReferenceReadModels.cs" />
+    <Compile Include="Dashboard\AdminDashboardSummary.cs" />
+    <Compile Include="Entities\Foods\FoodAuditEntry.cs" />
+    <Compile Include="Foods\FoodInputs.cs" />
+    <Compile Include="Foods\FoodPublishing.cs" />
+    <Compile Include="Foods\FoodReadModels.cs" />
+    <Compile Include="Foods\FoodImageModels.cs" />
+    <Compile Include="Foods\FoodEditorModels.cs" />
+    <Compile Include="Foods\FoodAssistantModels.cs" />
+    <Compile Include="Interfaces\IFoodServices.cs" />
+    <Compile Include="Interfaces\IAiServices.cs" />
+    <Compile Include="Ai\AiModels.cs" />
+    <Compile Include="Ai\AiSettings.cs" />
+    <Compile Include="Ai\AiLanguages.cs" />
+    <Compile Include="Interfaces\IFoodImageServices.cs" />
+    <Compile Include="Security\Actor.cs" />
+    <Compile Include="Entities\BaseEntity.cs" />
+    <Compile Include="Entities\Fitness\Exercise.cs" />
+    <Compile Include="Entities\Fitness\Gym.cs" />
+    <Compile Include="Entities\Fitness\GymMembership.cs" />
+    <Compile Include="Entities\Fitness\GymMembershipPlan.cs" />
+    <Compile Include="Entities\Fitness\Trainer.cs" />
+    <Compile Include="Entities\Fitness\WorkoutPlan.cs" />
+    <Compile Include="Entities\Fitness\WorkoutPlanExercise.cs" />
+    <Compile Include="Enums\FitnessEnums.cs" />
+    <Compile Include="Fitness\FitnessInputs.cs" />
+    <Compile Include="Fitness\FitnessModels.cs" />
+    <Compile Include="Entities\Wellness\WellnessContent.cs" />
+    <Compile Include="Entities\Wellness\YogaBooking.cs" />
+    <Compile Include="Entities\Wellness\YogaClass.cs" />
+    <Compile Include="Enums\WellnessEnums.cs" />
+    <Compile Include="Wellness\WellnessInputs.cs" />
+    <Compile Include="Enums\TrackingEnums.cs" />
+    <Compile Include="Entities\Tracking\TrackingEntities.cs" />
+    <Compile Include="Tracking\TrackingInputs.cs" />
+    <Compile Include="Tracking\TrackingModels.cs" />
+    <Compile Include="Enums\DietEnums.cs" />
+    <Compile Include="Entities\Diet\DietEntities.cs" />
+    <Compile Include="Diet\DietInputs.cs" />
+    <Compile Include="Diet\DietModels.cs" />
+    <Compile Include="Wellness\WellnessModels.cs" />
+    <Compile Include="Entities\Foods\Food.cs" />
+    <Compile Include="Entities\Foods\FoodCategory.cs" />
+    <Compile Include="Entities\Foods\FoodCategoryTranslation.cs" />
+    <Compile Include="Entities\Foods\FoodHealthNote.cs" />
+    <Compile Include="Entities\Foods\FoodImage.cs" />
+    <Compile Include="Entities\Foods\FoodName.cs" />
+    <Compile Include="Entities\Foods\FoodReference.cs" />
+    <Compile Include="Entities\Foods\FoodVariety.cs" />
+    <Compile Include="Entities\Nutrition\Nutrient.cs" />
+    <Compile Include="Entities\Nutrition\NutrientValue.cs" />
+    <Compile Include="Entities\Nutrition\NutritionProfile.cs" />
+    <Compile Include="Entities\Nutrition\NutritionProfileHistoryEntry.cs" />
+    <Compile Include="Entities\Reference\Language.cs" />
+    <Compile Include="Entities\Reference\Source.cs" />
+    <Compile Include="Enums\AccountStatus.cs" />
+    <Compile Include="Enums\FoodEnums.cs" />
+    <Compile Include="Interfaces\IAdminDashboardService.cs" />
+    <Compile Include="Interfaces\IAdminSetupService.cs" />
+    <Compile Include="Interfaces\IRepository.cs" />
+    <Compile Include="Interfaces\IUnitOfWork.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FitLife360.Common\FitLife360.Common.csproj">
+      <Project>{D97B44A7-57A8-4139-9DBA-E138F1BBF9CB}</Project>
+      <Name>FitLife360.Common</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

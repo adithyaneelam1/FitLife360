@@ -1,0 +1,54 @@
+@model FitLife360.Core.Entities.Fitness.WorkoutPlan
+<section class="py-5">
+    <div class="container">
+        <p class="small"><a href="@Url.Action("Index")">Workout plans</a></p>
+        <h1 class="display-6 fw-bold mb-2">@Model.Name</h1>
+        <p class="text-secondary">
+            By
+            @if (Model.Trainer == null)
+            {
+                <text>FitLife360</text>
+            }
+            else
+            {
+                @Html.ActionLink(Model.Trainer.DisplayName, "Details", "Trainers", new { id = Model.Trainer.Slug }, null)
+            }
+        </p>
+        <p>
+            <span class="badge fl-badge">@EnumText.Of(Model.Goal)</span>
+            <span class="badge fl-badge">@Model.Difficulty</span>
+            <span class="badge fl-badge">@Model.DurationWeeks @(Model.DurationWeeks == 1 ? "week" : "weeks")</span>
+            <span class="badge fl-badge">@Model.DaysPerWeek @(Model.DaysPerWeek == 1 ? "day" : "days") a week</span>
+        </p>
+        <p class="fl-prewrap">@Model.Description</p>
+        @if (Request.IsAuthenticated)
+        {
+            <p><a class="btn btn-outline-success" href="@Url.Action("Create", "WorkoutLog", new { planId = Model.Id })">Log this workout</a></p>
+        }
+        @foreach (var day in Model.Exercises.GroupBy(e => e.DayNumber).OrderBy(g => g.Key))
+        {
+            <section class="card fl-feature-card mb-3" aria-labelledby="day-@day.Key">
+                <div class="card-body pb-0"><h2 id="day-@day.Key" class="h5 fw-semibold">Day @day.Key</h2></div>
+                <ol class="list-group list-group-flush list-group-numbered">
+                    @foreach (var row in day.OrderBy(e => e.SortOrder))
+                    {
+                        <li class="list-group-item d-flex gap-2">
+                            <div>
+                                @if (row.Exercise.IsPublished)
+                                {
+                                    @Html.ActionLink(row.Exercise.Name, "Details", "Exercises", new { id = row.Exercise.Slug }, new { @class = "fw-semibold" })
+                                }
+                                else
+                                {
+                                    <span class="fw-semibold">@row.Exercise.Name</span>
+                                }
+                                @Html.Partial("_WorkoutTarget", row)
+                            </div>
+                        </li>
+                    }
+                </ol>
+            </section>
+        }
+        <p class="small text-secondary">Warm up first, and stop if you feel pain or dizziness. Ask a doctor before you start if you have an injury, a health condition or are pregnant.</p>
+    </div>
+</section>

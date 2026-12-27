@@ -1,0 +1,77 @@
+@using FitLife360.Services.Imports
+@model FoodImportViewModel
+@{
+    ViewBag.Breadcrumbs = new[] { new Breadcrumb("Food encyclopedia"), new Breadcrumb("Foods", Url.Action("Index", "Foods")), new Breadcrumb("Import") };
+    var report = Model.Report;
+}
+
+@section PageActions {
+    @if (Model.ImportableCount > 0)
+    {
+        <button type="button" class="btn btn-success fl-btn-tall" data-bs-toggle="modal" data-bs-target="#confirm-import">Import @DisplayNames.Plural(Model.ImportableCount, "food", "foods")</button>
+    }
+}
+
+<section class="fl-card mb-3" aria-label="Import summary">
+    <h2 class="h5">@Model.DatasetName <span class="text-secondary fw-normal">(version @Model.DatasetVersion)</span></h2>
+    <p class="mb-2">This is a preview. Nothing is saved until you confirm the import.</p>
+    <ul class="mb-0">
+        <li>Foods are created as <strong>Draft</strong>. Nutrition and health notes are created as <strong>Unverified</strong>.</li>
+        <li>A different Admin must verify the nutrition, and each food needs a credited image before it can be published.</li>
+        <li>Blocked foods are skipped, so existing foods are never duplicated.</li>
+        @if (report.NewSources.Count > 0)
+        {
+            <li>These cited sources will be added: <strong>@string.Join(", ", report.NewSources)</strong>.</li>
+        }
+    </ul>
+</section>
+
+<section class="fl-card fl-card-flush" aria-label="Foods in the dataset">
+    <div class="table-responsive">
+        <table class="table fl-table align-middle mb-0">
+            <thead>
+                <tr><th scope="col">Food</th><th scope="col">Category</th><th scope="col">Nutrition source</th><th scope="col">Result</th><th scope="col">Findings</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var food in report.Foods)
+                {
+                    var blocked = food.Readiness == FoodImportReadiness.Blocked;
+                    <tr>
+                        <td class="fw-semibold">@food.Name</td>
+                        <td>@food.CategoryName</td>
+                        <td class="small">@(food.Prepared == null || food.Prepared.Nutrition == null ? "Not resolved" : food.Prepared.Nutrition.SourceReference)</td>
+                        <td><span class="fl-pill @(blocked ? "fl-pill-warn" : "fl-role-member")">@(blocked ? "Skipped" : "Will import")</span></td>
+                        <td class="small" style="min-width: 280px">
+                            @if (food.Issues.Count == 0)
+                            {
+                                <span class="text-secondary">None</span>
+                            }
+                            else
+                            {
+                                <ul class="mb-0 ps-3">
+                                    @foreach (var issue in food.Issues.Where(i => !blocked || i.Level == FoodImportIssueLevel.Blocked))
+                                    {
+                                        <li>@issue.Message</li>
+                                    }
+                                </ul>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@if (Model.ImportableCount > 0)
+{
+    @Html.Partial("_ConfirmModal", new ConfirmModalModel
+    {
+        Id = "confirm-import",
+        Title = "Import starter foods?",
+        Message = DisplayNames.Plural(Model.ImportableCount, "food", "foods") + " will be added as unpublished drafts for review.",
+        ActionUrl = Url.Action("Import"),
+        ConfirmText = "Import as drafts",
+        ConfirmCssClass = "btn-success"
+    })
+}

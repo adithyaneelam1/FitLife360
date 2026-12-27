@@ -1,0 +1,119 @@
+@model WorkoutPlanEditorViewModel
+@{
+    var plan = Model.Plan;
+    var version = Model.RowVersion;
+}
+<section class="py-5">
+    <div class="container">
+        <p class="small"><a href="@Url.Action("Index")">Manage workout plans</a></p>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+            <h1 class="h2 fw-bold mb-0">@ViewBag.Title</h1>
+            @if (plan != null)
+            {
+                @FitnessHtmlExtensions.Badge(plan.IsPublished ? "text-bg-success" : "text-bg-secondary", plan.IsPublished ? "Published" : "Draft")
+                <div class="ms-md-auto d-flex flex-wrap gap-2">
+                    @if (plan.IsPublished)
+                    {
+                        <a class="btn btn-outline-secondary" href="@Url.Action("Details", "Workouts", new { id = plan.Slug })">Public page</a>
+                    }
+                    else
+                    {
+                        <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#delete-plan">Delete</button>
+                    }
+                    <form method="post" action="@Url.Action("SetPublished", new { id = plan.Id })">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="published" value="@(plan.IsPublished ? "false" : "true")" />
+                        <input type="hidden" name="rowVersion" value="@version" />
+                        <button class="btn btn-success" type="submit">@(plan.IsPublished ? "Unpublish" : "Publish")</button>
+                    </form>
+                </div>
+            }
+        </div>
+        @Html.FormErrors()
+        <div class="row g-4">
+            <div class="@(plan == null ? "col-lg-8" : "col-lg-5")">
+                <form method="post" action="@(plan == null ? Url.Action("Create") : Url.Action("Edit", new { id = plan.Id }))" class="card card-body fl-feature-card" novalidate>
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(m => m.Input.RowVersion)
+                    <h2 class="h5 fw-semibold mb-3">Plan details</h2>
+                    <div class="row g-3">
+                        @Html.FieldFor(m => m.Input.Name, "col-12")
+                        @Html.FieldFor(m => m.Input.Description, "col-12", rows: 5)
+                        @Html.SelectFieldFor(m => m.Input.Goal, FitnessHtmlExtensions.Options<WorkoutGoal>(), "col-sm-6")
+                        @Html.SelectFieldFor(m => m.Input.Difficulty, FitnessHtmlExtensions.Options<DifficultyLevel>(), "col-sm-6")
+                        @Html.FieldFor(m => m.Input.DurationWeeks, "col-sm-6", "number")
+                        @Html.FieldFor(m => m.Input.DaysPerWeek, "col-sm-6", "number")
+                    </div>
+                    <div class="text-end mt-4"><button class="btn btn-success" type="submit">@(plan == null ? "Create plan" : "Save details")</button></div>
+                </form>
+            </div>
+            @if (plan != null)
+            {
+                <div class="col-lg-7">
+                    @if (plan.IsPublished)
+                    {
+                        <div class="alert alert-info">Unpublish the plan to change its exercises.</div>
+                    }
+                    @for (var day = 1; day <= plan.DaysPerWeek; day++)
+                    {
+                        var rows = plan.Exercises.Where(e => e.DayNumber == day).OrderBy(e => e.SortOrder).ToList();
+                        <section class="card fl-feature-card mb-3">
+                            <div class="card-body pb-2"><h2 class="h6 fw-semibold mb-0">Day @day</h2></div>
+                            <ul class="list-group list-group-flush">
+                                @if (rows.Count == 0)
+                                {
+                                    <li class="list-group-item text-secondary">No exercises yet.</li>
+                                }
+                                @foreach (var row in rows)
+                                {
+                                    <li class="list-group-item d-flex align-items-start gap-2">
+                                        <div class="me-auto"><span class="fw-semibold">@row.Exercise.Name</span>@Html.Partial("_WorkoutTarget", row)</div>
+                                        @if (!plan.IsPublished)
+                                        {
+                                            <form method="post" action="@Url.Action("RemoveExercise", new { id = plan.Id })">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="rowId" value="@row.Id" />
+                                                <input type="hidden" name="rowVersion" value="@version" />
+                                                <button class="btn btn-sm btn-outline-danger" type="submit">Remove<span class="visually-hidden"> @row.Exercise.Name</span></button>
+                                            </form>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        </section>
+                    }
+                    @if (!plan.IsPublished)
+                    {
+                        if (!Model.ExerciseOptions.Any())
+                        {
+                            <div class="alert alert-light border">The exercise library is empty. An Admin has to publish exercises before you can add them.</div>
+                        }
+                        else
+                        {
+                            <form method="post" action="@Url.Action("AddExercise", new { id = plan.Id })" class="card card-body fl-feature-card" novalidate>
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="rowVersion" value="@version" />
+                                <h2 class="h5 fw-semibold mb-3">Add an exercise</h2>
+                                <div class="row g-3">
+                                    @Html.SelectFieldFor(m => m.NewExercise.ExerciseId, Model.ExerciseOptions, "col-sm-8")
+                                    @Html.FieldFor(m => m.NewExercise.DayNumber, "col-sm-4", "number")
+                                    @Html.FieldFor(m => m.NewExercise.Sets, "col-6", "number")
+                                    @Html.FieldFor(m => m.NewExercise.Reps, "col-6", hint: "10 or 8-12")
+                                    @Html.FieldFor(m => m.NewExercise.DurationSeconds, "col-6", "number", "Instead of reps")
+                                    @Html.FieldFor(m => m.NewExercise.RestSeconds, "col-6", "number")
+                                    @Html.FieldFor(m => m.NewExercise.Notes, "col-12")
+                                </div>
+                                <div class="text-end mt-3"><button class="btn btn-outline-success" type="submit">Add exercise</button></div>
+                            </form>
+                        }
+                    }
+                </div>
+            }
+        </div>
+        @if (plan != null && !plan.IsPublished)
+        {
+            @Html.Partial("~/Areas/Admin/Views/Shared/_ConfirmModal.cshtml", new ConfirmModalModel { Id = "delete-plan", Title = "Delete plan", Message = "Delete “" + plan.Name + "” and its days? This cannot be undone.", ConfirmText = "Delete", ActionUrl = Url.Action("Delete", new { id = plan.Id, rowVersion = version }) })
+        }
+    </div>
+</section>
+@section scripts { @Scripts.Render("~/bundles/jqueryval") }

@@ -1,0 +1,28 @@
+@model FitLife360.Core.Common.PagedResult<WorkoutLog>
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+            <h1 class="h2 fw-bold mb-0 me-auto">Workout log</h1>
+            <a class="btn btn-success" href="@Url.Action("Create")">Log a workout</a>
+        </div>
+        @Html.Partial("_TrackingNav")
+        @if (Model.TotalCount == 0)
+        {
+            <div class="alert alert-light border">No workouts yet. Find ideas in the <a href="@Url.Action("Index", "Workouts")">workout plans</a> and the <a href="@Url.Action("Index", "Exercises")">exercise library</a>.</div>
+        }
+        <div class="list-group">
+            @foreach (var log in Model.Items)
+            {
+                <a class="list-group-item list-group-item-action d-flex flex-wrap gap-3" href="@Url.Action("Edit", new { id = log.Id })">
+                    <span class="me-auto">
+                        <span class="fw-semibold">@log.Title</span>
+                        <span class="d-block small text-secondary">@FitnessHtmlExtensions.Date(log.LoggedOn)@(log.Notes == null ? "" : " · " + FitnessHtmlExtensions.Excerpt(log.Notes))</span>
+                    </span>
+                    <span>@log.DurationMinutes min</span>
+                    <span class="text-success">Edit</span>
+                </a>
+            }
+        </div>
+        @Html.Pager(Model, "workout", "workouts", p => Url.Action("Index", new { page = p }))
+    </div>
+</section>

@@ -1,0 +1,39 @@
+@model DirectoryViewModel<FitLife360.Core.Entities.Fitness.Trainer>
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap align-items-end gap-3 mb-4">
+            <div class="me-auto">
+                <span class="badge rounded-pill fl-badge mb-2">Fitness</span>
+                <h1 class="display-6 fw-bold mb-2">Find a trainer</h1>
+                <p class="text-secondary mb-0">Every profile listed here was reviewed before it was published.</p>
+            </div>
+            <a class="btn btn-outline-success" href="@Url.Action("Index", "TrainerProfile")">Become a trainer</a>
+        </div>
+
+        @Html.Partial("_DirectorySearch", Tuple.Create(Model.Query, Model.City, Model.Cities, "Name or specialty"))
+
+        @if (Model.Results.TotalCount == 0)
+        {
+            <div class="alert alert-light border">@(string.IsNullOrEmpty(Model.Query) && string.IsNullOrEmpty(Model.City) ? "No trainers are listed yet." : "No trainers matched your search. Try another name, specialty or city.")</div>
+        }
+        <div class="row g-4">
+            @foreach (var trainer in Model.Results.Items)
+            {
+                <div class="col-sm-6 col-lg-4">
+                    <article class="card h-100 fl-feature-card">
+                        <div class="card-body">
+                            <div class="small text-success mb-1">@trainer.City</div>
+                            <h2 class="h5 fw-semibold">@Html.ActionLink(trainer.DisplayName, "Details", new { id = trainer.Slug }, new { @class = "text-decoration-none text-body" })</h2>
+                            <p class="mb-1">@trainer.Specialties</p>
+                            @if (trainer.YearsOfExperience > 0)
+                            {
+                                <p class="small text-secondary mb-0">@trainer.YearsOfExperience @(trainer.YearsOfExperience == 1 ? "year" : "years") of experience</p>
+                            }
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+        @Html.Pager(Model.Results, "trainer", "trainers", p => Url.Action("Index", new { q = Model.Query, city = Model.City, page = p }))
+    </div>
+</section>

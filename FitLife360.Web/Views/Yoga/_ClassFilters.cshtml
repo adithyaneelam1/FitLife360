@@ -1,0 +1,28 @@
+@model YogaClassCriteria
+<form method="get" role="search" class="card card-body mb-4">
+    <input type="hidden" name="Instructor" value="@Model.Instructor" />
+    <div class="row g-3 align-items-end">
+        <div class="col-lg-4">
+            <label class="form-label" for="Query">Search</label>
+            <input id="Query" name="Query" type="search" maxlength="100" value="@Model.Query" class="form-control" placeholder="Class, instructor or place" />
+        </div>
+        <div class="col-6 col-lg-2">
+            <label class="form-label" for="Style">Style</label>
+            @Html.DropDownListFor(m => m.Style, FitnessHtmlExtensions.Options<YogaStyle>(), "All", new { @class = "form-select" })
+        </div>
+        <div class="col-6 col-lg-2">
+            <label class="form-label" for="Difficulty">Level</label>
+            @Html.DropDownListFor(m => m.Difficulty, FitnessHtmlExtensions.Options<DifficultyLevel>(), "All", new { @class = "form-select" })
+        </div>
+        <div class="col-6 col-lg-2">
+            <label class="form-label" for="Online">Where</label>
+            <select id="Online" name="Online" class="form-select">
+                <option value="">Anywhere</option>
+                <option value="true" selected="@(Model.Online == true)">Online</option>
+                <option value="false" selected="@(Model.Online == false)">In person</option>
+            </select>
+        </div>
+        <div class="col-6 col-lg-2 d-grid"><button class="btn btn-success" type="submit">Search</button></div>
+    </div>
+    <div class="mt-3 small"><a href="@Request.Path">Clear filters</a></div>
+</form>

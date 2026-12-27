@@ -1,0 +1,152 @@
+﻿@model FoodEditorViewModel
+@{
+    var d = Model.Data;
+    var form = Model.NameForm;
+    var editing = form.NameId.HasValue;
+    var editingRow = editing ? d.Names.FirstOrDefault(n => n.Id == form.NameId) : null;
+}
+
+<div class="row g-3">
+    <div class="col-xl-8">
+        <section class="fl-card fl-card-flush" aria-labelledby="names-h">
+            <div class="p-3 p-md-4 pb-2">
+                <h2 id="names-h" class="fl-card-title mb-1">Names</h2>
+                <p class="small text-secondary mb-0">One primary name per language is shown publicly; extra names (regional or alternative) and Latin spellings help search.</p>
+            </div>
+            <div class="table-responsive">
+                <table class="table fl-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Language</th>
+                            <th scope="col">Name</th>
+                            <th scope="col">Latin spelling (for search)</th>
+                            <th scope="col">Primary</th>
+                            <th scope="col" class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var n in d.Names)
+                        {
+                            <tr>
+                                <td class="text-nowrap">
+                                    @if (!string.IsNullOrEmpty(n.NativeLanguageName) && n.NativeLanguageName != n.LanguageName)
+                                    {
+                                        <span lang="@n.LanguageCode">@n.NativeLanguageName</span><text> · </text>
+                                    }
+                                    @n.LanguageName
+                                </td>
+                                <td lang="@n.LanguageCode" class="@(n.IsPrimary ? "fw-semibold" : null)">@n.Name</td>
+                                <td class="text-secondary">@(string.IsNullOrEmpty(n.Transliteration) ? "—" : n.Transliteration)</td>
+                                <td>
+                                    @if (n.IsPrimary)
+                                    {
+                                        <span class="fl-pill fl-role-member">Primary</span>
+                                    }
+                                    else if (!Model.IsArchived && n.LanguageCode != "en")
+                                    {
+                                        <form method="post" action="@Url.Action("MakePrimaryName", new { id = d.Id, nameId = n.Id })" class="m-0">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary fl-btn-tall">Make primary<span class="visually-hidden"> @n.Name</span></button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="small text-secondary">Alternative</span>
+                                    }
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    @if (n.IsMainName)
+                                    {
+                                        <span class="small text-secondary">Main name · <a href="@Url.Action("Edit", new { id = d.Id })">edit on Overview</a></span>
+                                    }
+                                    else if (!Model.IsArchived)
+                                    {
+                                        <a class="btn btn-link fw-semibold fl-btn-tall" href="@Url.Action("Names", new { id = d.Id, edit = n.Id })#name-form">Edit<span class="visually-hidden"> @n.Name</span></a>
+                                        <button type="button" class="btn btn-link text-danger fw-semibold fl-btn-tall" data-bs-toggle="modal" data-bs-target="#removeName@(n.Id)">Remove<span class="visually-hidden"> @n.Name</span></button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-xl-4">
+        <form id="name-form" method="post" action="@Url.Action("SaveName", new { id = d.Id })" class="fl-card" novalidate aria-labelledby="name-form-h">
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.NameForm.NameId)
+            @if (editing)
+            {
+                @Html.HiddenFor(m => m.NameForm.RowVersion)
+            }
+            <h2 id="name-form-h" class="fl-card-title mb-3">@(editing ? "Edit name" : "Add a name")</h2>
+            @Html.FormErrors()
+            @Html.Partial("_ConcurrencyAlert", Model)
+
+            <fieldset class="d-flex flex-column gap-3" @(Model.IsArchived ? "disabled" : null)>
+                <div>
+                    <label class="form-label fw-semibold" for="NameForm_LanguageId">Language</label>
+                    @if (editing)
+                    {
+                        @Html.HiddenFor(m => m.NameForm.LanguageId)
+                        <span class="fl-readonly-field" id="NameForm_LanguageId">@(editingRow != null ? editingRow.LanguageName : "")</span>
+                        <div class="form-text">A name’s language can’t be changed. Remove it and add it again instead.</div>
+                    }
+                    else
+                    {
+                        <select class="form-select" id="NameForm_LanguageId" name="NameForm.LanguageId" data-val="true" data-val-required="Choose a language.">
+                            <option value="">Choose…</option>
+                            @foreach (var l in d.Languages)
+                            {
+                                <option value="@l.Id" @(form.LanguageId == l.Id ? "selected" : null)>@(l.Code == "en" ? l.Name + " (alternative name)" : (string.IsNullOrEmpty(l.NativeName) || l.NativeName == l.Name ? l.Name : l.NativeName + " · " + l.Name))</option>
+                            }
+                        </select>
+                        @Html.ValidationMessageFor(m => m.NameForm.LanguageId, "", new { @class = "text-danger small" })
+                    }
+                </div>
+                <div>
+                    @Html.LabelFor(m => m.NameForm.Name, new { @class = "form-label fw-semibold" })
+                    <div class="form-text mt-0 mb-1">Required · in the language’s own script · max 200</div>
+                    @Html.TextBoxFor(m => m.NameForm.Name, new { @class = "form-control", maxlength = "200", autocomplete = "off" })
+                    @Html.ValidationMessageFor(m => m.NameForm.Name, "", new { @class = "text-danger small" })
+                </div>
+                <div>
+                    @Html.LabelFor(m => m.NameForm.Transliteration, new { @class = "form-label fw-semibold" })
+                    <div class="form-text mt-0 mb-1">Optional · lets people search “kela” or “aratipandu”</div>
+                    @Html.TextBoxFor(m => m.NameForm.Transliteration, new { @class = "form-control", maxlength = "200", autocomplete = "off", lang = "en" })
+                    @Html.ValidationMessageFor(m => m.NameForm.Transliteration, "", new { @class = "text-danger small" })
+                </div>
+                <div class="form-check d-flex align-items-center gap-2" style="min-height: 44px">
+                    @Html.CheckBoxFor(m => m.NameForm.IsPrimary, new { @class = "form-check-input m-0", style = "width: 1.25rem; height: 1.25rem" })
+                    @Html.LabelFor(m => m.NameForm.IsPrimary, new { @class = "form-check-label" })
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-success fl-btn-tall flex-grow-1">@(editing ? "Save name" : "Add name")</button>
+                    @if (editing)
+                    {
+                        <a class="btn btn-outline-secondary fl-btn-tall" href="@Url.Action("Names", new { id = d.Id })">Cancel</a>
+                    }
+                </div>
+            </fieldset>
+            <p class="small text-secondary mt-3 mb-0">The same name can’t be added twice in one language. Telugu and Hindi names are needed before publishing.</p>
+        </form>
+    </div>
+</div>
+
+@if (!Model.IsArchived)
+{
+    foreach (var n in d.Names.Where(x => !x.IsMainName))
+    {
+        @Html.Partial("_ConfirmModal", new ConfirmModalModel
+        {
+            Id = "removeName" + n.Id,
+            Title = "Remove the " + n.LanguageName + " name “" + n.Name + "”?",
+            Message = n.IsPrimary ? "It is the primary " + n.LanguageName + " name; another " + n.LanguageName + " name (if any) becomes primary." : "It will no longer be found by search.",
+            ActionUrl = Url.Action("RemoveName", new { id = d.Id, nameId = n.Id }),
+            ConfirmText = "Remove",
+            ConfirmCssClass = "btn-danger"
+        })
+    }
+}

@@ -1,0 +1,31 @@
+@model WorkoutLogFormViewModel
+@{ var log = Model.Log; }
+<section class="py-5">
+    <div class="container">
+        <h1 class="h2 fw-bold mb-4">@ViewBag.Title</h1>
+        @Html.Partial("_TrackingNav")
+        <form method="post" action="@(log == null ? Url.Action("Create") : Url.Action("Edit", new { id = log.Id }))" class="card card-body fl-feature-card mb-3" novalidate>
+            @Html.AntiForgeryToken()
+            @Html.FormErrors()
+            @Html.HiddenFor(m => m.Input.RowVersion)
+            <p class="text-secondary">Choose a workout plan, an exercise or both, or enter your own name.</p>
+            <div class="row g-3">
+                @Html.SelectFieldFor(m => m.Input.WorkoutPlanId, Model.Plans, "col-md-6", "None")
+                @Html.SelectFieldFor(m => m.Input.ExerciseId, Model.Exercises, "col-md-6", "None")
+                @Html.FieldFor(m => m.Input.Name, "col-12", hint: "For example Evening walk.")
+                @Html.FieldFor(m => m.Input.LoggedOn, "col-sm-6", "date")
+                @Html.FieldFor(m => m.Input.DurationMinutes, "col-sm-6", "number")
+                @Html.FieldFor(m => m.Input.Notes, "col-12", rows: 3)
+            </div>
+            <div class="text-end mt-3">
+                <a class="btn btn-outline-secondary" href="@Url.Action("Index")">Cancel</a>
+                <button class="btn btn-success" type="submit">Save</button>
+            </div>
+        </form>
+        @if (log != null)
+        {
+            @Html.Partial("_DeleteRecord", new DeleteRecordModel { Message = "Delete “" + log.Title + "” of " + FitnessHtmlExtensions.Date(log.LoggedOn) + "?", ActionUrl = Url.Action("Delete", new { id = log.Id, rowVersion = Convert.ToBase64String(log.RowVersion) }) })
+        }
+    </div>
+</section>
+@section scripts { @Scripts.Render("~/bundles/jqueryval") }

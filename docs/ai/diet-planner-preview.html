@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design preview: Diet Planner | FitLife360</title>
+<!-- Static design preview. Uses the site's own styles; not part of the web project. -->
+<link rel="stylesheet" href="../../FitLife360.Web/Content/bootstrap.css" />
+<link rel="stylesheet" href="../../FitLife360.Web/Content/site.css" />
+<style>
+.pv { background: #0f172a; color: #fff; font-size: .875rem; }
+[data-state] { display: none; }
+body[data-show="new"] [data-state="new"], body[data-show="plan"] [data-state="plan"], body[data-show="replace"] [data-state="replace"],
+body[data-show="shop"] [data-state="shop"], body[data-show="compare"] [data-state="compare"], body[data-show="empty"] [data-state="empty"] { display: block; }
+</style>
+</head>
+<body class="d-flex flex-column min-vh-100" data-show="plan">
+<div class="pv py-2"><div class="container d-flex flex-wrap align-items-center gap-2">
+    <span class="me-auto">Design preview. "Food A" and all numbers are made up.</span>
+    <button class="btn btn-sm btn-outline-light" data-go="new">New plan</button>
+    <button class="btn btn-sm btn-outline-light" data-go="plan">Plan</button>
+    <button class="btn btn-sm btn-outline-light" data-go="replace">Replace a meal</button>
+    <button class="btn btn-sm btn-outline-light" data-go="shop">Shopping list</button>
+    <button class="btn btn-sm btn-outline-light" data-go="compare">Plan and diary</button>
+    <button class="btn btn-sm btn-outline-light" data-go="empty">No foods yet</button>
+</div></div>
+<nav class="navbar fl-navbar"><div class="container"><span class="navbar-brand fw-bold"><span class="fl-brand-mark" aria-hidden="true">360</span> FitLife<span class="text-success">360</span></span><span class="small text-secondary">My fitness › Diet Planner</span></div></nav>
+<main class="flex-grow-1"><section class="py-5"><div class="container">
+
+<div data-state="new">
+    <h1 class="h2 fw-bold mb-4">New meal plan</h1>
+    <div class="row g-4"><div class="col-lg-8"><div class="card card-body fl-feature-card">
+        <div class="row g-3">
+            <div class="col-sm-6"><label class="form-label fw-semibold">Plan</label><select class="form-select"><option>One week</option><option>One day</option></select></div>
+            <div class="col-sm-6"><label class="form-label fw-semibold">First day</label><input type="date" class="form-control" value="2027-01-04" /></div>
+            <div class="col-sm-6"><label class="form-label fw-semibold">Calories a day (kcal)</label><input class="form-control" value="2000" /></div>
+            <div class="col-sm-6"><label class="form-label fw-semibold">Protein a day (g) <span class="text-secondary small fw-normal">(optional)</span></label><input class="form-control" value="70" /></div>
+            <div class="col-sm-6"><label class="form-label fw-semibold">Carbohydrate a day (g) <span class="text-secondary small fw-normal">(optional)</span></label><input class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label fw-semibold">Fat a day (g) <span class="text-secondary small fw-normal">(optional)</span></label><input class="form-control" /></div>
+            <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="c" /><label class="form-check-label" for="c">I am 18 or older, I am not pregnant or breastfeeding, and I have no medical condition or eating disorder that affects what I should eat.</label></div></div>
+        </div><div class="text-end mt-3"><button class="btn btn-success">Create plan</button></div>
+    </div></div>
+    <div class="col-lg-4"><div class="card card-body fl-feature-card"><h2 class="h5 fw-semibold">Your food choices</h2><p class="mb-1">Vegetarian</p><p class="mb-1">No peanuts, no sesame</p><p>1 food left out</p><a href="#">Change</a></div></div></div>
+</div>
+
+<div data-state="plan">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-1"><h1 class="h2 fw-bold mb-0 me-auto">Week of 4 January</h1><a class="btn btn-outline-secondary" href="#">Shopping list</a><a class="btn btn-outline-secondary" href="#">Compare with diary</a><a class="btn btn-outline-secondary" href="#">Edit</a></div>
+    <p class="text-secondary">Vegetarian · No peanuts, no sesame</p>
+    <ul class="nav nav-pills mb-3"><li class="nav-item"><a class="nav-link active" href="#">Mon 4</a></li><li class="nav-item"><a class="nav-link" href="#">Tue 5</a></li><li class="nav-item"><a class="nav-link" href="#">Wed 6</a></li><li class="nav-item"><a class="nav-link" href="#">Thu 7</a></li><li class="nav-item"><a class="nav-link" href="#">Fri 8</a></li><li class="nav-item"><a class="nav-link" href="#">Sat 9</a></li><li class="nav-item"><a class="nav-link" href="#">Sun 10</a></li></ul>
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-lg-3"><div class="card h-100 fl-feature-card"><div class="card-body"><h2 class="h6 text-secondary mb-1">Calories</h2><p class="h4 fw-bold mb-1">1,980 kcal</p><p class="small text-secondary mb-0">Goal 2,000</p></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card h-100 fl-feature-card"><div class="card-body"><h2 class="h6 text-secondary mb-1">Protein</h2><p class="h4 fw-bold mb-1">72 g</p><p class="small text-secondary mb-0">Goal 70</p></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card h-100 fl-feature-card"><div class="card-body"><h2 class="h6 text-secondary mb-1">Carbohydrate</h2><p class="h4 fw-bold mb-1">260 g</p><p class="small text-secondary mb-0">No goal</p></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card h-100 fl-feature-card"><div class="card-body"><h2 class="h6 text-secondary mb-1">Fat</h2><p class="h4 fw-bold mb-1">At least 48 g</p><p class="small text-secondary mb-0">1 food has no value</p></div></div></div>
+    </div>
+    <section class="card fl-feature-card mb-3"><div class="card-body d-flex align-items-center gap-2 pb-0"><h2 class="h5 fw-semibold mb-0">Breakfast</h2><span class="small text-secondary me-auto">480 kcal</span><a class="btn btn-sm btn-outline-secondary" href="#">Replace meal</a><a class="btn btn-sm btn-outline-success" href="#">Add food</a></div>
+        <div class="list-group list-group-flush mt-2"><a class="list-group-item list-group-item-action d-flex gap-2" href="#"><span class="me-auto"><b>Food A</b> (raw), 60 g<span class="d-block small text-secondary">Protein 7 g · Carbs 40 g · Fat Not available</span></span><span>210 kcal</span><span class="text-success">Change</span></a><a class="list-group-item list-group-item-action d-flex gap-2" href="#"><span class="me-auto"><b>Food B</b> (raw), 200 g<span class="d-block small text-secondary">Protein 7 g · Carbs 10 g · Fat 8 g</span></span><span>140 kcal</span><span class="text-success">Change</span></a></div></section>
+    <section class="card fl-feature-card mb-3"><div class="card-body d-flex align-items-center gap-2 pb-0"><h2 class="h5 fw-semibold mb-0">Evening snack</h2><span class="badge fl-badge">AI suggestion</span><span class="small text-secondary me-auto">200 kcal</span><a class="btn btn-sm btn-outline-secondary" href="#">Replace meal</a><a class="btn btn-sm btn-outline-success" href="#">Add food</a></div>
+        <div class="list-group list-group-flush mt-2"><a class="list-group-item list-group-item-action d-flex gap-2" href="#"><span class="me-auto"><b>Food C</b> (raw), 30 g<span class="d-block small text-secondary">Protein 6 g · Carbs 6 g · Fat 15 g</span></span><span>174 kcal</span><span class="text-success">Change</span></a></div></section>
+    <p class="small text-secondary">This is a suggestion worked out from the food library, not medical or dietary advice. Allergen information covers the food itself, not traces or packaged products: always read the label.</p>
+</div>
+
+<div data-state="replace">
+    <h1 class="h2 fw-bold mb-1">Replace breakfast</h1><p class="text-secondary">Mon 4 January, now 480 kcal</p>
+    <div class="row g-3">
+        <div class="col-md-6"><div class="card card-body h-100 fl-feature-card"><ul class="list-unstyled"><li>Food D (raw), 70 g</li><li>Food E (boiled), 100 g</li></ul><p class="small text-secondary">475 kcal · Protein 18 g · Carbs 70 g · Fat 9 g</p><button class="btn btn-success mt-auto align-self-start">Use this meal</button></div></div>
+        <div class="col-md-6"><div class="card card-body h-100 fl-feature-card"><p><span class="badge fl-badge">AI suggestion</span></p><ul class="list-unstyled"><li>Food F (raw), 60 g</li><li>Food B (raw), 220 g</li></ul><p class="small text-secondary">482 kcal · Protein 16 g · Carbs 66 g · Fat 11 g</p><p class="small text-secondary">The AI chose which foods go together. Amounts and nutrition are calculated from verified values.</p><button class="btn btn-success mt-auto align-self-start">Use this meal</button></div></div>
+    </div>
+</div>
+
+<div data-state="shop">
+    <div class="d-flex gap-2 mb-3"><h1 class="h2 fw-bold me-auto mb-0">Shopping list</h1><button class="btn btn-outline-secondary">Print</button></div>
+    <div class="row g-3"><div class="col-md-6"><div class="card card-body fl-feature-card"><h2 class="h5 fw-semibold">Cereals and Grains</h2><ul class="list-unstyled mb-0"><li class="d-flex"><span class="me-auto">Food A (raw)</span><b>420 g</b></li><li class="d-flex"><span class="me-auto">Food D (raw)</span><b>1.15 kg</b></li></ul></div></div>
+    <div class="col-md-6"><div class="card card-body fl-feature-card"><h2 class="h5 fw-semibold">Protein Foods</h2><ul class="list-unstyled mb-0"><li class="d-flex"><span class="me-auto">Food E (boiled)</span><b>600 g</b></li></ul></div></div></div>
+    <p class="small text-secondary mt-3">Weights are for the edible part, in the state shown. Buy a little more for peel and bones. Boiled or cooked weights are not the raw weight.</p>
+</div>
+
+<div data-state="compare">
+    <h1 class="h2 fw-bold mb-3">Plan and food diary</h1>
+    <section class="card fl-feature-card mb-3"><div class="card-body"><h2 class="h5 fw-semibold">Mon 4 January</h2><table class="table table-sm fl-number-table mb-0"><thead><tr><th></th><th>Planned</th><th>Eaten</th><th>Difference</th></tr></thead><tbody><tr><th class="fw-normal">Calories</th><td>1,980 kcal</td><td>2,110 kcal</td><td>+130 kcal</td></tr><tr><th class="fw-normal">Protein</th><td>72 g</td><td>64 g</td><td>−8 g</td></tr><tr><th class="fw-normal">Fat</th><td>At least 48 g</td><td>60 g</td><td>Not available</td></tr></tbody></table></div></section>
+    <section class="card fl-feature-card mb-3"><div class="card-body"><h2 class="h5 fw-semibold">Tue 5 January</h2><p class="mb-0 text-secondary">Nothing recorded in the food diary.</p></div></section>
+</div>
+
+<div data-state="empty">
+    <h1 class="h2 fw-bold mb-3">Diet Planner</h1>
+    <div class="alert alert-light border">The food library has no published foods with verified nutrition yet, so no plan can be made. Please come back later.</div>
+</div>
+</div></section></main>
+<script>
+(function () { function go(s) { if (s) { document.body.setAttribute('data-show', s); } }
+document.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { go(b.dataset.go); }; }); go(location.hash.slice(1)); }());
+</script>
+</body>
+</html>

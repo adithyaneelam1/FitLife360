@@ -1,0 +1,14 @@
+@model FitLife360.Web.Models.GoalBarModel
+<div class="card h-100 fl-feature-card">
+    <div class="card-body d-flex flex-column">
+        <h2 class="h6 text-secondary mb-1"><a class="text-reset text-decoration-none stretched-link" href="@Model.Url">@Model.Name</a></h2>
+        <p class="h4 fw-bold mb-1">@Model.Value</p>
+        <p class="small text-secondary mb-2">@Model.Detail</p>
+        @if (Model.Percent.HasValue)
+        {
+            <div class="progress fl-progress mt-auto" role="progressbar" aria-label="@Model.Name goal" aria-valuenow="@Model.Percent" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar bg-success" style="width: @(Model.Percent)%"></div>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,39 @@
+@model GoalsViewModel
+@{ var profile = Model.Profile; }
+<section class="py-5">
+    <div class="container">
+        <h1 class="h2 fw-bold mb-4">My goals</h1>
+        @Html.Partial("_TrackingNav")
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <form method="post" action="@Url.Action("Goals")" class="card card-body fl-feature-card" novalidate>
+                    @Html.AntiForgeryToken()
+                    @Html.FormErrors()
+                    @Html.HiddenFor(m => m.Input.RowVersion)
+                    <p class="text-secondary">Leave a goal empty if you do not want it.</p>
+                    <div class="row g-3">
+                        @Html.FieldFor(m => m.Input.TargetWeightKg, "col-sm-6", "number", showOptional: false)
+                        @Html.FieldFor(m => m.Input.DailyCalories, "col-sm-6", "number", showOptional: false)
+                        @Html.FieldFor(m => m.Input.DailyProteinGrams, "col-sm-6", "number", showOptional: false)
+                        @Html.FieldFor(m => m.Input.DailyWaterMl, "col-sm-6", "number", showOptional: false)
+                        @Html.FieldFor(m => m.Input.WeeklyWorkoutDays, "col-sm-6", "number", showOptional: false)
+                        @Html.FieldFor(m => m.Input.WeeklyWorkoutMinutes, "col-sm-6", "number", showOptional: false)
+                    </div>
+                    <div class="text-end mt-4"><button class="btn btn-success" type="submit">Save goals</button></div>
+                </form>
+            </div>
+            <div class="col-lg-5">
+                <div class="card card-body fl-feature-card">
+                    <h2 class="h5 fw-semibold">Not sure what to choose?</h2>
+                    <p>The <a href="@Url.Action("Index", "Calculators")">health calculators</a> estimate daily calories, protein and water for healthy adults.</p>
+                    @if (profile.TargetWeightKg.HasValue && profile.StartWeightKg.HasValue)
+                    {
+                        <p>Your weight goal started at @FitnessHtmlExtensions.Amount(profile.StartWeightKg, "kg"). A new target starts from your latest weight.</p>
+                    }
+                    <p class="small text-secondary mb-0">These goals are for adults and are not medical advice. If you are pregnant, have a health condition or have had an eating disorder, ask a doctor before setting weight, calorie, protein or water goals.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+@section scripts { @Scripts.Render("~/bundles/jqueryval") }

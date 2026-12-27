@@ -1,0 +1,91 @@
+@model PlanItemViewModel
+@{
+    var plan = Model.Plan;
+    var item = Model.Item;
+    var version = Convert.ToBase64String(plan.RowVersion);
+    var values = new[] { item.CaloriesPer100g, item.ProteinPer100g, item.CarbohydratePer100g, item.FatPer100g };
+    string problem;
+    Model.View.Problems.TryGetValue(item.Id, out problem);
+}
+<section class="py-5">
+    <div class="container">
+        <p><a href="@Url.Action("Details", new { id = plan.Id, day = item.Day })">Back to @plan.Name</a></p>
+        <h1 class="h2 fw-bold mb-1">@item.FoodName</h1>
+        <p class="text-secondary">@DietRules.NameOf(item.Meal), @plan.StartsOn.AddDays(item.Day).ToString("dddd d MMMM", System.Globalization.CultureInfo.InvariantCulture)</p>
+        @if (problem != null)
+        {
+            <div class="alert alert-warning">@problem</div>
+        }
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <form method="post" action="@Url.Action("Food", new { id = plan.Id, itemId = item.Id })" class="card card-body fl-feature-card mb-3" novalidate>
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(m => m.Input.FoodId)
+                    @Html.HiddenFor(m => m.Input.Day)
+                    @Html.HiddenFor(m => m.Input.RowVersion)
+                    <div class="row g-3">@Html.FieldFor(m => m.Input.Grams, "col-12", "number", "Edible part (" + DietText.State(item.PreparationState) + ").")</div>
+                    <table class="table table-sm fl-number-table my-3" id="food-values" data-grams="#Input_Grams">
+                        <thead><tr><th scope="col"><span class="visually-hidden">Nutrient</span></th><th scope="col">Per 100 g</th><th scope="col">In the plan</th></tr></thead>
+                        <tbody>
+                            @for (var i = 0; i < values.Length; i++)
+                            {
+                                var n = PlanNutrient.All[i];
+                                <tr>
+                                    <th scope="row" class="fw-normal">@n.Name</th>
+                                    <td>@FitnessHtmlExtensions.Amount(values[i], n.Unit)</td>
+                                    <td class="fw-semibold" data-per100="@(values[i]?.ToString(System.Globalization.CultureInfo.InvariantCulture))" data-unit="@n.Unit">@FitnessHtmlExtensions.Amount(values[i] * item.Grams / 100m, n.Unit)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    <div class="text-end"><button class="btn btn-success" type="submit">Save quantity</button></div>
+                </form>
+                <div class="d-flex flex-wrap gap-2">
+                    <form method="post" action="@Url.Action("RemoveFood", new { id = plan.Id })">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="itemId" value="@item.Id" />
+                        <input type="hidden" name="day" value="@item.Day" />
+                        <input type="hidden" name="rowVersion" value="@version" />
+                        <button class="btn btn-outline-danger" type="submit">Remove from plan</button>
+                    </form>
+                    @if (!Model.IsLeftOut)
+                    {
+                        <form method="post" action="@Url.Action("LeaveOut", new { id = plan.Id })">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="itemId" value="@item.Id" />
+                            <input type="hidden" name="foodId" value="@item.FoodId" />
+                            <button class="btn btn-outline-secondary" type="submit">Never suggest this food</button>
+                        </form>
+                    }
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card fl-feature-card overflow-hidden">
+                    <div class="card-body pb-2"><h2 class="h5 fw-semibold mb-1">Replace with</h2>
+                        <p class="small text-secondary mb-0">@(Model.Alternatives.Count > 0 ? "Foods of the same kind that fit your choices, in an amount chosen to come close to the same calories." : item.Calories == null ? "The calories of this food are not available, so no matching amount can be worked out. Remove it and add another food." : "No other food of this kind fits your choices.")</p></div>
+                    @if (Model.Alternatives.Count > 0)
+                    {
+                        <ul class="list-group list-group-flush">
+                            @foreach (var other in Model.Alternatives)
+                            {
+                                <li class="list-group-item">
+                                    <form method="post" action="@Url.Action("Food", new { id = plan.Id, itemId = item.Id })" class="d-flex align-items-center gap-2">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="Input.FoodId" value="@other.Food.Id" />
+                                        <input type="hidden" name="Input.Grams" value="@other.Grams.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                                        <input type="hidden" name="Input.Day" value="@item.Day" />
+                                        <input type="hidden" name="Input.RowVersion" value="@version" />
+                                        <span class="me-auto"><span class="fw-semibold">@other.Food.Name</span> (@DietText.State(other.Food.PreparationState)), @FitnessHtmlExtensions.Amount(other.Grams, "g")
+                                            <span class="d-block small text-secondary">@FitnessHtmlExtensions.Amount(other.Calories, "kcal") · Protein @FitnessHtmlExtensions.Amount(other.Protein, "g")</span></span>
+                                        <button class="btn btn-sm btn-outline-success" type="submit">Use<span class="visually-hidden"> @other.Food.Name</span></button>
+                                    </form>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+@section scripts { @Scripts.Render("~/bundles/jqueryval", "~/bundles/tracking") }

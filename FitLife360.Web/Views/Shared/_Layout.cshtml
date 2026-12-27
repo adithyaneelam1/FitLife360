@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="FitLife360 – fitness, food and wellness in one place." />
+    @if (ViewBag.NoIndex == true)
+    {
+        <meta name="robots" content="noindex, nofollow" />
+    }
+    <title>@(ViewBag.Title == null ? "FitLife360" : ViewBag.Title + " | FitLife360")</title>
+    @Styles.Render("~/Content/bootstrap", "~/Content/site")
+    @RenderSection("styles", required: false)
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <a class="visually-hidden-focusable position-absolute top-0 start-0 p-2 bg-white" href="#main-content">Skip to main content</a>
+
+    <header>
+        <nav class="navbar navbar-expand-xl fl-navbar sticky-top" aria-label="Main navigation">
+            <div class="container">
+                <a class="navbar-brand fw-bold" href="@Url.Action("Index", "Home", new { area = "" })">
+                    <span class="fl-brand-mark" aria-hidden="true">360</span> FitLife<span class="text-success">360</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav me-auto mb-2 mb-xl-0">
+                        <li class="nav-item">@Html.ActionLink("Home", "Index", "Home", new { area = "" }, new { @class = "nav-link" })</li>
+                        <li class="nav-item">@Html.ActionLink("Food library", "Index", "Foods", new { area = "" }, new { @class = "nav-link" })</li>
+                        <li class="nav-item">@Html.ActionLink("Categories", "Categories", "Foods", new { area = "" }, new { @class = "nav-link" })</li>
+                        <li class="nav-item">@Html.ActionLink("Compare foods", "Compare", "Foods", new { area = "" }, new { @class = "nav-link" })</li>
+                        <li class="nav-item dropdown">
+                            <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Fitness</button>
+                            <ul class="dropdown-menu">
+                                <li>@Html.ActionLink("Gyms", "Index", "Gyms", new { area = "" }, new { @class = "dropdown-item" })</li>
+                                <li>@Html.ActionLink("Trainers", "Index", "Trainers", new { area = "" }, new { @class = "dropdown-item" })</li>
+                                <li>@Html.ActionLink("Exercises", "Index", "Exercises", new { area = "" }, new { @class = "dropdown-item" })</li>
+                                <li>@Html.ActionLink("Workout plans", "Index", "Workouts", new { area = "" }, new { @class = "dropdown-item" })</li>
+                            </ul>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Wellness</button>
+                            <ul class="dropdown-menu">
+                                <li>@Html.ActionLink("Yoga classes", "Index", "Yoga", new { area = "" }, new { @class = "dropdown-item" })</li>
+                                <li>@Html.ActionLink("Yoga instructors", "Instructors", "Yoga", new { area = "" }, new { @class = "dropdown-item" })</li>
+                                <li>@Html.ActionLink("Meditation", "Index", "Wellness", new { area = "", type = "Meditation" }, new { @class = "dropdown-item" })</li>
+                                <li>@Html.ActionLink("Breathing exercises", "Index", "Wellness", new { area = "", type = "Breathing" }, new { @class = "dropdown-item" })</li>
+                                <li>@Html.ActionLink("Articles", "Index", "Wellness", new { area = "", type = "Article" }, new { @class = "dropdown-item" })</li>
+                                <li>@Html.ActionLink("Health calculators", "Index", "Calculators", new { area = "" }, new { @class = "dropdown-item" })</li>
+                            </ul>
+                        </li>
+                        @if (Request.IsAuthenticated)
+                        {
+                            <li class="nav-item dropdown">
+                                <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">My fitness</button>
+                                <ul class="dropdown-menu">
+                                    <li>@Html.ActionLink("Personal tracking", "Index", "Tracking", new { area = "" }, new { @class = "dropdown-item" })</li>
+                                    <li>@Html.ActionLink("Diet Planner", "Index", "DietPlanner", new { area = "" }, new { @class = "dropdown-item" })</li>
+                                    @if (AiConfig.Settings.Enabled)
+                                    {
+                                        <li>@Html.ActionLink("Assistant", "Index", "Assistant", new { area = "" }, new { @class = "dropdown-item" })</li>
+                                        <li>@Html.ActionLink("Food Assistant", "Food", "Assistant", new { area = "" }, new { @class = "dropdown-item" })</li>
+                                    }
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>@Html.ActionLink("My memberships", "Index", "Memberships", new { area = "" }, new { @class = "dropdown-item" })</li>
+                                    <li>@Html.ActionLink("My yoga bookings", "Index", "YogaBookings", new { area = "" }, new { @class = "dropdown-item" })</li>
+                                    <li>@Html.ActionLink("My gyms", "Index", "MyGyms", new { area = "" }, new { @class = "dropdown-item" })</li>
+                                    <li>@Html.ActionLink("Trainer profile", "Index", "TrainerProfile", new { area = "" }, new { @class = "dropdown-item" })</li>
+                                    <li>@Html.ActionLink("Manage workout plans", "Index", "WorkoutPlans", new { area = "" }, new { @class = "dropdown-item" })</li>
+                                    <li>@Html.ActionLink("Manage yoga classes", "Index", "YogaClasses", new { area = "" }, new { @class = "dropdown-item" })</li>
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+                    @Html.Partial("_LoginPartial")
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main id="main-content" class="flex-grow-1">
+        @Html.Partial("_Flash")
+        @RenderBody()
+    </main>
+
+    <footer class="fl-footer py-4 mt-auto">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+            <span>&copy; @DateTime.Now.Year FitLife360. All rights reserved.</span>
+            <span class="small">Fitness &middot; Food &middot; Wellness</span>
+        </div>
+    </footer>
+
+    @Scripts.Render("~/bundles/jquery", "~/bundles/bootstrap")
+    @RenderSection("scripts", required: false)
+</body>
+</html>

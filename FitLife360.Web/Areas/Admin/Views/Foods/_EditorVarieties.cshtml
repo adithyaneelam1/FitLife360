@@ -1,0 +1,106 @@
+﻿@model FoodEditorViewModel
+@{
+    var d = Model.Data;
+    var form = Model.VarietyForm;
+    var editing = form.VarietyId.HasValue;
+}
+
+<div class="row g-3">
+    <div class="col-xl-8">
+        <section aria-labelledby="var-h" class="d-flex flex-column gap-3">
+            <h2 id="var-h" class="fl-card-title mb-0">Varieties <span class="fw-normal text-secondary">(optional)</span></h2>
+            @if (d.Varieties.Count == 0)
+            {
+                <div class="fl-card text-secondary">
+                    No varieties yet. Add one if this food comes in distinct kinds (for example a regional cultivar) that may later have their own nutrition values.
+                </div>
+            }
+            @foreach (var v in d.Varieties)
+            {
+                <article class="fl-variety @(editing && form.VarietyId == v.Id ? "border-success" : null)" aria-label="@v.Name">
+                    <div class="flex-grow-1 min-w-0" style="flex-basis: 260px">
+                        <div class="fw-semibold">@v.Name</div>
+                        @if (!string.IsNullOrEmpty(v.Description))
+                        {
+                            <div class="small text-secondary text-break">@v.Description</div>
+                        }
+                        <div class="small text-secondary mt-1">
+                            Order @v.SortOrder ·
+                            @(v.ProfileCount == 0 ? "not used by any nutrition profile" : "used by " + DisplayNames.Plural(v.ProfileCount, "nutrition profile", "nutrition profiles"))
+                        </div>
+                    </div>
+                    @if (!Model.IsArchived)
+                    {
+                        <a class="btn btn-link fw-semibold fl-btn-tall" href="@Url.Action("Varieties", new { id = d.Id, edit = v.Id })#variety-form">Edit<span class="visually-hidden"> @v.Name</span></a>
+                        if (v.CanRemove)
+                        {
+                            <button type="button" class="btn btn-outline-danger fl-btn-tall" data-bs-toggle="modal" data-bs-target="#removeVariety@(v.Id)">Remove<span class="visually-hidden"> @v.Name</span></button>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-outline-secondary fl-btn-tall" disabled title="Used by a nutrition profile">Remove</button>
+                        }
+                    }
+                </article>
+            }
+            <p class="small text-secondary mb-0">A variety used by a nutrition profile can’t be removed (its values would lose their meaning). Removing asks for confirmation.</p>
+        </section>
+    </div>
+
+    <div class="col-xl-4">
+        <form id="variety-form" method="post" action="@Url.Action("SaveVariety", new { id = d.Id })" class="fl-card" novalidate aria-labelledby="variety-form-h">
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.VarietyForm.VarietyId)
+            @if (editing)
+            {
+                @Html.HiddenFor(m => m.VarietyForm.RowVersion)
+            }
+            <h2 id="variety-form-h" class="fl-card-title mb-3">@(editing ? "Edit variety" : "Add a variety")</h2>
+            @Html.FormErrors()
+            @Html.Partial("_ConcurrencyAlert", Model)
+
+            <fieldset class="d-flex flex-column gap-3" @(Model.IsArchived ? "disabled" : null)>
+                <div>
+                    @Html.LabelFor(m => m.VarietyForm.Name, new { @class = "form-label fw-semibold" })
+                    <div class="form-text mt-0 mb-1">Required · max 150 · unique for this food</div>
+                    @Html.TextBoxFor(m => m.VarietyForm.Name, new { @class = "form-control", maxlength = "150", autocomplete = "off" })
+                    @Html.ValidationMessageFor(m => m.VarietyForm.Name, "", new { @class = "text-danger small" })
+                </div>
+                <div>
+                    @Html.LabelFor(m => m.VarietyForm.Description, new { @class = "form-label fw-semibold" })
+                    <div class="form-text mt-0 mb-1">Optional · max 1000</div>
+                    @Html.TextAreaFor(m => m.VarietyForm.Description, 3, 0, new { @class = "form-control", maxlength = "1000" })
+                    @Html.ValidationMessageFor(m => m.VarietyForm.Description, "", new { @class = "text-danger small" })
+                </div>
+                <div style="max-width: 180px">
+                    @Html.LabelFor(m => m.VarietyForm.SortOrder, new { @class = "form-label fw-semibold" })
+                    @Html.TextBoxFor(m => m.VarietyForm.SortOrder, new { @class = "form-control", type = "number", min = "0", max = "1000" })
+                    @Html.ValidationMessageFor(m => m.VarietyForm.SortOrder, "", new { @class = "text-danger small" })
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-success fl-btn-tall flex-grow-1">@(editing ? "Save variety" : "Add variety")</button>
+                    @if (editing)
+                    {
+                        <a class="btn btn-outline-secondary fl-btn-tall" href="@Url.Action("Varieties", new { id = d.Id })">Cancel</a>
+                    }
+                </div>
+            </fieldset>
+        </form>
+    </div>
+</div>
+
+@if (!Model.IsArchived)
+{
+    foreach (var v in d.Varieties.Where(x => x.CanRemove))
+    {
+        @Html.Partial("_ConfirmModal", new ConfirmModalModel
+        {
+            Id = "removeVariety" + v.Id,
+            Title = "Remove the variety “" + v.Name + "”?",
+            Message = "No nutrition profile uses it. This can’t be undone, but you can add it again later.",
+            ActionUrl = Url.Action("RemoveVariety", new { id = d.Id, varietyId = v.Id }),
+            ConfirmText = "Remove",
+            ConfirmCssClass = "btn-danger"
+        })
+    }
+}

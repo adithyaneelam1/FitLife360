@@ -1,0 +1,134 @@
+@model FitLife360.Core.Foods.FoodAnswer
+@using FitLife360.Core.Enums
+@using FitLife360.Core.Foods
+@* Only facts from the Food encyclopedia, put together by code. Text written by AI never goes in here. *@
+@helper Amount(decimal? amount, string unit)
+{
+    if (amount.HasValue) { @(amount.Value.ToString("0.###") + " " + unit) } else { <span class="text-secondary">Not available</span> }
+}
+@helper State(PreparationState state) { @(state == PreparationState.Other ? "state not specified" : state.ToString().ToLowerInvariant()) }
+@helper FoodLink(string name, string slug) { <a href="@Url.Action("Details", "Foods", new { id = slug })">@name</a> }
+@helper FoodRows(IEnumerable<NutrientAmount> nutrients)
+{
+    foreach (var nutrient in nutrients)
+    {
+        <tr><th scope="row" class="fw-normal">@nutrient.Name</th><td class="text-end">@Amount(nutrient.Amount, nutrient.Unit)</td></tr>
+    }
+}
+@helper ComparisonRows(IEnumerable<ComparisonRow> rows)
+{
+    foreach (var row in rows)
+    {
+        <tr>
+            <th scope="row" class="fw-normal">@row.Name</th>
+            <td class="text-end @(row.Higher == ComparisonWinner.First ? "fw-bold" : "")">@Amount(row.First, row.Unit)</td>
+            <td class="text-end @(row.Higher == ComparisonWinner.Second ? "fw-bold" : "")">@Amount(row.Second, row.Unit)</td>
+        </tr>
+    }
+}
+@helper Notes(string heading, IReadOnlyList<HealthNoteItem> notes)
+{
+    if (notes.Count > 0)
+    {
+        <h3 class="h6 mt-3">@heading</h3>
+        foreach (var note in notes)
+        {
+            <p class="small mb-2"><strong>@note.Title</strong><br />@note.Body@if (note.ReferenceNumber.HasValue) { <text> [@note.ReferenceNumber]</text> }</p>
+        }
+    }
+}
+<section class="fl-chat-facts" aria-label="Checked values from the Food encyclopedia">
+    <p class="small fw-semibold text-success mb-1">Checked values from the Food encyclopedia</p>
+    @if (Model.Food != null)
+    {
+        var food = Model.Food;
+        Func<NutrientAmount, bool> isMain = n => n.IsCore || Model.AskedCodes.Contains(n.Code);
+        <h2 class="h5 mb-1">@FoodLink(food.Name, food.Slug)</h2>
+        <p class="small text-secondary mb-2">@food.CategoryName, @State(food.Nutrition.PreparationState), per @food.Nutrition.BasisGrams g</p>
+        <table class="table table-sm mb-2"><caption class="visually-hidden">Main values of @food.Name</caption><tbody>@FoodRows(food.Nutrition.Nutrients.Where(isMain))</tbody></table>
+        <details>
+            <summary class="small">Other nutrients</summary>
+            <table class="table table-sm mb-2"><caption class="visually-hidden">Other nutrients of @food.Name</caption><tbody>@FoodRows(food.Nutrition.Nutrients.Where(n => !isMain(n)))</tbody></table>
+        </details>
+        @Notes("Precautions", food.Precautions)
+        @Notes("Benefits", food.Benefits)
+        @Notes("Protein information", food.ProteinInformation)
+        <h3 class="h6 mt-3">References</h3>
+        <ol class="small mb-0">
+            @foreach (var source in food.References)
+            {
+                <li>@source.Title@(source.PublicationYear.HasValue ? " (" + source.PublicationYear + ")" : "").@(source.Number == food.Nutrition.SourceReferenceNumber ? " Source of the nutrient values." : "")
+                    @if (!string.IsNullOrWhiteSpace(source.Url) && (source.Url.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || source.Url.StartsWith("http://", StringComparison.OrdinalIgnoreCase)))
+                    {
+                        <a href="@source.Url" rel="noopener noreferrer">View source</a>
+                    }
+                    else if (!string.IsNullOrWhiteSpace(source.Doi))
+                    {
+                        <text>DOI: @source.Doi</text>
+                    }
+                </li>
+            }
+        </ol>
+    }
+    else if (Model.Comparison != null)
+    {
+        var both = Model.Comparison;
+        Func<ComparisonRow, bool> isMain = r => r.Group == NutrientGroup.EnergyAndMacronutrients || Model.AskedCodes.Contains(r.Code);
+        <p class="small text-secondary mb-2">Per 100 g. The higher amount is in bold. Higher is not always better.</p>
+        <div class="table-responsive">
+            <table class="table table-sm mb-2">
+                <caption class="visually-hidden">Comparison of @both.First.Name and @both.Second.Name per 100 grams</caption>
+                <thead><tr><th scope="col">Nutrient</th><th scope="col" class="text-end">@FoodLink(both.First.Name, both.First.Slug)</th><th scope="col" class="text-end">@FoodLink(both.Second.Name, both.Second.Slug)</th></tr></thead>
+                <tbody>@ComparisonRows(both.Rows.Where(isMain))</tbody>
+            </table>
+        </div>
+        <details class="mb-2">
+            <summary class="small">Other nutrients</summary>
+            <div class="table-responsive">
+                <table class="table table-sm mb-2">
+                    <caption class="visually-hidden">Other nutrients of @both.First.Name and @both.Second.Name per 100 grams</caption>
+                    <thead><tr><th scope="col">Nutrient</th><th scope="col" class="text-end">@both.First.Name</th><th scope="col" class="text-end">@both.Second.Name</th></tr></thead>
+                    <tbody>@ComparisonRows(both.Rows.Where(r => !isMain(r)))</tbody>
+                </table>
+            </div>
+        </details>
+        if (both.First.PreparationState != both.Second.PreparationState)
+        {
+            <p class="small mb-2">@both.First.Name: @State(both.First.PreparationState). @both.Second.Name: @State(both.Second.PreparationState). Water lost or taken up in cooking changes the values per 100 g.</p>
+        }
+        <p class="small text-secondary mb-0">
+            @both.First.Name: @both.First.SourceShortName @both.First.SourceReference. @both.Second.Name: @both.Second.SourceShortName @both.Second.SourceReference.
+            @(both.SourcesDiffer ? "The two foods use different sources." : "")
+            <a href="@Url.Action("Compare", "Foods", new { first = both.First.Slug, second = both.Second.Slug })">Full comparison</a>
+        </p>
+    }
+    else if (Model.List != null)
+    {
+        var list = Model.List;
+        var rows = list.AlternativeTo == null ? list.Foods : new[] { list.AlternativeTo }.Concat(list.Foods);
+        <h2 class="h5 mb-1">@list.Title</h2>
+        <p class="small text-secondary mb-2">@list.Criteria</p>
+        if (rows.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <caption class="visually-hidden">@list.Title, values per 100 grams</caption>
+                    <thead><tr><th scope="col">Food, per 100 g</th>@foreach (var column in list.Columns) { <th scope="col" class="text-end">@column.Name</th> }</tr></thead>
+                    <tbody>
+                        @foreach (var food in rows)
+                        {
+                            <tr>
+                                <th scope="row" class="fw-normal">@FoodLink(food.Name, food.Slug) <span class="text-secondary small">@if (food == list.AlternativeTo) { <text>your food</text> } else { @State(food.PreparationState) }</span></th>
+                                @foreach (var column in list.Columns)
+                                {
+                                    var value = food.Amounts.FirstOrDefault(a => a.Code == column.Code);
+                                    <td class="text-end">@Amount(value?.Amount, value?.Unit)</td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+</section>

@@ -1,0 +1,62 @@
+@model WaterViewModel
+@{
+    var day = Model.Day;
+    var goal = day.Profile.DailyWaterMl;
+    var date = day.Date.ToString("yyyy-MM-dd");
+}
+<section class="py-5">
+    <div class="container">
+        <h1 class="h2 fw-bold mb-4">Water</h1>
+        @Html.Partial("_TrackingNav")
+        @Html.Partial("_DayPicker", new DayPickerModel { Date = day.Date, Today = TrackingRules.Today })
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="mb-3">
+                    @Html.Partial("_GoalBar", new GoalBarModel { Name = "Water on " + FitnessHtmlExtensions.Date(day.Date), Url = Url.Action("Goals", "Tracking"), Value = FitnessHtmlExtensions.Amount(day.TotalMl, "ml"), Detail = goal == null ? "No goal set. Set one in your goals." : day.TotalMl >= goal ? "Goal of " + FitnessHtmlExtensions.Amount(goal, "ml") + " reached" : FitnessHtmlExtensions.Amount(goal - day.TotalMl, "ml") + " left of " + FitnessHtmlExtensions.Amount(goal, "ml"), Percent = goal == null ? (int?)null : TrackingRules.Percent(day.TotalMl, goal.Value) })
+                </div>
+                <div class="card card-body fl-feature-card">
+                    <h2 class="h5 fw-semibold">Add water</h2>
+                    @Html.FormErrors()
+                    <form method="post" action="@Url.Action("Add")" class="d-flex flex-wrap gap-2 mb-3">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="Input.LoggedOn" value="@date" />
+                        @foreach (var ml in new[] { 200, 250, 500, 1000 })
+                        {
+                            <button class="btn btn-outline-success" type="submit" name="Input.AmountMl" value="@ml">+ @ml ml</button>
+                        }
+                    </form>
+                    <form method="post" action="@Url.Action("Add")" novalidate>
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="Input.LoggedOn" value="@date" />
+                        <div class="row g-2 align-items-end">
+                            @Html.FieldFor(m => m.Input.AmountMl, "col", "number")
+                            <div class="col-auto"><button class="btn btn-success" type="submit">Add</button></div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <h2 class="h5 fw-semibold">Entries</h2>
+                @if (day.Entries.Count == 0)
+                {
+                    <div class="alert alert-light border">Nothing recorded on this day.</div>
+                }
+                <ul class="list-group">
+                    @foreach (var e in day.Entries)
+                    {
+                        <li class="list-group-item d-flex align-items-center">
+                            <span class="me-auto">@FitnessHtmlExtensions.Amount(e.AmountMl, "ml")</span>
+                            <form method="post" action="@Url.Action("Delete", new { id = e.Id, date })">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="rowVersion" value="@Convert.ToBase64String(e.RowVersion)" />
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Delete<span class="visually-hidden"> @e.AmountMl ml</span></button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+                <p class="small text-secondary mt-3 mb-0">If a doctor told you to limit fluids, follow their advice instead of a goal here.</p>
+            </div>
+        </div>
+    </div>
+</section>
+@section scripts { @Scripts.Render("~/bundles/jqueryval") }

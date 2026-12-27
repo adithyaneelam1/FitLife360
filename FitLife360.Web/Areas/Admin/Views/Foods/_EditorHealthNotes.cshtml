@@ -1,0 +1,175 @@
+@model FoodEditorViewModel
+@{
+    var d = Model.Data;
+    var noteType = Model.Tab == FoodEditorTab.Benefits ? HealthNoteType.Benefit
+        : Model.Tab == FoodEditorTab.Precautions ? HealthNoteType.Precaution
+        : HealthNoteType.ProteinInformation;
+    var actionName = noteType == HealthNoteType.Benefit ? "Benefits"
+        : noteType == HealthNoteType.Precaution ? "Precautions" : "ProteinInformation";
+    var heading = noteType == HealthNoteType.Benefit ? "Benefits"
+        : noteType == HealthNoteType.Precaution ? "Precautions" : "Protein information";
+    var notes = d.HealthNotes.Where(n => n.NoteType == noteType).OrderBy(n => n.SortOrder).ThenBy(n => n.Id).ToList();
+    var form = Model.HealthNoteForm ?? new HealthNoteFormViewModel { LanguageId = d.Languages.FirstOrDefault(l => l.Code == "en")?.Id, SortOrder = notes.Count + 1 };
+}
+
+<section aria-labelledby="health-notes-heading" class="d-flex flex-column gap-3">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+            <h2 id="health-notes-heading" class="fl-card-title mb-1">@heading</h2>
+            <p class="small text-secondary mb-0">Every entry needs an active source and is hidden from public use until a different Admin verifies it.</p>
+        </div>
+        <span class="fl-pill fl-role-none">@notes.Count entries</span>
+    </div>
+
+    @if (Model.IsArchived)
+    {
+        <div class="alert alert-secondary" role="status">Archived foods cannot be edited. Restore this food as a draft first.</div>
+    }
+    else
+    {
+        <section class="fl-card" aria-labelledby="note-form-heading">
+            <h3 id="note-form-heading" class="fl-card-title mb-3">@(form.NoteId.HasValue ? "Edit entry" : "Add entry")</h3>
+            @using (Html.BeginForm("SaveHealthNote", "Foods", new { area = "Admin", id = d.Id, type = noteType }, FormMethod.Post, new { @class = "row g-3" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(m => m.HealthNoteForm.NoteId)
+                <div class="col-md-4">
+                    @Html.LabelFor(m => m.HealthNoteForm.LanguageId, "Language", new { @class = "form-label fw-semibold" })
+                    @Html.DropDownListFor(m => m.HealthNoteForm.LanguageId, new SelectList(d.Languages, "Id", "NativeName", form.LanguageId), "Choose language", new { @class = "form-select" })
+                    @Html.ValidationMessageFor(m => m.HealthNoteForm.LanguageId, "", new { @class = "text-danger small" })
+                </div>
+                <div class="col-md-8">
+                    @Html.LabelFor(m => m.HealthNoteForm.Title, "Title", new { @class = "form-label fw-semibold" })
+                    @Html.TextBoxFor(m => m.HealthNoteForm.Title, new { @class = "form-control", maxlength = "200" })
+                    @Html.ValidationMessageFor(m => m.HealthNoteForm.Title, "", new { @class = "text-danger small" })
+                </div>
+                <div class="col-12">
+                    @Html.LabelFor(m => m.HealthNoteForm.Body, "Evidence-backed information", new { @class = "form-label fw-semibold" })
+                    @Html.TextAreaFor(m => m.HealthNoteForm.Body, new { @class = "form-control", rows = "5", maxlength = "4000" })
+                    @Html.ValidationMessageFor(m => m.HealthNoteForm.Body, "", new { @class = "text-danger small" })
+                    @if (noteType == HealthNoteType.ProteinInformation)
+                    {
+                        <div class="form-text">Enter information supported by the selected source. Do not infer or add unsupported protein values or claims.</div>
+                    }
+                </div>
+                <div class="col-md-6">
+                    @Html.LabelFor(m => m.HealthNoteForm.SourceId, "Evidence source", new { @class = "form-label fw-semibold" })
+                    @Html.DropDownListFor(m => m.HealthNoteForm.SourceId, new SelectList(d.Sources, "Id", "ShortName", form.SourceId), "Choose active source", new { @class = "form-select" })
+                    @Html.ValidationMessageFor(m => m.HealthNoteForm.SourceId, "", new { @class = "text-danger small" })
+                </div>
+                <div class="col-md-6">
+                    @Html.LabelFor(m => m.HealthNoteForm.SourceDetail, new { @class = "form-label fw-semibold" })
+                    @Html.TextBoxFor(m => m.HealthNoteForm.SourceDetail, new { @class = "form-control", maxlength = "300", placeholder = "Page, table or section" })
+                    @Html.ValidationMessageFor(m => m.HealthNoteForm.SourceDetail, "", new { @class = "text-danger small" })
+                </div>
+                <div class="col-md-3">
+                    @Html.LabelFor(m => m.HealthNoteForm.SortOrder, "Display order", new { @class = "form-label fw-semibold" })
+                    @Html.TextBoxFor(m => m.HealthNoteForm.SortOrder, new { @class = "form-control", type = "number", min = "0", max = "1000" })
+                    @Html.ValidationMessageFor(m => m.HealthNoteForm.SortOrder, "", new { @class = "text-danger small" })
+                </div>
+                <div class="col-12 d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-success fl-btn-tall">@(form.NoteId.HasValue ? "Save changes" : "Add " + heading.ToLowerInvariant())</button>
+                    @if (form.NoteId.HasValue)
+                    {
+                        <a class="btn btn-outline-secondary fl-btn-tall" href="@Url.Action(actionName, new { id = d.Id })">Cancel edit</a>
+                    }
+                </div>
+            }
+        </section>
+    }
+
+    @if (notes.Count == 0)
+    {
+        <div class="fl-card text-center py-4">
+            <p class="fw-semibold mb-1">No @heading.ToLowerInvariant() have been added.</p>
+            <p class="small text-secondary mb-0">Add only information supported by a source.</p>
+        </div>
+    }
+    else
+    {
+        foreach (var note in notes)
+        {
+            <article class="fl-card" aria-labelledby="note-title-@note.Id">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                    <div>
+                        <h3 id="note-title-@note.Id" class="h5 fw-semibold mb-1">@note.Title</h3>
+                        <div class="small text-secondary">@note.LanguageName · @note.SourceShortName@(string.IsNullOrEmpty(note.SourceDetail) ? "" : " · " + note.SourceDetail)</div>
+                    </div>
+                    @if (note.VerificationStatus == VerificationStatus.Verified)
+                    {
+                        <span class="fl-pill fl-role-member">Verified</span>
+                    }
+                    else if (note.VerificationStatus == VerificationStatus.Rejected)
+                    {
+                        <span class="fl-pill fl-role-admin">Rejected</span>
+                    }
+                    else
+                    {
+                        <span class="fl-pill fl-role-none">Awaiting verification</span>
+                    }
+                </div>
+                <p class="mt-3 mb-3" style="white-space: pre-wrap">@note.Body</p>
+                <div class="small text-secondary border-top pt-2">
+                    Created by <strong>@note.CreatedByDisplayName</strong> · @note.CreatedAtUtc.ToLocalTime().ToString("d MMM yyyy HH:mm")
+                    <br />Last edited by <strong>@note.UpdatedByDisplayName</strong> · @((note.UpdatedAtUtc ?? note.CreatedAtUtc).ToLocalTime().ToString("d MMM yyyy HH:mm"))
+                    @if (note.VerifiedAtUtc.HasValue)
+                    {
+                        <br /><text>Reviewed · @note.VerifiedAtUtc.Value.ToLocalTime().ToString("d MMM yyyy HH:mm")</text>
+                    }
+                </div>
+                @if (note.Rejections.Count > 0)
+                {
+                    <div class="alert alert-warning mt-3 mb-0">
+                        <strong>Rejection history</strong>
+                        @foreach (var rejection in note.Rejections)
+                        {
+                            <div class="small mt-1">@rejection.UserDisplayName · @rejection.OccurredAtUtc.ToLocalTime().ToString("d MMM yyyy HH:mm") — @rejection.Reason</div>
+                        }
+                    </div>
+                }
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    @if (!Model.IsArchived)
+                    {
+                        <a class="btn btn-outline-secondary btn-sm fl-btn-tall" href="@Url.Action(actionName, new { id = d.Id, edit = note.Id })">Edit</a>
+                        using (Html.BeginForm("RemoveHealthNote", "Foods", new { area = "Admin", id = d.Id, noteId = note.Id, type = noteType }, FormMethod.Post, new { onsubmit = "return confirm('Remove this entry? The action will be recorded in the food audit log.');" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-outline-danger btn-sm fl-btn-tall">Remove</button>
+                        }
+                    }
+                    @if (Model.IsAdmin && !Model.IsArchived && note.VerificationStatus == VerificationStatus.Unverified)
+                    {
+                        using (Html.BeginForm("VerifyHealthNote", "Foods", new { area = "Admin", id = d.Id, noteId = note.Id, type = noteType }, FormMethod.Post))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-success btn-sm fl-btn-tall">Verify</button>
+                        }
+                        using (Html.BeginForm("RejectHealthNote", "Foods", new { area = "Admin", id = d.Id, noteId = note.Id, type = noteType }, FormMethod.Post, new { @class = "d-flex flex-grow-1 gap-2", onsubmit = "return this.reason.value.trim().length > 0 || (alert('Enter a reason for rejection.'), false);" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <label class="visually-hidden" for="reject-@note.Id">Rejection reason</label>
+                            <input id="reject-@note.Id" name="reason" class="form-control form-control-sm" maxlength="900" placeholder="Reason for rejection" required />
+                            <button type="submit" class="btn btn-outline-danger btn-sm fl-btn-tall text-nowrap">Reject</button>
+                        }
+                    }
+                </div>
+            </article>
+        }
+    }
+
+    @{ var removedNoteRejections = d.HealthNoteRejections.Where(r => !d.HealthNotes.Any(n => n.Id == r.HealthNoteId)).ToList(); }
+    @if (removedNoteRejections.Count > 0)
+    {
+        <section class="fl-card" aria-labelledby="removed-note-history-heading">
+            <h3 id="removed-note-history-heading" class="fl-card-title mb-2">Review history for removed entries</h3>
+            @foreach (var rejection in removedNoteRejections)
+            {
+                <div class="small border-top pt-2 mt-2">
+                    Note #@rejection.HealthNoteId · rejected by <strong>@rejection.UserDisplayName</strong> · @rejection.OccurredAtUtc.ToLocalTime().ToString("d MMM yyyy HH:mm")
+                    <div class="text-secondary">@rejection.Reason</div>
+                </div>
+            }
+        </section>
+    }
+</section>
+

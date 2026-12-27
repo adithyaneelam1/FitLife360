@@ -1,0 +1,21 @@
+@model SourceFormViewModel
+@{
+    ViewBag.Breadcrumbs = new[]
+    {
+        new Breadcrumb("Sources", Url.Action("Index")),
+        new Breadcrumb(Model.ShortName ?? "Source", Url.Action("Details", new { id = Model.Id })),
+        new Breadcrumb("Edit")
+    };
+}
+
+<form method="post" action="@Url.Action("Edit", new { id = Model.Id })" class="fl-form-narrow" novalidate>
+    @Html.Partial("_SourceForm", Model)
+    <div class="d-flex flex-wrap gap-2 justify-content-end">
+        <a class="btn btn-outline-secondary fl-btn-tall" href="@Url.Action("Details", new { id = Model.Id })">Cancel</a>
+        <button type="submit" class="btn btn-success fl-btn-tall">Save changes</button>
+    </div>
+</form>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

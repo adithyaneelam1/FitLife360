@@ -1,0 +1,71 @@
+@model TrackingDashboardViewModel
+@{
+    var data = Model.Data;
+    var profile = data.Period.Profile;
+    var today = data.Today;
+    var week = data.Week;
+    Func<decimal?, int?, int?> percent = (value, goal) => goal == null ? (int?)null : TrackingRules.Percent(value ?? 0, goal.Value);
+    Func<int?, string, string> goalText = (goal, unit) => goal == null ? "Today. No goal set." : "of " + FitnessHtmlExtensions.Amount(goal, unit) + " today";
+    var cards = new[]
+    {
+        new GoalBarModel
+        {
+            Name = "Weight", Url = Url.Action("Index", "Weight"), Percent = data.WeightGoalPercent,
+            Value = data.LatestWeight == null ? "No weight yet" : FitnessHtmlExtensions.Amount(data.LatestWeight.WeightKg, "kg"),
+            Detail = data.LatestWeight == null ? "Add your first weight." : FitnessHtmlExtensions.Date(data.LatestWeight.LoggedOn) + (profile.TargetWeightKg == null ? "" : ". Target " + FitnessHtmlExtensions.Amount(profile.TargetWeightKg, "kg"))
+        },
+        new GoalBarModel
+        {
+            Name = "BMI", Url = Url.Action("Bmi", "Weight"),
+            Value = data.Bmi == null ? "Not available" : data.Bmi.Value.ToString("0.0"),
+            Detail = data.Bmi != null ? HealthCalculations.Category(data.Bmi.Value) + ". A general guide, not a diagnosis." : profile.HeightCm == null ? "Add your height to see it." : "Add a weight to see it."
+        },
+        new GoalBarModel { Name = "Calories", Url = Url.Action("Index", "FoodDiary"), Value = FitnessHtmlExtensions.Amount(today.Nutrition.Calories ?? 0, "kcal"), Detail = goalText(profile.DailyCalories, "kcal"), Percent = percent(today.Nutrition.Calories, profile.DailyCalories) },
+        new GoalBarModel { Name = "Protein", Url = Url.Action("Index", "FoodDiary"), Value = FitnessHtmlExtensions.Amount(today.Nutrition.Protein ?? 0, "g"), Detail = goalText(profile.DailyProteinGrams, "g"), Percent = percent(today.Nutrition.Protein, profile.DailyProteinGrams) },
+        new GoalBarModel { Name = "Water", Url = Url.Action("Index", "Water"), Value = FitnessHtmlExtensions.Amount(today.WaterMl, "ml"), Detail = goalText(profile.DailyWaterMl, "ml"), Percent = percent(today.WaterMl, profile.DailyWaterMl) },
+        new GoalBarModel
+        {
+            Name = "Workouts", Url = Url.Action("Index", "WorkoutLog"), Value = week.WorkoutDays + (week.WorkoutDays == 1 ? " day" : " days"),
+            Detail = (profile.WeeklyWorkoutDays == null ? "" : "of " + profile.WeeklyWorkoutDays + " ") + "this week, " + week.WorkoutMinutes + (profile.WeeklyWorkoutMinutes == null ? "" : " of " + profile.WeeklyWorkoutMinutes) + " minutes",
+            Percent = profile.WeeklyWorkoutDays != null ? percent(week.WorkoutDays, profile.WeeklyWorkoutDays) : percent(week.WorkoutMinutes, profile.WeeklyWorkoutMinutes)
+        }
+    };
+}
+<section class="py-5">
+    <div class="container">
+        <h1 class="h2 fw-bold mb-1">Personal tracking</h1>
+        <p class="text-secondary mb-4">Only you can see these records.</p>
+        @Html.Partial("_TrackingNav")
+        <div class="row g-3 mb-4">
+            @foreach (var card in cards)
+            {
+                <div class="col-6 col-lg-4">@Html.Partial("_GoalBar", card)</div>
+            }
+        </div>
+        @if (today.Nutrition.IncompleteEntries > 0)
+        {
+            <p class="small text-secondary">Some of today's foods have no value for every nutrient, so today's totals may be too low.</p>
+        }
+        <div class="d-flex flex-wrap gap-2 mb-5">
+            <a class="btn btn-success" href="@Url.Action("Add", "FoodDiary")">Add food</a>
+            <a class="btn btn-outline-success" href="@Url.Action("Index", "Water")">Add water</a>
+            <a class="btn btn-outline-success" href="@Url.Action("Create", "WorkoutLog")">Log a workout</a>
+            <a class="btn btn-outline-success" href="@Url.Action("Index", "Weight")">Add weight</a>
+            <a class="btn btn-outline-success" href="@Url.Action("Goals")">Set goals</a>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+            <h2 class="h4 fw-semibold mb-0 me-auto">Progress</h2>
+            <div class="btn-group" role="group" aria-label="Period">
+                <a class="btn @(Model.IsMonth ? "btn-outline-success" : "btn-success")" href="@Url.Action("Index", new { period = "week" })" aria-current="@(Model.IsMonth ? null : "true")">Last 7 days</a>
+                <a class="btn @(Model.IsMonth ? "btn-success" : "btn-outline-success")" href="@Url.Action("Index", new { period = "month" })" aria-current="@(Model.IsMonth ? "true" : null)">Last 30 days</a>
+            </div>
+        </div>
+        <div class="row g-3">
+            @foreach (var chart in TrackingChartModel.For(data.Period))
+            {
+                <div class="col-lg-6">@Html.Partial("_TrackingChart", chart)</div>
+            }
+        </div>
+    </div>
+</section>
+@section scripts { @Scripts.Render("~/bundles/chart", "~/bundles/tracking") }

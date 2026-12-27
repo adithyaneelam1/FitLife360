@@ -1,0 +1,24 @@
+@model MealOptionViewModel
+<form method="post" action="@Url.Action("ReplaceMeal", "DietPlanner", new { id = Model.Plan.Id })" class="card card-body h-100 fl-feature-card">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="Day" value="@Model.Day" />
+    <input type="hidden" name="Meal" value="@Model.Meal" />
+    <input type="hidden" name="RowVersion" value="@Convert.ToBase64String(Model.Plan.RowVersion)" />
+    <input type="hidden" name="isAi" value="@(Model.IsAi ? "true" : "false")" />
+    @if (Model.IsAi)
+    {
+        <p class="mb-2"><span class="badge fl-badge">AI suggestion</span></p>
+    }
+    <ul class="list-unstyled mb-2">
+        @foreach (var food in Model.Foods)
+        {
+            <li>@food.Food.Name (@DietText.State(food.Food.PreparationState)), @FitnessHtmlExtensions.Amount(food.Grams, "g")<input type="hidden" name="foodIds" value="@food.Food.Id" /></li>
+        }
+    </ul>
+    <p class="small text-secondary">@string.Join(" · ", PlanNutrient.All.Select(n => n.Name + " " + DietText.Sum(n.SumOf(Model.Foods), n.Unit)))</p>
+    @if (Model.IsAi)
+    {
+        <p class="small text-secondary">The AI chose which foods go together. It did not check whether this meal is right for you. Amounts and nutrition are calculated from verified values.</p>
+    }
+    <button class="btn btn-success mt-auto align-self-start" type="submit">Use this meal</button>
+</form>

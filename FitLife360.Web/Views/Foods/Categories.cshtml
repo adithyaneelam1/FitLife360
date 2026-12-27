@@ -1,0 +1,52 @@
+@model FitLife360.Web.Models.FoodCategoriesViewModel
+@{
+    ViewBag.Title = "Food categories";
+}
+
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <span class="badge rounded-pill fl-badge mb-2">Food encyclopedia</span>
+                <h1 class="display-6 fw-bold mb-2">Browse food categories</h1>
+                <p class="text-secondary mb-0">Explore foods by category. Only foods approved for public display appear here.</p>
+            </div>
+            <nav class="btn-group" aria-label="Category language">
+                @foreach (var language in new[] { new { Code = "en", Name = "English" }, new { Code = "te", Name = "తెలుగు" }, new { Code = "hi", Name = "हिन्दी" } })
+                {
+                    @Html.ActionLink(language.Name, "Categories", new { language = language.Code }, new { @class = "btn btn-sm " + (Model.LanguageCode == language.Code ? "btn-success" : "btn-outline-success"), aria_current = Model.LanguageCode == language.Code ? "page" : null })
+                }
+            </nav>
+        </div>
+
+        @if (Model.Categories.Count == 0)
+        {
+            <div class="alert alert-light border">No active food categories are available.</div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var category in Model.Categories)
+                {
+                    <div class="col-sm-6 col-lg-4">
+                        <article class="card h-100 fl-feature-card overflow-hidden">
+                            @if (!string.IsNullOrWhiteSpace(category.ImagePath))
+                            {
+                                <img class="card-img-top" src="@Url.Content("~/" + category.ImagePath)" alt="Foods in @category.Name" loading="lazy" style="height: 190px; object-fit: cover;" />
+                            }
+                            <div class="card-body d-flex flex-column">
+                                <h2 class="h5 fw-semibold">@Html.ActionLink(category.Name, "Category", new { id = category.Slug, language = Model.LanguageCode }, new { @class = "text-decoration-none text-body" })</h2>
+                                @if (!string.IsNullOrWhiteSpace(category.Description))
+                                {
+                                    <p class="text-secondary">@category.Description</p>
+                                }
+                                <p class="small text-secondary mt-auto mb-3">@category.FoodCount public food@(category.FoodCount == 1 ? "" : "s")</p>
+                                @Html.ActionLink("Browse category", "Category", new { id = category.Slug, language = Model.LanguageCode }, new { @class = "btn btn-outline-success align-self-start" })
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>

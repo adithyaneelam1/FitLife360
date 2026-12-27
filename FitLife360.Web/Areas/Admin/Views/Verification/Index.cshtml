@@ -1,0 +1,71 @@
+@model VerificationQueueViewModel
+@{
+    ViewBag.Title = "Verification queue";
+    ViewBag.Breadcrumbs = new[] { new Breadcrumb("Verification queue") };
+}
+
+<div class="fl-page-head d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="fl-page-title mb-1">Verification queue</h1>
+        <p class="text-secondary mb-0">
+            Nutrition profiles waiting for a second-person review. An Admin who entered or edited a profile can never verify it.
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <span class="fl-pill fl-role-none">@Model.AwaitingCount awaiting</span>
+        <span class="fl-pill fl-role-member">@Model.VerifiableCount you can verify</span>
+    </div>
+</div>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="fl-card text-center py-5">
+        <p class="fw-semibold mb-1">Nothing is waiting for verification.</p>
+        <p class="small text-secondary mb-0">New or edited nutrition profiles appear here until a different Admin verifies them.</p>
+    </div>
+}
+else
+{
+    <div class="table-responsive fl-card fl-card-flush">
+        <table class="table fl-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Food</th>
+                    <th scope="col">Source</th>
+                    <th scope="col">Reference</th>
+                    <th scope="col">Variety</th>
+                    <th scope="col" class="text-end">Values</th>
+                    <th scope="col">Last changed</th>
+                    <th scope="col" class="text-end">Review</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td class="fw-semibold">@item.FoodName</td>
+                        <td class="text-nowrap">@item.SourceShortName</td>
+                        <td><code class="fl-code">@item.SourceReference</code></td>
+                        <td class="small">@(string.IsNullOrEmpty(item.VarietyName) ? "Whole food" : item.VarietyName)</td>
+                        <td class="text-end text-nowrap">@item.ValueCount of @FoodEditorViewModel.ApprovedNutrientCount</td>
+                        <td class="small text-secondary text-nowrap">@item.LastChangedUtc.ToLocalTime().ToString("d MMM yyyy HH:mm")</td>
+                        <td class="text-end text-nowrap">
+                            @if (item.CanVerify)
+                            {
+                                <a class="btn btn-sm btn-success fl-btn-tall" href="@Url.Action("Review", new { id = item.FoodId, profileId = item.ProfileId })">Review<span class="visually-hidden"> @item.FoodName @item.SourceShortName</span></a>
+                            }
+                            else
+                            {
+                                <a class="btn btn-sm btn-outline-secondary fl-btn-tall" href="@Url.Action("Review", new { id = item.FoodId, profileId = item.ProfileId })">View<span class="visually-hidden"> @item.FoodName</span></a>
+                                if (!string.IsNullOrEmpty(item.CannotVerifyReason))
+                                {
+                                    <div class="small text-secondary text-wrap" style="max-width: 22rem">@item.CannotVerifyReason</div>
+                                }
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

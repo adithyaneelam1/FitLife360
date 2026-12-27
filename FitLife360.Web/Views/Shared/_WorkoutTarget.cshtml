@@ -1,0 +1,8 @@
+@model FitLife360.Core.Entities.Fitness.WorkoutPlanExercise
+<div class="small text-secondary">
+    @Model.Sets @(Model.Sets == 1 ? "set" : "sets") × @(Model.Reps != null ? Model.Reps + " reps" : Model.DurationSeconds + " seconds")@(Model.RestSeconds.HasValue ? " · rest " + Model.RestSeconds + " s" : "")
+    @if (Model.Notes != null)
+    {
+        <div>@Model.Notes</div>
+    }
+</div>

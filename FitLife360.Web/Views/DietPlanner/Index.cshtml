@@ -1,0 +1,27 @@
+@model FitLife360.Core.Common.PagedResult<FitLife360.Core.Entities.Diet.MealPlan>
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <h1 class="h2 fw-bold mb-0 me-auto">Diet Planner</h1>
+            <a class="btn btn-outline-secondary" href="@Url.Action("Preferences")">Your food choices</a>
+            <a class="btn btn-success" href="@Url.Action("Create")">New plan</a>
+        </div>
+        <p class="text-secondary mb-4">Meal plans for a day or a week, made only from foods with verified nutrition in the food library.</p>
+        @if (Model.TotalCount == 0)
+        {
+            <div class="alert alert-light border">You have no plans yet. Start with your food choices, then make a plan.</div>
+        }
+        <div class="list-group">
+            @foreach (var plan in Model.Items)
+            {
+                <a class="list-group-item list-group-item-action d-flex flex-wrap gap-2" href="@Url.Action("Details", new { id = plan.Id })">
+                    <span class="me-auto"><span class="fw-semibold">@plan.Name</span>
+                        <span class="d-block small text-secondary">@FitnessHtmlExtensions.Date(plan.StartsOn)@(plan.Days == 1 ? "" : " to " + FitnessHtmlExtensions.Date(plan.StartsOn.AddDays(plan.Days - 1)))</span></span>
+                    <span>@FitnessHtmlExtensions.Amount(plan.DailyCalories, "kcal") a day</span>
+                </a>
+            }
+        </div>
+        @Html.Pager(Model, "plan", "plans", p => Url.Action("Index", new { page = p }))
+        <p class="small text-secondary mt-4 mb-0">For healthy adults. Plans are suggestions, not medical or dietary advice. If you are under 18, pregnant or breastfeeding, or have a medical condition or an eating disorder, ask a doctor or a registered dietitian for a plan.</p>
+    </div>
+</section>

@@ -1,0 +1,62 @@
+@model FitLife360.Web.Models.WellnessFormViewModel
+@{
+    var item = Model.Content;
+    var type = Model.Input.Type;
+    var version = item == null ? null : Convert.ToBase64String(item.RowVersion);
+    ViewBag.Breadcrumbs = new[] { new Breadcrumb("Wellness", Url.Action("Index")), new Breadcrumb(item == null ? "Add" : item.Title) };
+}
+@if (item != null)
+{
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <span class="fl-pill @(item.IsPublished ? "fl-role-member" : "fl-role-none")">@(item.IsPublished ? "Published" : "Draft")</span>
+        <form method="post" action="@Url.Action("SetPublished", new { id = item.Id })">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="published" value="@(item.IsPublished ? "false" : "true")" />
+            <input type="hidden" name="rowVersion" value="@version" />
+            <button class="btn btn-outline-success fl-btn-tall" type="submit">@(item.IsPublished ? "Unpublish" : "Publish")</button>
+        </form>
+        @if (item.IsPublished)
+        {
+            <a class="btn btn-outline-secondary fl-btn-tall" href="@Url.Action("Details", "Wellness", new { area = "", id = item.Slug })">Public page</a>
+        }
+        else
+        {
+            <button class="btn btn-outline-danger fl-btn-tall" type="button" data-bs-toggle="modal" data-bs-target="#delete-item">Delete</button>
+        }
+    </div>
+}
+<form method="post" action="@(item == null ? Url.Action("Create") : Url.Action("Edit", new { id = item.Id }))" class="fl-card fl-form-narrow" novalidate>
+    @Html.AntiForgeryToken()
+    @Html.FormErrors()
+    @Html.HiddenFor(m => m.Input.RowVersion)
+    @Html.HiddenFor(m => m.Input.Type)
+    <div class="row g-3">
+        @Html.FieldFor(m => m.Input.Title, "col-12")
+        @Html.FieldFor(m => m.Input.Summary, "col-12", hint: "One or two sentences for lists.")
+        @if (type == WellnessContentType.Meditation)
+        {
+            @Html.FieldFor(m => m.Input.DurationMinutes, "col-sm-6", "number", "Sets the timer.", showOptional: false)
+        }
+        @if (type == WellnessContentType.Breathing)
+        {
+            @Html.FieldFor(m => m.Input.InhaleSeconds, "col-6 col-lg-4", "number", showOptional: false)
+            @Html.FieldFor(m => m.Input.HoldSeconds, "col-6 col-lg-4", "number")
+            @Html.FieldFor(m => m.Input.ExhaleSeconds, "col-6 col-lg-4", "number", showOptional: false)
+            @Html.FieldFor(m => m.Input.HoldAfterExhaleSeconds, "col-6 col-lg-4", "number")
+            @Html.FieldFor(m => m.Input.Rounds, "col-6 col-lg-4", "number", showOptional: false)
+        }
+        @Html.FieldFor(m => m.Input.Body, "col-12", rows: 12)
+        @Html.FieldFor(m => m.Input.SafetyNotes, "col-12", rows: 3)
+        @Html.FieldFor(m => m.Input.Sources, "col-12", rows: 3, showOptional: type != WellnessContentType.Article, hint: type == WellnessContentType.Article ? "Required for articles. One source per line." : "One source per line.")
+        @Html.FieldFor(m => m.Input.MediaUrl, "col-12", "url", "Full address, starting with https://")
+    </div>
+    <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+        <a class="btn btn-outline-secondary fl-btn-tall" href="@Url.Action("Index")">Cancel</a>
+        <button class="btn btn-success fl-btn-tall" type="submit">Save</button>
+    </div>
+</form>
+@if (item != null && !item.IsPublished)
+{
+    @Html.Partial("_ConfirmModal", new ConfirmModalModel { Id = "delete-item", Title = "Delete item", Message = "Delete “" + item.Title + "”? This cannot be undone.", ConfirmText = "Delete", ActionUrl = Url.Action("Delete", new { id = item.Id, rowVersion = version }) })
+}
+@section scripts { @Scripts.Render("~/bundles/jqueryval") }

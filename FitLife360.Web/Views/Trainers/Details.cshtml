@@ -1,0 +1,52 @@
+@model TrainerPublicDetails
+@{ var trainer = Model.Trainer; }
+<section class="py-5">
+    <div class="container">
+        <p class="small"><a href="@Url.Action("Index")">All trainers</a></p>
+        <span class="badge rounded-pill fl-badge mb-2">@trainer.City</span>
+        <h1 class="display-6 fw-bold mb-2">@trainer.DisplayName</h1>
+        <p class="lead text-secondary">@trainer.Specialties</p>
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <h2 class="h4 fw-semibold">About</h2>
+                <p class="fl-prewrap">@trainer.Bio</p>
+                <h2 class="h4 fw-semibold mt-4">Workout plans</h2>
+                @if (Model.Plans.Count == 0)
+                {
+                    <p class="text-secondary">No published plans yet.</p>
+                }
+                else
+                {
+                    <ul class="list-group">
+                        @foreach (var plan in Model.Plans)
+                        {
+                            <li class="list-group-item">
+                                @Html.ActionLink(plan.Name, "Details", "Workouts", new { id = plan.Slug }, new { @class = "fw-semibold" })
+                                <div class="small text-secondary">@EnumText.Of(plan.Goal) · @plan.Difficulty · @plan.DurationWeeks @(plan.DurationWeeks == 1 ? "week" : "weeks")</div>
+                            </li>
+                        }
+                    </ul>
+                }
+                <p class="mt-4 mb-0"><a href="@Url.Action("Index", "Yoga", new { instructor = trainer.Slug })">Upcoming yoga classes with @trainer.DisplayName</a></p>
+            </div>
+            <div class="col-lg-4">
+                <div class="card fl-feature-card">
+                    <div class="card-body">
+                        @if (trainer.YearsOfExperience.HasValue)
+                        {
+                            <h2 class="h6 fw-semibold">Experience</h2>
+                            <p>@trainer.YearsOfExperience @(trainer.YearsOfExperience == 1 ? "year" : "years")</p>
+                        }
+                        <h2 class="h6 fw-semibold">Certifications</h2>
+                        <p class="fl-prewrap">@(trainer.Certifications ?? "None listed")</p>
+                        @if (Model.Gym != null)
+                        {
+                            <h2 class="h6 fw-semibold">Works at</h2>
+                            <p class="mb-0">@Html.ActionLink(Model.Gym.Name, "Details", "Gyms", new { id = Model.Gym.Slug }, null), @Model.Gym.City</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

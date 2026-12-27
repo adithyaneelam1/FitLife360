@@ -1,0 +1,9 @@
+@{
+    ViewBag.Title = "Access denied";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container py-5 text-center">
+    <h1 class="display-6 fw-bold">Access denied</h1>
+    <p class="text-secondary">Your account doesn't have permission to view this page.</p>
+    <a class="btn btn-success" href="@Url.Action("Index", "Home", new { area = "" })">Back to home</a>
+</div>

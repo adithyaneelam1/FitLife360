@@ -1,0 +1,61 @@
+@model FoodEntryViewModel
+@{
+    var food = Model.Food;
+    var entry = Model.Entry;
+    var values = new[]
+    {
+        new { Name = "Calories", Unit = "kcal", Per100 = food.CaloriesPer100g },
+        new { Name = "Protein", Unit = "g", Per100 = food.ProteinPer100g },
+        new { Name = "Carbohydrate", Unit = "g", Per100 = food.CarbohydratePer100g },
+        new { Name = "Fat", Unit = "g", Per100 = food.FatPer100g }
+    };
+}
+<section class="py-5">
+    <div class="container">
+        <h1 class="h2 fw-bold mb-4">@food.Name</h1>
+        @Html.Partial("_TrackingNav")
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <form method="post" action="@(entry == null ? Url.Action("Create") : Url.Action("Edit", new { id = entry.Id }))" class="card card-body fl-feature-card mb-3" novalidate>
+                    @Html.AntiForgeryToken()
+                    @Html.FormErrors()
+                    @Html.HiddenFor(m => m.Input.FoodId)
+                    @Html.HiddenFor(m => m.Input.RowVersion)
+                    <div class="row g-3">
+                        @Html.FieldFor(m => m.Input.LoggedOn, "col-sm-6", "date")
+                        @Html.SelectFieldFor(m => m.Input.Meal, FitnessHtmlExtensions.Options<MealType>(), "col-sm-6")
+                        @Html.FieldFor(m => m.Input.Grams, "col-12", "number", "Edible part, without peel, bones or seeds.")
+                    </div>
+                    <div class="text-end mt-3">
+                        <a class="btn btn-outline-secondary" href="@Url.Action("Index", new { date = Model.Input.LoggedOn?.ToString("yyyy-MM-dd") })">Cancel</a>
+                        <button class="btn btn-success" type="submit">@(entry == null ? "Add to diary" : "Save")</button>
+                    </div>
+                </form>
+                @if (entry != null)
+                {
+                    @Html.Partial("_DeleteRecord", new DeleteRecordModel { Message = "Delete " + entry.FoodName + " from " + FitnessHtmlExtensions.Date(entry.LoggedOn) + "?", ActionUrl = Url.Action("Delete", new { id = entry.Id, rowVersion = Convert.ToBase64String(entry.RowVersion), date = entry.LoggedOn.ToString("yyyy-MM-dd") }) })
+                }
+            </div>
+            <div class="col-lg-5">
+                <div class="card card-body fl-feature-card">
+                    <h2 class="h5 fw-semibold">Nutrition</h2>
+                    <table class="table table-sm mb-2" id="food-values" data-grams="#Input_Grams">
+                        <thead><tr><th scope="col"><span class="visually-hidden">Nutrient</span></th><th scope="col" class="text-end">Per 100 g</th><th scope="col" class="text-end">Your quantity</th></tr></thead>
+                        <tbody>
+                            @foreach (var v in values)
+                            {
+                                <tr>
+                                    <th scope="row" class="fw-normal">@v.Name</th>
+                                    <td class="text-end">@FitnessHtmlExtensions.Amount(v.Per100, v.Unit)</td>
+                                    <td class="text-end fw-semibold" data-per100="@(v.Per100?.ToString(System.Globalization.CultureInfo.InvariantCulture))" data-unit="@v.Unit">@FitnessHtmlExtensions.Amount(v.Per100 * Model.Input.Grams / 100m, v.Unit)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    <p class="small text-secondary mb-0">@(entry == null ? "Verified values. Source: " + food.SourceShortName + "." : "Verified values as they were when you added this food.")</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+@section scripts { @Scripts.Render("~/bundles/jqueryval", "~/bundles/tracking") }

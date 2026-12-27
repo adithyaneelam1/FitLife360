@@ -1,0 +1,67 @@
+@model TrackingReportViewModel
+@{
+    var r = Model.Report;
+    var period = Model.IsMonth ? "month" : "week";
+    Func<DateTime, string> url = d => Url.Action("Reports", new { period, date = d.ToString("yyyy-MM-dd") });
+    Func<int?, string> goalDays = days => days == null ? "No goal set" : "Goal reached on " + days + (days == 1 ? " day" : " days");
+    Func<decimal?, string> cell = v => v.HasValue ? v.Value.ToString("#,0.#") : "–";
+}
+<section class="py-5">
+    <div class="container">
+        <h1 class="h2 fw-bold mb-4">Reports</h1>
+        @Html.Partial("_TrackingNav")
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+            <div class="btn-group" role="group" aria-label="Period">
+                <a class="btn @(Model.IsMonth ? "btn-outline-success" : "btn-success")" href="@Url.Action("Reports", new { period = "week" })" aria-current="@(Model.IsMonth ? null : "true")">Weekly</a>
+                <a class="btn @(Model.IsMonth ? "btn-success" : "btn-outline-success")" href="@Url.Action("Reports", new { period = "month" })" aria-current="@(Model.IsMonth ? "true" : null)">Monthly</a>
+            </div>
+            <div class="d-flex align-items-center gap-2 ms-md-auto">
+                <a class="btn btn-outline-secondary" href="@url(Model.Previous)" aria-label="Previous @period">&lsaquo;</a>
+                <h2 class="h6 fw-semibold mb-0">@FitnessHtmlExtensions.Date(r.From) – @FitnessHtmlExtensions.Date(r.To)</h2>
+                @if (Model.Next.HasValue)
+                {
+                    <a class="btn btn-outline-secondary" href="@url(Model.Next.Value)" aria-label="Next @period">&rsaquo;</a>
+                }
+            </div>
+        </div>
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-4">@Html.Partial("_GoalBar", new GoalBarModel { Name = "Weight change", Url = Url.Action("Index", "Weight"), Value = r.WeightChangeKg == null ? "Not available" : r.WeightChangeKg.Value.ToString("+0.#;-0.#;0") + " kg", Detail = r.WeightChangeKg == null ? "Needs two weights in this " + period + "." : "First to last weight" })</div>
+            <div class="col-6 col-lg-4">@Html.Partial("_GoalBar", new GoalBarModel { Name = "Average calories", Url = Url.Action("Index", "FoodDiary"), Value = FitnessHtmlExtensions.Amount(r.AverageCalories, "kcal"), Detail = r.CalorieGoalDays == null ? "No goal set" : "Within 10% of goal on " + r.CalorieGoalDays + (r.CalorieGoalDays == 1 ? " day" : " days") })</div>
+            <div class="col-6 col-lg-4">@Html.Partial("_GoalBar", new GoalBarModel { Name = "Average protein", Url = Url.Action("Index", "FoodDiary"), Value = FitnessHtmlExtensions.Amount(r.AverageProtein, "g"), Detail = goalDays(r.ProteinGoalDays) })</div>
+            <div class="col-6 col-lg-4">@Html.Partial("_GoalBar", new GoalBarModel { Name = "Average carbs and fat", Url = Url.Action("Index", "FoodDiary"), Value = r.AverageCarbohydrate == null && r.AverageFat == null ? "Not available" : cell(r.AverageCarbohydrate) + " / " + cell(r.AverageFat) + " g", Detail = "Carbohydrate / fat a day" })</div>
+            <div class="col-6 col-lg-4">@Html.Partial("_GoalBar", new GoalBarModel { Name = "Average water", Url = Url.Action("Index", "Water"), Value = FitnessHtmlExtensions.Amount(r.AverageWaterMl, "ml"), Detail = goalDays(r.WaterGoalDays) })</div>
+            <div class="col-6 col-lg-4">@Html.Partial("_GoalBar", new GoalBarModel { Name = "Workouts", Url = Url.Action("Index", "WorkoutLog"), Value = r.WorkoutMinutes.ToString("#,0") + " min", Detail = r.Workouts + (r.Workouts == 1 ? " workout" : " workouts") + " on " + r.WorkoutDays + (r.WorkoutDays == 1 ? " day" : " days") })</div>
+        </div>
+        <div class="row g-3 mb-4">
+            @foreach (var chart in TrackingChartModel.For(r))
+            {
+                <div class="col-lg-6">@Html.Partial("_TrackingChart", chart)</div>
+            }
+        </div>
+        <section class="card fl-feature-card" aria-labelledby="days-title">
+            <div class="card-body pb-0"><h2 class="h6 fw-semibold" id="days-title">Day by day</h2></div>
+            <div class="table-responsive" tabindex="0" role="region" aria-labelledby="days-title">
+                <table class="table table-sm align-middle mb-0 fl-number-table">
+                    <thead><tr><th scope="col">Day</th><th scope="col">Weight (kg)</th><th scope="col">Calories (kcal)</th><th scope="col">Protein (g)</th><th scope="col">Carbs (g)</th><th scope="col">Fat (g)</th><th scope="col">Water (ml)</th><th scope="col">Workouts (min)</th></tr></thead>
+                    <tbody>
+                        @foreach (var d in r.Days)
+                        {
+                            <tr>
+                                <th scope="row" class="fw-normal text-nowrap">@d.Date.ToString("ddd d MMM")</th>
+                                <td>@cell(d.WeightKg)</td>
+                                <td>@cell(d.Nutrition.Calories)</td>
+                                <td>@cell(d.Nutrition.Protein)</td>
+                                <td>@cell(d.Nutrition.Carbohydrate)</td>
+                                <td>@cell(d.Nutrition.Fat)</td>
+                                <td>@cell(d.WaterMl == 0 ? (decimal?)null : d.WaterMl)</td>
+                                <td>@cell(d.Workouts == 0 ? (decimal?)null : d.WorkoutMinutes)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <p class="small text-secondary mt-3 mb-0">Averages count only days with something recorded. A dash means nothing was recorded.@(r.Days.Any(d => d.Nutrition.IncompleteEntries > 0) ? " Some foods have no value for every nutrient, so their days may be too low." : "")</p>
+    </div>
+</section>
+@section scripts { @Scripts.Render("~/bundles/chart", "~/bundles/tracking") }

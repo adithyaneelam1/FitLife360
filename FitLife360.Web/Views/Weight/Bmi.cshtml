@@ -1,0 +1,61 @@
+@model BmiViewModel
+@{
+    var height = Model.Profile.HeightCm;
+    var latest = Model.Recent.LastOrDefault();
+}
+<section class="py-5">
+    <div class="container">
+        <h1 class="h2 fw-bold mb-4">BMI</h1>
+        @Html.Partial("_TrackingNav")
+        <div class="alert alert-light border small">
+            BMI compares weight with height. It is a general guide for adults who are not pregnant, <strong>not a medical diagnosis</strong>: it does not measure body fat, muscle or health.
+            The categories are the WHO adult ones; for people of South Asian origin, health risk can rise from a BMI of about 23. Talk to a doctor about your own situation.
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <form method="post" action="@Url.Action("Height")" class="card card-body fl-feature-card mb-3" novalidate>
+                    @Html.AntiForgeryToken()
+                    @Html.FormErrors()
+                    @Html.HiddenFor(m => m.Input.RowVersion)
+                    <div class="row g-3">@Html.FieldFor(m => m.Input.HeightCm, "col-12", "number", "Your BMI history uses this height.")</div>
+                    <div class="text-end mt-3"><button class="btn btn-success" type="submit">Save height</button></div>
+                </form>
+                @if (height != null && latest != null)
+                {
+                    var bmi = HealthCalculations.Bmi(latest.WeightKg, height.Value);
+                    <div class="card card-body fl-feature-card">
+                        <h2 class="h6 text-secondary">Latest BMI</h2>
+                        <p class="h3 fw-bold mb-1">@bmi.ToString("0.0")</p>
+                        <p class="mb-0">@HealthCalculations.Category(bmi) <span class="small text-secondary d-block">@latest.WeightKg.ToString("0.##") kg on @FitnessHtmlExtensions.Date(latest.LoggedOn)</span></p>
+                    </div>
+                }
+            </div>
+            <div class="col-lg-8">
+                @if (height == null || latest == null)
+                {
+                    <div class="alert alert-light border">@(height == null ? "Enter your height to see your BMI." : "Add a weight to see your BMI.") @if (latest == null) { <a href="@Url.Action("Index")">Add a weight</a> }</div>
+                }
+                else
+                {
+                    @Html.Partial("_TrackingChart", TrackingChartModel.Line("chart-bmi", "BMI", "kg/m²", Model.Recent.Select(e => new KeyValuePair<DateTime, decimal>(e.LoggedOn, HealthCalculations.Bmi(e.WeightKg, height.Value)))))
+                }
+            </div>
+        </div>
+        @if (height != null && Model.Results.TotalCount > 0)
+        {
+            <h2 class="h5 fw-semibold mt-5">History</h2>
+            <ul class="list-group">
+                @foreach (var entry in Model.Results.Items)
+                {
+                    var bmi = HealthCalculations.Bmi(entry.WeightKg, height.Value);
+                    <li class="list-group-item d-flex flex-wrap gap-3">
+                        <span class="me-auto">@FitnessHtmlExtensions.Date(entry.LoggedOn) <span class="small text-secondary">(@entry.WeightKg.ToString("0.##") kg)</span></span>
+                        <span><span class="fw-semibold">@bmi.ToString("0.0")</span> @HealthCalculations.Category(bmi)</span>
+                    </li>
+                }
+            </ul>
+            @Html.Pager(Model.Results, "weight", "weights", p => Url.Action("Bmi", new { page = p }))
+        }
+    </div>
+</section>
+@section scripts { @Scripts.Render("~/bundles/jqueryval", "~/bundles/chart", "~/bundles/tracking") }

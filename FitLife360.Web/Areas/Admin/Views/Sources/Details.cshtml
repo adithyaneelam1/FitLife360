@@ -1,0 +1,112 @@
+@model SourceDetailsViewModel
+@{
+    var s = Model.Details.Source;
+    var usage = Model.Details.Usage;
+    ViewBag.Breadcrumbs = new[] { new Breadcrumb("Sources", Url.Action("Index")), new Breadcrumb(s.ShortName) };
+}
+
+@section PageActions {
+    <span class="fl-pill align-self-center @(s.Priority == 1 ? "fl-role-member" : "fl-role-none")">Priority @s.Priority@(s.Priority == 1 ? " · primary" : "")</span>
+    <span class="fl-pill align-self-center @(s.IsActive ? "fl-role-member" : "fl-role-admin")">@(s.IsActive ? "Active" : "Inactive")</span>
+    <a class="btn btn-success fl-btn-tall" href="@Url.Action("Edit", new { id = s.Id })">Edit</a>
+}
+
+<div class="row g-3">
+    <div class="col-xl-8">
+        <section class="fl-card h-100" aria-labelledby="info-h">
+            <h2 id="info-h" class="fl-card-title mb-3">Citation details</h2>
+            <dl class="fl-dl mb-0">
+                <dt>Title</dt><dd>@s.Title</dd>
+                <dt>Authors</dt><dd>@(string.IsNullOrEmpty(s.Authors) ? "—" : s.Authors)</dd>
+                <dt>Organization</dt><dd>@(string.IsNullOrEmpty(s.Organization) ? "—" : s.Organization)</dd>
+                <dt>Type</dt><dd>@DisplayNames.Of(s.SourceType)</dd>
+                <dt>Year · edition</dt><dd>@(s.PublicationYear.HasValue ? s.PublicationYear.ToString() : "—") · @(string.IsNullOrEmpty(s.Edition) ? "—" : s.Edition)</dd>
+                <dt>URL</dt>
+                <dd>
+                    @if (string.IsNullOrEmpty(s.Url))
+                    {
+                        @:—
+                    }
+                    else
+                    {
+                        <a href="@s.Url" rel="noopener noreferrer" target="_blank">@s.Url</a>
+                    }
+                </dd>
+                <dt>DOI</dt><dd>@(string.IsNullOrEmpty(s.Doi) ? "—" : s.Doi)</dd>
+                <dt>Accessed on</dt><dd>@(s.AccessedOnUtc.HasValue ? s.AccessedOnUtc.Value.ToString("dd MMM yyyy") : "—")</dd>
+                <dt>Notes for editors</dt><dd>@(string.IsNullOrEmpty(s.Notes) ? "—" : s.Notes)</dd>
+                <dt>Created · updated</dt><dd class="text-secondary">@s.CreatedAtUtc.ToString("dd MMM yyyy") · @(s.UpdatedAtUtc.HasValue ? s.UpdatedAtUtc.Value.ToString("dd MMM yyyy") : "—") (UTC)</dd>
+            </dl>
+        </section>
+    </div>
+
+    <div class="col-xl-4 d-flex flex-column gap-3">
+        <section class="fl-card" aria-labelledby="use-h">
+            <h2 id="use-h" class="fl-card-title mb-3">Where it is cited</h2>
+            <div class="row g-2 text-center">
+                <div class="col-4"><div class="fl-stat"><div class="fl-stat-value">@usage.ProfileCount</div><div class="fl-stat-label">Nutrition profiles</div></div></div>
+                <div class="col-4"><div class="fl-stat"><div class="fl-stat-value">@usage.HealthNoteCount</div><div class="fl-stat-label">Health notes</div></div></div>
+                <div class="col-4"><div class="fl-stat"><div class="fl-stat-value">@usage.ReferenceCount</div><div class="fl-stat-label">Food references</div></div></div>
+            </div>
+        </section>
+
+        <section class="fl-card" aria-labelledby="status-h">
+            <h2 id="status-h" class="fl-card-title mb-2">Status</h2>
+            @if (Model.IsAdmin)
+            {
+                <p class="small text-secondary">Inactive sources stay on existing foods but can’t be chosen for new entries.</p>
+                if (s.IsActive)
+                {
+                    <button type="button" class="btn btn-outline-warning text-dark fl-btn-tall w-100 mb-2" data-bs-toggle="modal" data-bs-target="#confirmDeactivate">Deactivate source</button>
+                }
+                else
+                {
+                    <form method="post" action="@Url.Action("Activate", new { id = s.Id })" class="mb-2">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-success fl-btn-tall w-100">Reactivate source</button>
+                    </form>
+                }
+
+                if (usage.IsInUse)
+                {
+                    <button type="button" class="btn btn-outline-secondary fl-btn-tall w-100" disabled aria-describedby="delHelp">Delete source</button>
+                    <p id="delHelp" class="small text-secondary mt-2 mb-0">This source is cited, so it can only be deactivated.</p>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-danger fl-btn-tall w-100" data-bs-toggle="modal" data-bs-target="#confirmDelete">Delete source</button>
+                    <p class="small text-secondary mt-2 mb-0">Not cited anywhere, so it can be deleted permanently.</p>
+                }
+            }
+            else
+            {
+                <p class="small text-secondary mb-0">Only Admins can deactivate or delete sources.</p>
+            }
+        </section>
+    </div>
+</div>
+
+@if (Model.IsAdmin)
+{
+    @Html.Partial("_ConfirmModal", new ConfirmModalModel
+    {
+        Id = "confirmDeactivate",
+        Title = "Deactivate " + s.ShortName + "?",
+        Message = "It stays on foods that already cite it, but editors can no longer choose it for new entries. You can reactivate it at any time.",
+        ActionUrl = Url.Action("Deactivate", new { id = s.Id }),
+        ConfirmText = "Deactivate",
+        ConfirmCssClass = "btn-warning"
+    })
+    if (!usage.IsInUse)
+    {
+        @Html.Partial("_ConfirmModal", new ConfirmModalModel
+        {
+            Id = "confirmDelete",
+            Title = "Delete " + s.ShortName + " permanently?",
+            Message = "This cannot be undone.",
+            ActionUrl = Url.Action("Delete", new { id = s.Id }),
+            ConfirmText = "Delete permanently",
+            ConfirmCssClass = "btn-danger"
+        })
+    }
+}

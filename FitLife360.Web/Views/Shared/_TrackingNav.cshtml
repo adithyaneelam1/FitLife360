@@ -1,0 +1,32 @@
+@{
+    var action = ((string)ViewContext.RouteData.Values["action"]).ToLowerInvariant();
+    string current;
+    switch (((string)ViewContext.RouteData.Values["controller"]).ToLowerInvariant())
+    {
+        case "weight": current = action == "bmi" || action == "height" ? "BMI" : "Weight"; break;
+        case "fooddiary": current = "Food diary"; break;
+        case "water": current = "Water"; break;
+        case "workoutlog": current = "Workouts"; break;
+        default: current = action == "goals" ? "Goals" : action == "reports" ? "Reports" : "Dashboard"; break;
+    }
+
+    var links = new[]
+    {
+        new { Text = "Dashboard", Url = Url.Action("Index", "Tracking") },
+        new { Text = "Weight", Url = Url.Action("Index", "Weight", new { id = "" }) },
+        new { Text = "BMI", Url = Url.Action("Bmi", "Weight", new { id = "" }) },
+        new { Text = "Food diary", Url = Url.Action("Index", "FoodDiary", new { id = "" }) },
+        new { Text = "Water", Url = Url.Action("Index", "Water", new { id = "" }) },
+        new { Text = "Workouts", Url = Url.Action("Index", "WorkoutLog", new { id = "" }) },
+        new { Text = "Goals", Url = Url.Action("Goals", "Tracking") },
+        new { Text = "Reports", Url = Url.Action("Reports", "Tracking") }
+    };
+}
+<nav class="mb-4" aria-label="Personal tracking">
+    <ul class="nav nav-pills">
+        @foreach (var link in links)
+        {
+            <li class="nav-item"><a class="nav-link @(link.Text == current ? "active" : "")" href="@link.Url" aria-current="@(link.Text == current ? "page" : null)">@link.Text</a></li>
+        }
+    </ul>
+</nav>

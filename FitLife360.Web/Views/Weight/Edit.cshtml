@@ -1,0 +1,22 @@
+@model WeightEditViewModel
+<section class="py-5">
+    <div class="container">
+        <h1 class="h2 fw-bold mb-4">Edit weight</h1>
+        @Html.Partial("_TrackingNav")
+        <form method="post" action="@Url.Action("Edit", new { id = Model.Entry.Id })" class="card card-body fl-feature-card mb-3" novalidate>
+            @Html.AntiForgeryToken()
+            @Html.FormErrors()
+            @Html.HiddenFor(m => m.Input.RowVersion)
+            <div class="row g-3">
+                @Html.FieldFor(m => m.Input.LoggedOn, "col-sm-6", "date")
+                @Html.FieldFor(m => m.Input.WeightKg, "col-sm-6", "number")
+            </div>
+            <div class="text-end mt-3">
+                <a class="btn btn-outline-secondary" href="@Url.Action("Index")">Cancel</a>
+                <button class="btn btn-success" type="submit">Save</button>
+            </div>
+        </form>
+        @Html.Partial("_DeleteRecord", new DeleteRecordModel { Message = "Delete the weight of " + FitnessHtmlExtensions.Date(Model.Entry.LoggedOn) + "?", ActionUrl = Url.Action("Delete", new { id = Model.Entry.Id, rowVersion = Convert.ToBase64String(Model.Entry.RowVersion) }) })
+    </div>
+</section>
+@section scripts { @Scripts.Render("~/bundles/jqueryval") }

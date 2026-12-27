@@ -1,0 +1,10 @@
+@{
+    ViewBag.Title = "Page not found";
+    ViewBag.NoIndex = true;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container py-5 text-center">
+    <h1 class="display-6 fw-bold">Page not found</h1>
+    <p class="text-secondary">This page does not exist, or it is not available any more.</p>
+    <a class="btn btn-success" href="@Url.Action("Index", "Home", new { area = "" })">Back to home</a>
+</div>

@@ -1,0 +1,77 @@
+@model FitLife360.Core.Foods.FoodDetails
+@using System.Linq
+@{
+    ViewBag.Title = Model.Name;
+}
+
+<section class="py-5">
+    <div class="container">
+        <nav aria-label="Breadcrumb" class="mb-3"><ol class="breadcrumb"><li class="breadcrumb-item">@Html.ActionLink("Food library", "Index", "Foods")</li><li class="breadcrumb-item">@Html.ActionLink(Model.CategoryName, "Category", "Foods", new { id = Model.CategorySlug }, null)</li><li class="breadcrumb-item active" aria-current="page">@Model.Name</li></ol></nav>
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <span class="badge rounded-pill fl-badge mb-2">@Model.CategoryName</span>
+                <h1 class="display-5 fw-bold">@Model.Name</h1>
+                @if (!string.IsNullOrWhiteSpace(Model.ScientificName)) { <p class="fst-italic text-secondary">@Model.ScientificName</p> }
+                @if (!string.IsNullOrWhiteSpace(Model.Description)) { <p class="lead">@Model.Description</p> }
+                <p>@Html.ActionLink("Compare with another food", "Compare", new { first = Model.Slug }, new { @class = "btn btn-outline-success btn-sm" })</p>
+                @if (Model.Names.Count > 0)
+                {
+                    <h2 class="h5 mt-4">Names</h2>
+                    <dl class="row">
+                        @foreach (var name in Model.Names)
+                        {
+                            <dt class="col-sm-4">@name.LanguageName</dt><dd class="col-sm-8">@name.Name@if (!string.IsNullOrWhiteSpace(name.Transliteration)) { <span class="text-secondary"> (@name.Transliteration)</span> }</dd>
+                        }
+                    </dl>
+                }
+                @if (Model.Varieties.Count > 0)
+                {
+                    <h2 class="h5 mt-4">Varieties</h2>
+                    <ul>@foreach (var variety in Model.Varieties) { <li><strong>@variety.Name</strong>@if (!string.IsNullOrWhiteSpace(variety.Description)) { <span> — @variety.Description</span> }</li> }</ul>
+                }
+                @foreach (var note in Model.Benefits)
+                {
+                    <div class="card mb-3"><div class="card-body"><h2 class="h5">@note.Title</h2><p class="mb-1">@note.Body</p>@if (note.ReferenceNumber.HasValue) { <a href="#reference-@note.ReferenceNumber">Source [@note.ReferenceNumber]</a> }</div></div>
+                }
+                @foreach (var note in Model.Precautions)
+                {
+                    <div class="alert alert-warning"><h2 class="h6">@note.Title</h2><p class="mb-1">@note.Body</p>@if (note.ReferenceNumber.HasValue) { <a href="#reference-@note.ReferenceNumber">Source [@note.ReferenceNumber]</a> }</div>
+                }
+                @foreach (var note in Model.ProteinInformation)
+                {
+                    <div class="card mb-3"><div class="card-body"><h2 class="h5">@note.Title</h2><p class="mb-1">@note.Body</p>@if (note.ReferenceNumber.HasValue) { <a href="#reference-@note.ReferenceNumber">Source [@note.ReferenceNumber]</a> }</div></div>
+                }
+            </div>
+            <div class="col-lg-5">
+                @if (Model.Images.Count > 0)
+                {
+                    var image = Model.Images[0];
+                    <img class="img-fluid rounded mb-3" src="@Url.Content("~/" + image.FilePath)" alt="@image.AltText" />
+                    <p class="small text-secondary">Image: @image.Credit@if (!string.IsNullOrWhiteSpace(image.License)) { <span> · @image.License</span> }</p>
+                }
+                @if (Model.Nutrition != null)
+                {
+                    <section class="card" aria-labelledby="nutrition-heading">
+                        <div class="card-header"><h2 id="nutrition-heading" class="h5 mb-0">Nutrition per @Model.Nutrition.BasisGrams g</h2></div>
+                        <div class="card-body p-0"><dl class="list-group list-group-flush">
+                            @foreach (var nutrient in Model.Nutrition.Nutrients.Where(n => n.IsCore || n.Amount.HasValue))
+                            {
+                                <div class="list-group-item d-flex justify-content-between"><dt>@nutrient.Name</dt><dd class="mb-0">@(nutrient.Amount.HasValue ? nutrient.Amount.Value.ToString("0.###") + " " + nutrient.Unit : "Not available")</dd></div>
+                            }
+                        </dl></div>
+                        <div class="card-footer small text-secondary">Verified source: @Model.Nutrition.SourceTitle @if (!string.IsNullOrWhiteSpace(Model.Nutrition.SourceReference)) { <span>(@Model.Nutrition.SourceReference)</span> }</div>
+                    </section>
+                }
+            </div>
+        </div>
+        @if (Model.References.Count > 0)
+        {
+            <section class="mt-5"><h2 class="h4">References</h2><ol>
+                @foreach (var reference in Model.References)
+                {
+                    <li id="reference-@reference.Number" class="mb-2">@reference.Authors@if (!string.IsNullOrWhiteSpace(reference.Authors) && reference.PublicationYear.HasValue) { <span>. </span> }@reference.Title@if (reference.PublicationYear.HasValue) { <span> (@reference.PublicationYear)</span> }. @if (!string.IsNullOrWhiteSpace(reference.Url) && (reference.Url.StartsWith("https://", System.StringComparison.OrdinalIgnoreCase) || reference.Url.StartsWith("http://", System.StringComparison.OrdinalIgnoreCase))) { <a href="@reference.Url" rel="noopener noreferrer">View source</a> } else if (!string.IsNullOrWhiteSpace(reference.Doi)) { <span>DOI: @reference.Doi</span> }</li>
+                }
+            </ol></section>
+        }
+    </div>
+</section>

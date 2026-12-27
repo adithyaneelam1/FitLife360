@@ -1,0 +1,13 @@
+@model string
+<ul class="dropdown-menu dropdown-menu-end shadow-sm">
+    <li><span class="dropdown-item-text small text-secondary">Signed in as<br /><strong class="text-body">@Model</strong></span></li>
+    <li><hr class="dropdown-divider" /></li>
+    <li><a class="dropdown-item" href="@Url.Action("Index", "Home", new { area = "" })">View website</a></li>
+    <li>
+        @using (Html.BeginForm("LogOff", "Account", new { area = "" }, FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <button type="submit" class="dropdown-item">Log out</button>
+        }
+    </li>
+</ul>

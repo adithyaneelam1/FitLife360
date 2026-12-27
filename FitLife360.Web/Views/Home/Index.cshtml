@@ -1,0 +1,63 @@
+@{
+    ViewBag.Title = "Home";
+}
+
+<section class="fl-hero py-5">
+    <div class="container py-lg-4">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="badge rounded-pill fl-badge mb-3">Fitness &middot; Food &middot; Wellness</span>
+                <h1 class="display-5 fw-bold mb-3">Your complete health journey, in one place.</h1>
+                <p class="lead text-secondary mb-4">
+                    Look up foods with verified nutrition, compare them side by side and estimate your daily needs.
+                </p>
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    @Html.ActionLink("Explore foods", "Index", "Foods", null, new { @class = "btn btn-success btn-lg" })
+                    @Html.ActionLink("Health calculators", "Index", "Calculators", null, new { @class = "btn btn-outline-success btn-lg" })
+                </div>
+                @if (!Request.IsAuthenticated)
+                {
+                    <div class="d-flex flex-wrap gap-2">
+                        @Html.ActionLink("Get started free", "Register", "Account", null, new { @class = "btn btn-outline-secondary btn-lg" })
+                        @Html.ActionLink("Log in", "Login", "Account", null, new { @class = "btn btn-outline-secondary btn-lg" })
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 fl-feature-card">
+                    <div class="card-body">
+                        <h2 class="h5 fw-semibold">Fitness</h2>
+                        <p class="text-secondary">Reviewed gyms and trainers, an exercise library and day-by-day workout plans.</p>
+                        @Html.ActionLink("Find a gym", "Index", "Gyms", null, new { @class = "me-3" })
+                        @Html.ActionLink("Workout plans", "Index", "Workouts")
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 fl-feature-card">
+                    <div class="card-body">
+                        <h2 class="h5 fw-semibold">Food</h2>
+                        <p class="text-secondary mb-0">Meal plans, recipes and calorie &amp; macro tracking.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 fl-feature-card">
+                    <div class="card-body">
+                        <h2 class="h5 fw-semibold">Wellness</h2>
+                        <p class="text-secondary">Yoga classes, guided meditation, breathing exercises and articles.</p>
+                        @Html.ActionLink("Yoga classes", "Index", "Yoga", null, new { @class = "me-3" })
+                        @Html.ActionLink("Wellness library", "Index", "Wellness")
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,102 @@
+@model GymPublicDetails
+@{
+    var gym = Model.Gym;
+    var isOwner = (bool)ViewBag.IsOwner;
+}
+<section class="py-5">
+    <div class="container">
+        <p class="small"><a href="@Url.Action("Index")">All gyms</a></p>
+        <span class="badge rounded-pill fl-badge mb-2">@gym.City, @gym.State</span>
+        <h1 class="display-6 fw-bold mb-4">@gym.Name</h1>
+        <div class="row g-4">
+            <div class="col-lg-8">
+                @if (gym.Description != null)
+                {
+                    <p class="fl-prewrap">@gym.Description</p>
+                }
+
+                <h2 class="h4 fw-semibold mt-4 mb-3">Membership plans</h2>
+                @if (Model.Plans.Count == 0)
+                {
+                    <p class="text-secondary">This gym has not listed any plans yet. Contact the gym for prices.</p>
+                }
+                <div class="row g-3">
+                    @foreach (var plan in Model.Plans)
+                    {
+                        <div class="col-sm-6">
+                            <div class="card h-100 fl-feature-card">
+                                <div class="card-body d-flex flex-column">
+                                    <h3 class="h6 fw-semibold mb-1">@plan.Name</h3>
+                                    <p class="mb-2"><span class="h4 fw-bold">@FitnessHtmlExtensions.Money(plan.Price)</span> <span class="text-secondary">for @FitnessHtmlExtensions.Months(plan.DurationMonths)</span></p>
+                                    <p class="small text-secondary fl-prewrap">@plan.Description</p>
+                                    <div class="mt-auto">
+                                        @if (!Request.IsAuthenticated)
+                                        {
+                                            <a class="btn btn-outline-success w-100" href="@Url.Action("Login", "Account", new { returnUrl = Url.Action("Details", new { id = gym.Slug }) })">Log in to request</a>
+                                        }
+                                        else if (!isOwner)
+                                        {
+                                            <form method="post" action="@Url.Action("Request", "Memberships", new { id = plan.Id })">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="gym" value="@gym.Slug" />
+                                                <input type="hidden" name="rowVersion" value="@Convert.ToBase64String(plan.RowVersion)" />
+                                                <button class="btn btn-success w-100" type="submit">Request membership<span class="visually-hidden"> – @plan.Name</span></button>
+                                            </form>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                @if (Model.Plans.Count > 0)
+                {
+                    <p class="small text-secondary mt-2">The gym confirms each request and its start date, and sees your name and email. FitLife360 does not take payments; you pay the gym directly.</p>
+                }
+
+                @if (Model.Trainers.Count > 0)
+                {
+                    <h2 class="h4 fw-semibold mt-4 mb-3">Trainers here</h2>
+                    <ul class="list-group">
+                        @foreach (var trainer in Model.Trainers)
+                        {
+                            <li class="list-group-item">
+                                @Html.ActionLink(trainer.DisplayName, "Details", "Trainers", new { id = trainer.Slug }, new { @class = "fw-semibold" })
+                                <div class="small text-secondary">@trainer.Specialties</div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+            <div class="col-lg-4">
+                <div class="card fl-feature-card">
+                    <div class="card-body">
+                        <h2 class="h5 fw-semibold">Visit</h2>
+                        <address class="mb-3">@gym.AddressLine<br />@gym.City, @gym.State @gym.PostalCode</address>
+                        @if (gym.OpeningHours != null)
+                        {
+                            <h3 class="h6 fw-semibold">Opening hours</h3>
+                            <p class="fl-prewrap">@gym.OpeningHours</p>
+                        }
+                        @if (gym.Phone != null)
+                        {
+                            <p class="mb-1"><a href="tel:@gym.Phone.Replace(" ", "")">@gym.Phone</a></p>
+                        }
+                        @if (gym.Email != null)
+                        {
+                            <p class="mb-1 text-break"><a href="mailto:@gym.Email">@gym.Email</a></p>
+                        }
+                        @if (gym.WebsiteUrl != null)
+                        {
+                            <p class="mb-0"><a href="@gym.WebsiteUrl" rel="nofollow noopener" target="_blank">Website</a></p>
+                        }
+                        @if (isOwner)
+                        {
+                            <a class="btn btn-outline-success w-100 mt-3" href="@Url.Action("Manage", "MyGyms", new { id = gym.Id })">Manage this gym</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

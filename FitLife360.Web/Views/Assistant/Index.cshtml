@@ -1,0 +1,126 @@
+@model AssistantViewModel
+@helper Answer(string text, string used, bool cutOff, bool isNotice, FitLife360.Core.Foods.FoodAnswer food)
+{
+    <div class="fl-chat-ai">
+        <div data-food>@if (food != null) { @Html.Partial("_FoodAnswer", food) }</div>
+        <div data-body hidden="@(isNotice && string.IsNullOrEmpty(text))">
+        <h2 class="h6 fw-semibold mb-2"><span data-ai hidden="@isNotice">AI-generated @(Model.IsFood ? "explanation" : "suggestion")</span><span data-notice hidden="@(!isNotice)">Message from FitLife360</span></h2>
+        <div class="fl-chat-text" data-text>@text</div>
+        <p class="small text-secondary mt-2 mb-0" data-cut-off @(cutOff ? "" : "hidden")>The answer was cut short.</p>
+        <p class="small text-secondary mt-2 mb-0" data-ai hidden="@isNotice">
+            @if (Model.IsFood)
+            {
+                <text>Written by AI from the values above. Not checked by a person.</text>
+            }
+            else
+            {
+                <text>Not checked by a person and not from the Food encyclopedia. <a href="@Url.Action("Index", "Foods")">Look up verified foods</a></text>
+            }
+        </p>
+        <p class="small text-secondary mt-2 mb-0" data-used @(used == null ? "hidden" : "")><span>@used</span> <a href="@Url.Action("Reports", "Tracking")">See the report</a></p>
+        </div>
+    </div>
+}
+<section class="py-5">
+    <div class="container">
+        <div class="fl-chat mx-auto">
+            <nav class="mb-4" aria-label="Assistant topics">
+                <ul class="nav nav-pills">
+                    <li class="nav-item"><a class="nav-link @(Model.IsFood ? "" : "active")" href="@Url.Action("Index")" aria-current="@(Model.IsFood ? null : "page")">Assistant</a></li>
+                    <li class="nav-item"><a class="nav-link @(Model.IsFood ? "active" : "")" href="@Url.Action("Food")" aria-current="@(Model.IsFood ? "page" : null)">Food Assistant</a></li>
+                </ul>
+            </nav>
+            <div class="d-flex align-items-start gap-3 mb-4">
+                <div class="me-auto">
+                    <h1 class="h2 fw-bold mb-1">@ViewBag.Title</h1>
+                    <p class="text-secondary mb-0">
+                        @if (Model.IsFood)
+                        {
+                            <text>Ask about foods in the <a href="@Url.Action("Index", "Foods")">Food encyclopedia</a>, compare two of them or find an alternative.</text>
+                        }
+                        else
+                        {
+                            <text>Ask about food, exercise, yoga and wellness.</text>
+                        }
+                        @(Model.Enabled ? " Answers are in " + string.Join(" or ", AiConfig.Settings.Languages.Select(l => l.EnglishName)) + "." : "")
+                    </p>
+                </div>
+                @if (Model.Enabled)
+                {
+                    <form action="@Url.Action("Clear")" method="post" id="chat-clear" hidden="@(Model.Messages.Count == 0)">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="topic" value="@Model.Topic" />
+                        <button class="btn btn-outline-secondary btn-sm text-nowrap">Clear chat</button>
+                    </form>
+                }
+            </div>
+
+            @if (!Model.Enabled)
+            {
+                <div class="alert alert-warning mb-0" role="status">The assistant is switched off.</div>
+            }
+            else
+            {
+                if (Model.Messages.Count == 0)
+                {
+                    <div class="fl-chat-start mb-4" id="chat-start">
+                        <h2 class="h6 text-secondary">Questions to start with</h2>
+                        <div class="list-group">
+                            @foreach (var question in Model.IsFood
+                                ? new[] { "Which foods have the most protein?", "Which foods have less than 100 calories?", "Which foods are high in fiber?" }
+                                : new[] { "How do I start strength training at home?", "What does BMI tell me, and what does it miss?", "Suggest a short breathing exercise before sleep." })
+                            {
+                                <button type="button" class="list-group-item list-group-item-action">@question</button>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <div class="fl-chat-log mb-4" id="chat-log" role="log" aria-label="Conversation">
+                    @foreach (var message in Model.Messages)
+                    {
+                        if (message.IsQuestion)
+                        {
+                            <div class="fl-chat-me">@message.Text</div>
+                        }
+                        else
+                        {
+                            @Answer(message.Text, message.UsedLabel, message.WasCutOff, message.IsNotice, message.Food)
+                        }
+                    }
+                </div>
+                <template id="chat-answer">@Answer(null, null, false, false, null)</template>
+
+                <p class="small text-secondary" id="chat-wait" role="status" hidden>
+                    <span class="spinner-border spinner-border-sm text-success me-1" aria-hidden="true"></span> Answering. This can take a minute.
+                </p>
+                <div class="alert alert-warning" id="chat-error" role="alert" hidden></div>
+                <noscript><div class="alert alert-warning">The assistant needs JavaScript.</div></noscript>
+
+                using (Html.BeginForm("Send", "Assistant", FormMethod.Post, new { id = "chat-form", @class = "fl-chat-form", autocomplete = "off" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="conversationId" value="@Model.ConversationId" />
+                    <input type="hidden" name="topic" value="@Model.Topic" />
+                    <label class="visually-hidden" for="question">Your question</label>
+                    <div class="d-flex align-items-end gap-2">
+                        <textarea id="question" name="question" class="form-control" rows="2" maxlength="1000" placeholder="Type your question" required></textarea>
+                        <button class="btn btn-success" id="chat-send">Send</button>
+                        <button type="button" class="btn btn-outline-secondary" id="chat-stop" hidden>Stop</button>
+                    </div>
+                    <div class="form-check form-switch mt-3">
+                        <input class="form-check-input" type="checkbox" role="switch" id="useMyRecords" name="useMyRecords" value="true" @(Model.UseMyRecords ? "checked" : "") />
+                        <label class="form-check-label" for="useMyRecords">Use my tracking records for this chat</label>
+                    </div>
+                    <p class="small text-secondary mb-0 mt-2">AI writes these @(Model.IsFood ? "explanations" : "answers"). They can be wrong and are not medical advice. Talk to a doctor about symptoms, pregnancy or a health condition.</p>
+                }
+            }
+        </div>
+    </div>
+</section>
+@section scripts {
+    @if (Model.Enabled)
+    {
+        @Scripts.Render("~/bundles/assistant")
+    }
+}

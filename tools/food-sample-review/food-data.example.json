@@ -1,0 +1,64 @@
+{
+  "datasetName": "Example food data (invented values)",
+  "datasetVersion": 1,
+  "defaults": {
+    "nutritionBasisGrams": 100
+  },
+  "sources": [
+    {
+      "key": "EXAMPLE",
+      "shortName": "Example Source",
+      "title": "Replace with the title of your source",
+      "authors": "Replace or remove",
+      "organization": "Replace with the publisher",
+      "sourceType": "Website",
+      "publicationYear": 2000,
+      "url": "https://example.com/",
+      "note": "Invented example. Not a real source."
+    }
+  ],
+  "foods": [
+    {
+      "name": "Example Food",
+      "slug": "example-food",
+      "categorySlug": "fruits",
+      "scientificName": "Exemplum fictum",
+      "description": "An invented food that shows the file format.",
+      "names": [
+        { "languageCode": "te", "name": "ఉదాహరణ", "transliteration": "udaharana te" },
+        { "languageCode": "hi", "name": "उदाहरण", "transliteration": "udaharan hi" }
+      ],
+      "varieties": [],
+      "nutritionProfiles": [
+        {
+          "sourceKey": "EXAMPLE",
+          "sourceReference": "Example record 1",
+          "preparationState": "Raw",
+          "valuesPer100g": {
+            "ENERGY": 119.5,
+            "PROTEIN": 10,
+            "CARBOHYDRATE": 10,
+            "FAT_TOTAL": 5,
+            "FIBER_DIETARY": null
+          },
+          "sourceEnergy": { "value": 500, "unit": "kJ" },
+          "sourceMicronutrients": [],
+          "notes": "Invented values. A value the source does not give is null or left out, never 0."
+        }
+      ],
+      "healthNotes": [
+        {
+          "type": "ProteinInformation",
+          "languageCode": "en",
+          "title": "Example note",
+          "body": "An invented note that shows the format.",
+          "sourceKey": "EXAMPLE",
+          "sourceDetail": "Example record 1"
+        }
+      ],
+      "references": [
+        { "sourceKey": "EXAMPLE", "note": "Example record 1" }
+      ]
+    }
+  ]
+}

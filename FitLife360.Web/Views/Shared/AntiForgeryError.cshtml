@@ -1,0 +1,12 @@
+@{
+    ViewBag.Title = "Please reload the page";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var returnPath = ViewData["ReturnPath"] as string;
+    var reloadUrl = !string.IsNullOrEmpty(returnPath) && Url.IsLocalUrl(returnPath) ? returnPath : Url.Action("Index", "Home", new { area = "" });
+}
+<div class="container py-5 text-center">
+    <h1 class="display-6 fw-bold">Please reload the page</h1>
+    <p class="text-secondary mb-1">This form could not be accepted, so nothing was saved.</p>
+    <p class="text-secondary">It may have expired, or you signed in or out after the page was opened.</p>
+    <a class="btn btn-success" href="@reloadUrl">Reload the page</a>
+</div>

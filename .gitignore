@@ -1,0 +1,38 @@
+# Generated test site (tools/TestSite/Start-TestSite.ps1)
+/TestSite/
+
+# Build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+.vs/
+
+# NuGet (packages.config restore folder)
+packages/
+!packages/repositories.config
+
+# Test results
+[Tt]est[Rr]esult*/
+*.trx
+
+# Publish / misc
+*.pubxml.user
+**/PublishProfiles/*.pubxml
+App_Data/admin-setup-token.txt
+FitLife360.Web/App_Data/admin-setup-token.txt
+**/App_Data/admin-setup.completed
+**/App_Data/ai.log
+**/App_Data/*.mdf
+**/App_Data/*.ldf
+
+# Food data that may not be redistributed (see docs/food-data.md)
+/tools/food-sample-review/first-10-foods.json
+/tools/food-sample-review/VALIDATION_REPORT.md
+/tools/food-sample-review/local/
+
+# Uploaded food images (user content; folders and Uploads/web.config are kept)
+FitLife360.Web/Uploads/foods/**/*.jpg
+FitLife360.Web/Uploads/foods/**/*.png

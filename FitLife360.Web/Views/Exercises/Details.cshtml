@@ -1,0 +1,36 @@
+@model FitLife360.Core.Entities.Fitness.Exercise
+<section class="py-5">
+    <div class="container">
+        <p class="small"><a href="@Url.Action("Index")">Exercise library</a></p>
+        <h1 class="display-6 fw-bold mb-3">@Model.Name</h1>
+        <p>
+            <span class="badge fl-badge">@EnumText.Of(Model.PrimaryMuscleGroup)</span>
+            <span class="badge fl-badge">@EnumText.Of(Model.Equipment)</span>
+            <span class="badge fl-badge">@Model.Difficulty</span>
+        </p>
+        @if (Request.IsAuthenticated)
+        {
+            <p><a class="btn btn-outline-success" href="@Url.Action("Create", "WorkoutLog", new { exerciseId = Model.Id })">Log this workout</a></p>
+        }
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <h2 class="h4 fw-semibold">How to do it</h2>
+                <p class="fl-prewrap">@Model.Instructions</p>
+                @if (Model.VideoUrl != null)
+                {
+                    <a class="btn btn-outline-success" href="@Model.VideoUrl" rel="nofollow noopener" target="_blank">Watch a video</a>
+                }
+            </div>
+            <div class="col-lg-4">
+                <div class="alert alert-warning">
+                    <h2 class="h6 fw-semibold">Safety</h2>
+                    @if (Model.SafetyNotes != null)
+                    {
+                        <p class="fl-prewrap">@Model.SafetyNotes</p>
+                    }
+                    <p class="mb-0 small">Stop if you feel pain or dizziness. Ask a doctor before you start if you have an injury, a health condition or are pregnant.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,32 @@
+@model PlanMealViewModel
+@{ var plan = Model.Plan; }
+<section class="py-5">
+    <div class="container">
+        <p><a href="@Url.Action("Details", new { id = plan.Id, day = Model.Day })">Back to @plan.Name</a></p>
+        <h1 class="h2 fw-bold mb-4">@ViewBag.Title</h1>
+        <div class="row"><div class="col-lg-7">
+            @if (Model.Choice.Foods.Count == 0)
+            {
+                <div class="alert alert-light border">@(Model.Choice.PublicFoods == 0 ? "The food library has no published foods with verified nutrition yet." : "No published food fits your choices.")</div>
+            }
+            else
+            {
+                <form method="post" action="@Url.Action("AddFood", new { id = plan.Id })" class="card card-body fl-feature-card" novalidate>
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(m => m.Input.Day)
+                    @Html.HiddenFor(m => m.Input.Meal)
+                    @Html.HiddenFor(m => m.Input.RowVersion)
+                    <div class="row g-3">
+                        @Html.SelectFieldFor(m => m.Input.FoodId, Model.Choice.Foods.Select(f => new SelectListItem { Value = f.Id.ToString(), Text = f.Name + " (" + DietText.State(f.PreparationState) + "), " + (f.CaloriesPer100g == null ? "calories not available" : FitnessHtmlExtensions.Amount(f.CaloriesPer100g, "kcal") + " per 100 g") }), "col-12", "Choose…", "Only foods that fit your choices are listed.")
+                        @Html.FieldFor(m => m.Input.Grams, "col-sm-6", "number", "Edible part.")
+                    </div>
+                    <div class="text-end mt-3">
+                        <a class="btn btn-outline-secondary" href="@Url.Action("Details", new { id = plan.Id, day = Model.Day })">Cancel</a>
+                        <button class="btn btn-success" type="submit">Add food</button>
+                    </div>
+                </form>
+            }
+        </div></div>
+    </div>
+</section>
+@section scripts { @Scripts.Render("~/bundles/jqueryval") }

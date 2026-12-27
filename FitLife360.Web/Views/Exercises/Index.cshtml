@@ -1,0 +1,30 @@
+@model ExerciseLibraryViewModel
+@{ var c = Model.Criteria; }
+<section class="py-5">
+    <div class="container">
+        <span class="badge rounded-pill fl-badge mb-2">Fitness</span>
+        <h1 class="display-6 fw-bold mb-2">Exercise library</h1>
+        <p class="text-secondary mb-4">Learn how to do each exercise, what it trains and what you need.</p>
+        @Html.Partial("_ExerciseFilters", c)
+
+        @if (Model.Results.TotalCount == 0)
+        {
+            <div class="alert alert-light border">@(string.IsNullOrEmpty(c.Query) && c.Muscle == null && c.Equipment == null && c.Difficulty == null ? "No exercises are published yet." : "No exercises matched. Try another name or clear the filters.")</div>
+        }
+        <div class="row g-4">
+            @foreach (var exercise in Model.Results.Items)
+            {
+                <div class="col-sm-6 col-lg-4">
+                    <article class="card h-100 fl-feature-card">
+                        <div class="card-body">
+                            <div class="small text-success mb-1">@EnumText.Of(exercise.PrimaryMuscleGroup)</div>
+                            <h2 class="h5 fw-semibold">@Html.ActionLink(exercise.Name, "Details", new { id = exercise.Slug }, new { @class = "text-decoration-none text-body" })</h2>
+                            <p class="small text-secondary mb-0">@exercise.Difficulty · @EnumText.Of(exercise.Equipment)</p>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+        @Html.Pager(Model.Results, "exercise", "exercises", p => Url.Action("Index", new { c.Query, c.Muscle, c.Equipment, c.Difficulty, page = p }))
+    </div>
+</section>

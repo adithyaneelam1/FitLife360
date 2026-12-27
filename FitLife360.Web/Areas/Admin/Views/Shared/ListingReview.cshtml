@@ -1,0 +1,40 @@
+@model ListingReviewViewModel
+@{ ViewBag.Breadcrumbs = new[] { new Breadcrumb(Model.Plural, Url.Action("Index")), new Breadcrumb(Model.Name) }; }
+<section class="fl-card fl-form-narrow mb-3" aria-label="Listing">
+    <p>@Html.StatusBadge(Model.Status)</p>
+    <dl class="row mb-0">
+        <dt class="col-sm-3">Submitted by</dt>
+        <dd class="col-sm-9 text-break">@Model.SubmittedBy, @FitnessHtmlExtensions.Date(Model.SubmittedAtUtc)</dd>
+        @foreach (var field in Model.Fields)
+        {
+            <dt class="col-sm-3">@field.Key</dt>
+            <dd class="col-sm-9 text-break fl-prewrap">@(field.Value ?? "Not given")</dd>
+        }
+        @if (Model.ReviewedAtUtc.HasValue)
+        {
+            <dt class="col-sm-3">Last review</dt>
+            <dd class="col-sm-9">@FitnessHtmlExtensions.Date(Model.ReviewedAtUtc)@(Model.ReviewNote == null ? "" : ": " + Model.ReviewNote)</dd>
+        }
+    </dl>
+</section>
+<form method="post" action="@Url.Action("Review", new { id = Model.Id })" class="fl-card fl-form-narrow">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="rowVersion" value="@Model.RowVersion" />
+    <label class="form-label fw-semibold" for="note">Reason</label>
+    <textarea class="form-control" id="note" name="note" rows="3" maxlength="500" aria-describedby="note-hint"></textarea>
+    <div class="form-text" id="note-hint">Required to reject or suspend. The person who submitted the listing sees it.</div>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+        @if (Model.Status != ListingStatus.Approved)
+        {
+            <button class="btn btn-success fl-btn-tall" type="submit" name="decision" value="Approved">Approve</button>
+        }
+        @if (Model.Status == ListingStatus.Pending)
+        {
+            <button class="btn btn-outline-danger fl-btn-tall" type="submit" name="decision" value="Rejected">Reject</button>
+        }
+        @if (Model.Status == ListingStatus.Approved)
+        {
+            <button class="btn btn-outline-danger fl-btn-tall" type="submit" name="decision" value="Suspended">Suspend</button>
+        }
+    </div>
+</form>

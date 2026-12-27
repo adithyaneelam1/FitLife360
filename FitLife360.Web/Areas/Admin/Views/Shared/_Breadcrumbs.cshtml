@@ -1,0 +1,28 @@
+@model IEnumerable<FitLife360.Web.Areas.Admin.Models.Breadcrumb>
+@{
+    var pageTitle = ViewBag.Title ?? "Admin";
+}
+<nav aria-label="Breadcrumb">
+    <span class="fl-breadcrumb">
+        Admin
+        @if (Model == null || !Model.Any())
+        {
+            @:/ @pageTitle
+        }
+        else
+        {
+            foreach (var crumb in Model)
+            {
+                @:/
+                if (crumb.Url != null)
+                {
+                    <a href="@crumb.Url" class="fl-breadcrumb-link">@crumb.Text</a>
+                }
+                else
+                {
+                    <span>@crumb.Text</span>
+                }
+            }
+        }
+    </span>
+</nav>

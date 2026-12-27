@@ -1,0 +1,189 @@
+@model CategoryDetailsViewModel
+@{
+    var d = Model.Details;
+    var c = d.Category;
+    ViewBag.Breadcrumbs = new[] { new Breadcrumb("Categories", Url.Action("Index")), new Breadcrumb(c.Name) };
+}
+
+@section PageActions {
+    <span class="fl-pill align-self-center @(c.IsActive ? "fl-role-member" : "fl-role-admin")">@(c.IsActive ? "Active" : "Inactive")</span>
+}
+
+<div class="row g-3">
+    <div class="col-xl-7">
+        @if (Model.IsAdmin)
+        {
+            <form method="post" action="@Url.Action("Edit", new { id = c.Id })" class="fl-card h-100" novalidate aria-labelledby="edit-h">
+                <h2 id="edit-h" class="fl-card-title mb-3">Details</h2>
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(false, "Please fix the problems below:", new { @class = "alert alert-danger", role = "alert" })
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="Name">Name (English)</label>
+                    <div class="form-text mt-0 mb-1">Required · max 100 · unique</div>
+                    @Html.TextBox("Name", Model.Form.Name, new { @class = "form-control", maxlength = "100", data_val = "true", data_val_required = "The Name (English) field is required.", data_val_length = "The field Name (English) must be a string with a maximum length of 100.", data_val_length_max = "100" })
+                    @Html.ValidationMessage("Name", "", new { @class = "text-danger small" })
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="Description">Description</label>
+                    <div class="form-text mt-0 mb-1">Max 1000</div>
+                    @Html.TextArea("Description", Model.Form.Description, 3, 60, new { @class = "form-control", maxlength = "1000" })
+                    @Html.ValidationMessage("Description", "", new { @class = "text-danger small" })
+                </div>
+                <div class="mb-3" style="max-width: 200px">
+                    <label class="form-label fw-semibold" for="SortOrder">Display order</label>
+                    @Html.TextBox("SortOrder", Model.Form.SortOrder, new { @class = "form-control", type = "number", min = "0" })
+                    @Html.ValidationMessage("SortOrder", "", new { @class = "text-danger small" })
+                </div>
+
+                <div class="row g-3 mb-2">
+                    <div class="col-md-6">
+                        <span class="form-label fw-semibold d-block mb-2">URL slug</span>
+                        <span class="fl-locked"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>@c.Slug</span>
+                    </div>
+                    <div class="col-md-6">
+                        <span class="form-label fw-semibold d-block mb-2">Image folder</span>
+                        <span class="fl-locked"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Uploads/foods/@c.ImageFolder/</span>
+                    </div>
+                </div>
+                <p class="small text-secondary">Slug and image folder are fixed after creation — public links and stored image paths depend on them.</p>
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn btn-success fl-btn-tall">Save details</button>
+                </div>
+            </form>
+        }
+        else
+        {
+            <section class="fl-card h-100" aria-labelledby="edit-h">
+                <h2 id="edit-h" class="fl-card-title mb-3">Details</h2>
+                <dl class="fl-dl mb-3">
+                    <dt>Name (English)</dt><dd>@c.Name</dd>
+                    <dt>Description</dt><dd>@(string.IsNullOrEmpty(c.Description) ? "—" : c.Description)</dd>
+                    <dt>Display order</dt><dd>@c.SortOrder</dd>
+                    <dt>URL slug</dt><dd><code class="fl-code">@c.Slug</code></dd>
+                    <dt>Image folder</dt><dd><code class="fl-code">Uploads/foods/@c.ImageFolder/</code></dd>
+                </dl>
+                <p class="small text-secondary mb-0">Only Admins can edit categories. Translations are shown for reference.</p>
+            </section>
+        }
+    </div>
+
+    <div class="col-xl-5 d-flex flex-column gap-3">
+        <section class="fl-card" id="translations" aria-labelledby="tr-h">
+            <h2 id="tr-h" class="fl-card-title mb-3">Translations</h2>
+            @if (Model.IsAdmin)
+            {
+                foreach (var t in d.Translations)
+                {
+                    <form method="post" action="@Url.Action("SaveTranslation", new { id = c.Id })" class="mb-3">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="languageId" value="@t.LanguageId" />
+                        <label class="form-label fw-semibold" for="tr-@t.LanguageCode"><span lang="@t.LanguageCode">@t.NativeName</span> · @t.LanguageName <span class="fw-normal text-secondary">(optional)</span></label>
+                        <div class="d-flex gap-2">
+                            <input id="tr-@t.LanguageCode" name="name" type="text" lang="@t.LanguageCode" class="form-control" value="@t.Name" maxlength="100" placeholder="@t.LanguageName name" />
+                            <button type="submit" class="btn btn-outline-success fl-btn-tall">Save</button>
+                        </div>
+                    </form>
+                    if (!t.IsMissing)
+                    {
+                        <form method="post" action="@Url.Action("RemoveTranslation", new { id = c.Id })" class="mt-n2 mb-3">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="languageId" value="@t.LanguageId" />
+                            <button type="submit" class="btn btn-link btn-sm p-0 text-danger">Remove @t.LanguageName name</button>
+                        </form>
+                    }
+                }
+                <p class="small text-secondary mb-0">Translations are optional. Saving an empty box removes that translation.</p>
+            }
+            else
+            {
+                <dl class="fl-dl mb-0">
+                    @foreach (var t in d.Translations)
+                    {
+                        <dt lang="@t.LanguageCode">@t.NativeName <span class="fw-normal text-secondary">· @t.LanguageName</span></dt>
+                        <dd>@(t.IsMissing ? "—" : t.Name)</dd>
+                    }
+                </dl>
+                <p class="small text-secondary mt-2 mb-0">Only Admins can change category names and translations.</p>
+            }
+        </section>
+
+        <section class="fl-card" aria-labelledby="st-h">
+            <h2 id="st-h" class="fl-card-title mb-2">Usage &amp; status</h2>
+            <p class="mb-3">@DisplayNames.Plural(d.FoodCount, "food", "foods") · @d.PublishedFoodCount published</p>
+
+            @if (!Model.IsAdmin)
+            {
+                <p class="small text-secondary mb-0">
+                    Only Admins can deactivate, reactivate or delete categories.
+                    @(c.IsActive
+                        ? "Deactivating a category hides every food in it from public pages."
+                        : "This category and its foods are hidden from public pages.")
+                </p>
+                if (!d.CanDelete)
+                {
+                    <p class="small text-secondary mt-2 mb-0">Foods use this category, so it can only be deactivated.</p>
+                }
+            }
+            else if (c.IsActive)
+            {
+                <button type="button" class="btn btn-outline-warning text-dark fl-btn-tall w-100" data-bs-toggle="modal" data-bs-target="#confirmDeactivate">Deactivate category</button>
+                <p class="small text-secondary mt-2">Deactivating hides every food in this category from public pages until it is reactivated.</p>
+            }
+            else
+            {
+                <form method="post" action="@Url.Action("Activate", new { id = c.Id })">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-success fl-btn-tall w-100">Reactivate category</button>
+                </form>
+                <p class="small text-secondary mt-2">This category and its foods are hidden from public pages.</p>
+            }
+
+            @if (Model.IsAdmin)
+            {
+                if (d.CanDelete)
+                {
+                    <button type="button" class="btn btn-outline-danger fl-btn-tall w-100" data-bs-toggle="modal" data-bs-target="#confirmDelete">Delete category</button>
+                    <p class="small text-secondary mt-2 mb-0">No foods use this category, so it can be deleted permanently.</p>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary fl-btn-tall w-100" disabled aria-describedby="delHelp">Delete category</button>
+                    <p id="delHelp" class="small text-secondary mt-2 mb-0">Foods use this category, so it can only be deactivated.</p>
+                }
+            }
+        </section>
+    </div>
+</div>
+
+@if (Model.IsAdmin)
+{
+    if (c.IsActive)
+    {
+        @Html.Partial("_ConfirmModal", new ConfirmModalModel
+        {
+            Id = "confirmDeactivate",
+            Title = "Deactivate " + c.Name + "?",
+            Message = "All " + DisplayNames.Plural(d.FoodCount, "food", "foods") + " in this category will be hidden from public pages until you reactivate it. Nothing is deleted.",
+            ActionUrl = Url.Action("Deactivate", new { id = c.Id }),
+            ConfirmText = "Deactivate",
+            ConfirmCssClass = "btn-warning"
+        })
+    }
+    if (d.CanDelete)
+    {
+        @Html.Partial("_ConfirmModal", new ConfirmModalModel
+        {
+            Id = "confirmDelete",
+            Title = "Delete " + c.Name + " permanently?",
+            Message = "The category and its translations will be removed. This cannot be undone.",
+            ActionUrl = Url.Action("Delete", new { id = c.Id }),
+            ConfirmText = "Delete permanently",
+            ConfirmCssClass = "btn-danger"
+        })
+    }
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

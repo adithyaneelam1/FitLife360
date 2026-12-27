@@ -1,0 +1,3 @@
+@model FitLife360.Web.Models.DeleteRecordModel
+<button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#delete-record">Delete</button>
+@Html.Partial("~/Areas/Admin/Views/Shared/_ConfirmModal.cshtml", new FitLife360.Web.Areas.Admin.Models.ConfirmModalModel { Id = "delete-record", Title = "Delete this record", Message = Model.Message + " This cannot be undone.", ConfirmText = "Delete", ActionUrl = Model.ActionUrl })

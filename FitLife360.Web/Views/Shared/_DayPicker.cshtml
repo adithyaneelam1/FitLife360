@@ -1,0 +1,10 @@
+@model FitLife360.Web.Models.DayPickerModel
+<form method="get" class="d-flex align-items-center gap-2 mb-4" aria-label="Choose a day">
+    <a class="btn btn-outline-secondary" href="?date=@Model.Date.AddDays(-1).ToString("yyyy-MM-dd")" aria-label="Previous day">&lsaquo;</a>
+    <input type="date" name="date" class="form-control fl-date" aria-label="Day" max="@Model.Today.ToString("yyyy-MM-dd")" value="@Model.Date.ToString("yyyy-MM-dd")" />
+    <button class="btn btn-outline-secondary" type="submit">Show</button>
+    @if (Model.Date < Model.Today)
+    {
+        <a class="btn btn-outline-secondary" href="?date=@Model.Date.AddDays(1).ToString("yyyy-MM-dd")" aria-label="Next day">&rsaquo;</a>
+    }
+</form>

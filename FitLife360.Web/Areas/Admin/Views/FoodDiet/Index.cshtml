@@ -1,0 +1,47 @@
+@model FoodDietIndexViewModel
+@{
+    ViewBag.Breadcrumbs = new[] { new Breadcrumb("Food encyclopedia"), new Breadcrumb("Diet & allergens") };
+    var results = Model.Results;
+}
+<section class="fl-card fl-card-flush" aria-label="Foods">
+    <form method="get" action="@Url.Action("Index")" role="search" class="row g-2 align-items-end p-3 p-md-4 border-bottom">
+        <div class="col-12 col-lg-6">
+            <label class="form-label small fw-semibold text-secondary" for="q">Search</label>
+            <input id="q" name="q" type="search" value="@Model.Query" class="form-control" placeholder="Food name" maxlength="100" />
+        </div>
+        <div class="col-6 col-lg-4">
+            <label class="form-label small fw-semibold text-secondary" for="open">Show</label>
+            <select id="open" name="open" class="form-select">
+                <option value="false">All foods</option>
+                <option value="true" @(Model.OnlyNotConfirmed ? "selected" : null)>Not confirmed</option>
+            </select>
+        </div>
+        <div class="col-6 col-lg-2 d-grid"><button type="submit" class="btn btn-outline-secondary fl-btn-tall">Search</button></div>
+    </form>
+    @if (results.TotalCount == 0)
+    {
+        <p class="p-4 mb-0 text-center text-secondary">No foods match your search.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table fl-table align-middle mb-0">
+                <thead><tr><th scope="col">Food</th><th scope="col">Status</th><th scope="col">Origin</th><th scope="col">Allergens</th><th scope="col" class="text-end">Actions</th></tr></thead>
+                <tbody>
+                    @foreach (var food in results.Items)
+                    {
+                        <tr>
+                            <td><span class="fw-semibold">@food.Name</span><div class="small text-secondary">@food.CategoryName</div></td>
+                            <td>@food.Status</td>
+                            <td>@if (food.Origin == null) { <span class="fl-pill fl-role-none">Not confirmed</span> } else { @EnumText.Of(food.Origin.Value) }</td>
+                            <td>@(food.Allergens == null ? "–" : food.Allergens == Allergens.None ? "None listed" : string.Join(", ", DietRules.Split(food.Allergens.Value).Select(a => EnumText.Of(a))))</td>
+                            <td class="text-end"><a class="btn btn-link fw-semibold fl-btn-tall" href="@Url.Action("Edit", new { id = food.FoodId })">@(food.Origin == null ? "Confirm" : "Change")<span class="visually-hidden"> @food.Name</span></a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    @Html.Partial("_Pager", new PagerModel { Page = results.Page, TotalPages = results.TotalPages, TotalCount = results.TotalCount, FirstItem = results.FirstItem, LastItem = results.LastItem, ItemName = results.TotalCount == 1 ? "food" : "foods", UrlForPage = p => Url.Action("Index", new { q = Model.Query, open = Model.OnlyNotConfirmed, page = p }) })
+</section>
+<p class="small text-secondary mt-3 mb-0">The Diet Planner never offers a food that is not confirmed to someone with a diet or an allergy. Confirming does not change or publish the food itself.</p>

@@ -1,0 +1,54 @@
+@model CategoryCreateViewModel
+@{
+    ViewBag.Breadcrumbs = new[] { new Breadcrumb("Categories", Url.Action("Index")), new Breadcrumb("Add category") };
+}
+
+<form method="post" action="@Url.Action("Create")" class="fl-form-narrow" novalidate>
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(false, "Please fix the problems below:", new { @class = "alert alert-danger", role = "alert" })
+
+    <section class="fl-card mb-3" aria-label="Category details">
+        <div class="row g-3">
+            <div class="col-12">
+                @Html.LabelFor(m => m.Name, new { @class = "form-label fw-semibold" })
+                <div class="form-text mt-0 mb-1">Required · max 100 · unique</div>
+                @Html.TextBoxFor(m => m.Name, new { @class = "form-control", maxlength = "100", autofocus = "autofocus" })
+                @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger small" })
+            </div>
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.Slug, new { @class = "form-label fw-semibold" })
+                <div class="form-text mt-0 mb-1">Optional · generated from the name</div>
+                @Html.TextBoxFor(m => m.Slug, new { @class = "form-control", maxlength = "120", placeholder = "e.g. leafy-greens", spellcheck = "false" })
+                @Html.ValidationMessageFor(m => m.Slug, "", new { @class = "text-danger small" })
+            </div>
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.ImageFolder, new { @class = "form-label fw-semibold" })
+                <div class="form-text mt-0 mb-1">Optional · defaults to the slug</div>
+                @Html.TextBoxFor(m => m.ImageFolder, new { @class = "form-control", maxlength = "50", spellcheck = "false" })
+                @Html.ValidationMessageFor(m => m.ImageFolder, "", new { @class = "text-danger small" })
+            </div>
+            <div class="col-12">
+                <div class="alert alert-warning small mb-0" role="note">The URL slug and image folder cannot be changed after the category is created.</div>
+            </div>
+            <div class="col-12">
+                @Html.LabelFor(m => m.Description, new { @class = "form-label fw-semibold" })
+                @Html.TextAreaFor(m => m.Description, 3, 60, new { @class = "form-control", maxlength = "1000" })
+                @Html.ValidationMessageFor(m => m.Description, "", new { @class = "text-danger small" })
+            </div>
+            <div class="col-sm-6 col-md-4">
+                @Html.LabelFor(m => m.SortOrder, new { @class = "form-label fw-semibold" })
+                @Html.TextBoxFor(m => m.SortOrder, new { @class = "form-control", type = "number", min = "0" })
+                @Html.ValidationMessageFor(m => m.SortOrder, "", new { @class = "text-danger small" })
+            </div>
+        </div>
+    </section>
+
+    <div class="d-flex flex-column flex-sm-row gap-2 justify-content-end">
+        <a class="btn btn-outline-secondary fl-btn-tall order-2 order-sm-1" href="@Url.Action("Index")">Cancel</a>
+        <button type="submit" class="btn btn-success fl-btn-tall order-1 order-sm-2">Create category</button>
+    </div>
+</form>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

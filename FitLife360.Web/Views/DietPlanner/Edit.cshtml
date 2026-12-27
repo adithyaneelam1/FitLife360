@@ -1,0 +1,25 @@
+@model MealPlanEditViewModel
+@{ var plan = Model.Plan; }
+<section class="py-5">
+    <div class="container">
+        <p><a href="@Url.Action("Details", new { id = plan.Id })">Back to @plan.Name</a></p>
+        <h1 class="h2 fw-bold mb-4">Edit plan</h1>
+        <div class="row"><div class="col-lg-7">
+            <form method="post" action="@Url.Action("Edit", new { id = plan.Id })" class="card card-body fl-feature-card mb-3" novalidate>
+                @Html.AntiForgeryToken()
+                @Html.FormErrors()
+                @Html.HiddenFor(m => m.Input.RowVersion)
+                <div class="row g-3">
+                    @Html.FieldFor(m => m.Input.Name, "col-sm-6")
+                    @Html.FieldFor(m => m.Input.StartsOn, "col-sm-6", "date", plan.Days == 1 ? null : "The other days move with it.")
+                </div>
+                <div class="text-end mt-3">
+                    <a class="btn btn-outline-secondary" href="@Url.Action("Details", new { id = plan.Id })">Cancel</a>
+                    <button class="btn btn-success" type="submit">Save</button>
+                </div>
+            </form>
+            @Html.Partial("_DeleteRecord", new DeleteRecordModel { Message = "Delete the plan " + plan.Name + "? Your food diary stays.", ActionUrl = Url.Action("Delete", new { id = plan.Id, rowVersion = Convert.ToBase64String(plan.RowVersion) }) })
+        </div></div>
+    </div>
+</section>
+@section scripts { @Scripts.Render("~/bundles/jqueryval") }

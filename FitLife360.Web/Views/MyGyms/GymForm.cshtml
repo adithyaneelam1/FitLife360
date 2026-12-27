@@ -1,0 +1,34 @@
+@model GymInput
+@{ int? gymId = ViewBag.GymId; }
+<section class="py-5">
+    <div class="container" style="max-width: 860px">
+        <h1 class="h2 fw-bold mb-2">@ViewBag.Title</h1>
+        <p class="text-secondary">
+            @(gymId == null
+                ? "An Admin checks every new gym before it appears in the public directory."
+                : "Changing the name or address of an approved gym hides it from the directory until an Admin approves it again.")
+        </p>
+        <form method="post" class="card card-body fl-feature-card" novalidate>
+            @Html.AntiForgeryToken()
+            @Html.FormErrors()
+            @Html.HiddenFor(m => m.RowVersion)
+            <div class="row g-3">
+                @Html.FieldFor(m => m.Name, "col-12")
+                @Html.FieldFor(m => m.Description, "col-12", rows: 5)
+                @Html.FieldFor(m => m.AddressLine, "col-12")
+                @Html.FieldFor(m => m.City, "col-md-4")
+                @Html.FieldFor(m => m.State, "col-md-4")
+                @Html.FieldFor(m => m.PostalCode, "col-md-4")
+                @Html.FieldFor(m => m.Phone, "col-md-6", "tel", "Shown on the public page.")
+                @Html.FieldFor(m => m.Email, "col-md-6", "email", "Shown on the public page.")
+                @Html.FieldFor(m => m.WebsiteUrl, "col-12", "url", "Full address, starting with https://")
+                @Html.FieldFor(m => m.OpeningHours, "col-12", rows: 3)
+            </div>
+            <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+                <a class="btn btn-outline-secondary" href="@(gymId == null ? Url.Action("Index") : Url.Action("Manage", new { id = gymId }))">Cancel</a>
+                <button class="btn btn-success" type="submit">@(gymId == null ? "Submit for review" : "Save changes")</button>
+            </div>
+        </form>
+    </div>
+</section>
+@section scripts { @Scripts.Render("~/bundles/jqueryval") }

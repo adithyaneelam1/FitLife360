@@ -1,0 +1,92 @@
+@model SourceFormViewModel
+@Html.AntiForgeryToken()
+@Html.ValidationSummary(false, "Please fix the problems below:", new { @class = "alert alert-danger", role = "alert" })
+
+<section class="fl-card mb-3" aria-labelledby="sec-id">
+    <h2 id="sec-id" class="fl-card-title mb-3">Identification</h2>
+    <div class="row g-3">
+        <div class="col-md-6">
+            @Html.LabelFor(m => m.ShortName, new { @class = "form-label fw-semibold" })
+            <div class="form-text mt-0 mb-1">Required · max 50 · unique, e.g. “IFCT 2017”</div>
+            @Html.TextBoxFor(m => m.ShortName, new { @class = "form-control", maxlength = "50" })
+            @Html.ValidationMessageFor(m => m.ShortName, "", new { @class = "text-danger small" })
+        </div>
+        <div class="col-md-6">
+            @Html.LabelFor(m => m.SourceType, new { @class = "form-label fw-semibold" })
+            <div class="form-text mt-0 mb-1">Required</div>
+            <select class="form-select" id="SourceType" name="SourceType" data-val="true" data-val-required="Choose a source type.">
+                <option value="">Choose…</option>
+                @foreach (FitLife360.Core.Enums.SourceType t in Enum.GetValues(typeof(FitLife360.Core.Enums.SourceType)))
+                {
+                    <option value="@t" @(Model.SourceType == t ? "selected" : null)>@DisplayNames.Of(t)</option>
+                }
+            </select>
+            @Html.ValidationMessageFor(m => m.SourceType, "", new { @class = "text-danger small" })
+        </div>
+        <div class="col-12">
+            @Html.LabelFor(m => m.Title, new { @class = "form-label fw-semibold" })
+            <div class="form-text mt-0 mb-1">Required · max 300</div>
+            @Html.TextBoxFor(m => m.Title, new { @class = "form-control", maxlength = "300" })
+            @Html.ValidationMessageFor(m => m.Title, "", new { @class = "text-danger small" })
+        </div>
+        <div class="col-sm-6 col-md-3">
+            @Html.LabelFor(m => m.Priority, new { @class = "form-label fw-semibold" })
+            <div class="form-text mt-0 mb-1">1 = preferred · 1–100</div>
+            @Html.TextBoxFor(m => m.Priority, new { @class = "form-control", type = "number", min = "1", max = "100" })
+            @Html.ValidationMessageFor(m => m.Priority, "", new { @class = "text-danger small" })
+        </div>
+    </div>
+</section>
+
+<section class="fl-card mb-3" aria-labelledby="sec-pub">
+    <h2 id="sec-pub" class="fl-card-title mb-3">Publication</h2>
+    <div class="row g-3">
+        <div class="col-md-6">
+            @Html.LabelFor(m => m.Authors, new { @class = "form-label fw-semibold" })
+            @Html.TextBoxFor(m => m.Authors, new { @class = "form-control", maxlength = "500" })
+            @Html.ValidationMessageFor(m => m.Authors, "", new { @class = "text-danger small" })
+        </div>
+        <div class="col-md-6">
+            @Html.LabelFor(m => m.Organization, new { @class = "form-label fw-semibold" })
+            @Html.TextBoxFor(m => m.Organization, new { @class = "form-control", maxlength = "300" })
+            @Html.ValidationMessageFor(m => m.Organization, "", new { @class = "text-danger small" })
+        </div>
+        <div class="col-md-6">
+            @Html.LabelFor(m => m.Edition, new { @class = "form-label fw-semibold" })
+            @Html.TextBoxFor(m => m.Edition, new { @class = "form-control", maxlength = "100" })
+            @Html.ValidationMessageFor(m => m.Edition, "", new { @class = "text-danger small" })
+        </div>
+        <div class="col-md-6">
+            @Html.LabelFor(m => m.PublicationYear, new { @class = "form-label fw-semibold" })
+            @Html.TextBoxFor(m => m.PublicationYear, new { @class = "form-control", type = "number", min = "1800", max = "2100" })
+            @Html.ValidationMessageFor(m => m.PublicationYear, "", new { @class = "text-danger small" })
+        </div>
+    </div>
+</section>
+
+<section class="fl-card mb-3" aria-labelledby="sec-access">
+    <h2 id="sec-access" class="fl-card-title mb-3">Access</h2>
+    <div class="row g-3">
+        <div class="col-md-6">
+            @Html.LabelFor(m => m.Url, new { @class = "form-label fw-semibold" })
+            @Html.TextBoxFor(m => m.Url, new { @class = "form-control", type = "url", maxlength = "500", placeholder = "https://" })
+            @Html.ValidationMessageFor(m => m.Url, "", new { @class = "text-danger small" })
+        </div>
+        <div class="col-md-3">
+            @Html.LabelFor(m => m.Doi, new { @class = "form-label fw-semibold" })
+            @Html.TextBoxFor(m => m.Doi, new { @class = "form-control", maxlength = "200" })
+            @Html.ValidationMessageFor(m => m.Doi, "", new { @class = "text-danger small" })
+        </div>
+        <div class="col-md-3">
+            @Html.LabelFor(m => m.AccessedOn, new { @class = "form-label fw-semibold" })
+            @Html.TextBoxFor(m => m.AccessedOn, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+            @Html.ValidationMessageFor(m => m.AccessedOn, "", new { @class = "text-danger small" })
+        </div>
+        <div class="col-12">
+            @Html.LabelFor(m => m.Notes, new { @class = "form-label fw-semibold" })
+            <div class="form-text mt-0 mb-1">e.g. which code to record as the profile’s source reference</div>
+            @Html.TextAreaFor(m => m.Notes, 3, 60, new { @class = "form-control", maxlength = "2000" })
+            @Html.ValidationMessageFor(m => m.Notes, "", new { @class = "text-danger small" })
+        </div>
+    </div>
+</section>

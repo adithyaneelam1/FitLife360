@@ -1,0 +1,107 @@
+@model FoodEditorViewModel
+@{
+    var d = Model.Data;
+    var profiles = d.NutritionProfiles;
+    var verifiedPrimary = profiles.FirstOrDefault(p => p.IsPrimary && p.VerificationStatus == VerificationStatus.Verified);
+}
+
+<section aria-labelledby="nut-h" class="d-flex flex-column gap-3">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+            <h2 id="nut-h" class="fl-card-title mb-1">Nutrition profiles</h2>
+            <p class="small text-secondary mb-0">
+                One profile per source, always per 100 g edible portion. A profile becomes public only after an Admin
+                who did not enter it verifies it. Blank nutrients mean “not available in the source” — never zero.
+            </p>
+        </div>
+        @if (!Model.IsArchived)
+        {
+            <a class="btn btn-success fl-btn-tall" href="@Url.Action("NutritionForm", new { id = d.Id })">Add profile</a>
+        }
+    </div>
+
+    @if (verifiedPrimary == null && profiles.Count > 0)
+    {
+        <div class="alert alert-warning" role="status">
+            No verified primary profile yet, so this food shows no nutrition figures publicly.
+            @if (d.Status == FoodStatus.Published)
+            {
+                <text>The published page lists the food without nutrient values until one is verified.</text>
+            }
+        </div>
+    }
+    else if (profiles.Count == 0)
+    {
+        <div class="alert alert-secondary" role="status">
+            No nutrition profiles yet. Add one for each source you have (IFCT 2017 is the primary source, USDA FDC the secondary one).
+        </div>
+    }
+
+    @if (profiles.Count > 0)
+    {
+        <div class="table-responsive fl-card fl-card-flush">
+            <table class="table fl-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Source</th>
+                        <th scope="col">Reference</th>
+                        <th scope="col">Variety · state</th>
+                        <th scope="col" class="text-end">Values</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in profiles)
+                    {
+                        <tr>
+                            <td class="text-nowrap">
+                                <span class="fw-semibold">@p.SourceShortName</span>
+                                @if (p.IsPrimary)
+                                {
+                                    <span class="fl-pill fl-role-member ms-1">Primary</span>
+                                }
+                            </td>
+                            <td><code class="fl-code">@p.SourceReference</code></td>
+                            <td class="small">
+                                @(string.IsNullOrEmpty(p.VarietyName) ? "Whole food" : p.VarietyName)
+                                <span class="text-secondary">· @DisplayNames.Of(p.PreparationState)</span>
+                            </td>
+                            <td class="text-end text-nowrap">@p.ValueCount of @FoodEditorViewModel.ApprovedNutrientCount</td>
+                            <td>
+                                @if (p.VerificationStatus == VerificationStatus.Verified)
+                                {
+                                    <span class="fl-pill fl-role-member">Verified</span>
+                                    if (p.VerifiedAtUtc.HasValue)
+                                    {
+                                        <div class="small text-secondary">@p.VerifiedAtUtc.Value.ToLocalTime().ToString("d MMM yyyy")</div>
+                                    }
+                                }
+                                else if (p.VerificationStatus == VerificationStatus.Rejected)
+                                {
+                                    <span class="fl-pill fl-role-admin">Rejected</span>
+                                }
+                                else
+                                {
+                                    <span class="fl-pill fl-role-none">Awaiting verification</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-link fw-semibold fl-btn-tall" href="@Url.Action("NutritionForm", new { id = d.Id, profileId = p.Id })">View<span class="visually-hidden"> @p.SourceShortName @p.SourceReference</span></a>
+                                @if (!Model.IsArchived)
+                                {
+                                    <a class="btn btn-link fw-semibold fl-btn-tall" href="@Url.Action("NutritionForm", new { id = d.Id, profileId = p.Id })">Edit<span class="visually-hidden"> @p.SourceShortName @p.SourceReference</span></a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <p class="small text-secondary mb-0">
+        @FoodEditorViewModel.ApprovedNutrientCount approved nutrients: 6 headline figures, 11 vitamins and 10 minerals.
+        Verification needs a different Admin from the one who entered or last edited the profile.
+    </p>
+</section>

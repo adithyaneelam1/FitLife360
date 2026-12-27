@@ -1,0 +1,9 @@
+@{
+    ViewBag.Breadcrumbs = new[] { new Breadcrumb("Food encyclopedia"), new Breadcrumb("Foods", Url.Action("Index", "Foods")), new Breadcrumb("Import") };
+}
+
+<section class="fl-card" aria-label="No food data">
+    <h2 class="h5">No starter food data</h2>
+    <p>This copy of FitLife360 was built without the starter food data file. The file <code>docs/food-data.md</code> in the project explains how to add it.</p>
+    <p class="mb-0">You can still <a href="@Url.Action("Index", "Foods")">add foods by hand</a>.</p>
+</section>

@@ -1,0 +1,88 @@
+@model FitLife360.Web.Models.FoodCategoryViewModel
+@{
+    ViewBag.Title = Model.Category.Name;
+}
+
+<section class="py-5">
+    <div class="container">
+        <nav aria-label="Breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">@Html.ActionLink("Food library", "Index", "Foods")</li>
+                <li class="breadcrumb-item">@Html.ActionLink("Categories", "Categories", new { language = Model.LanguageCode })</li>
+                <li class="breadcrumb-item active" aria-current="page">@Model.Category.Name</li>
+            </ol>
+        </nav>
+        <div class="row align-items-center g-4 mb-4">
+            <div class="col-lg-8">
+                <span class="badge rounded-pill fl-badge mb-2">Food category</span>
+                <h1 class="display-6 fw-bold">@Model.Category.Name</h1>
+                @if (!string.IsNullOrWhiteSpace(Model.Category.Description))
+                {
+                    <p class="lead text-secondary mb-0">@Model.Category.Description</p>
+                }
+            </div>
+            @if (!string.IsNullOrWhiteSpace(Model.Category.ImagePath))
+            {
+                <div class="col-lg-4"><img class="img-fluid rounded-3" src="@Url.Content("~/" + Model.Category.ImagePath)" alt="Foods in @Model.Category.Name" /></div>
+            }
+            <div class="col-12">
+                <nav class="btn-group" aria-label="Category language">
+                    @foreach (var language in new[] { new { Code = "en", Name = "English" }, new { Code = "te", Name = "తెలుగు" }, new { Code = "hi", Name = "हिन्दी" } })
+                    {
+                        @Html.ActionLink(language.Name, "Category", new { id = Model.Category.Slug, language = language.Code, page = Model.Foods.Criteria.Page }, new { @class = "btn btn-sm " + (Model.LanguageCode == language.Code ? "btn-success" : "btn-outline-success"), aria_current = Model.LanguageCode == language.Code ? "page" : null })
+                    }
+                </nav>
+            </div>
+        </div>
+
+        <p class="small text-secondary" aria-live="polite">@Model.Foods.TotalCount public food@(Model.Foods.TotalCount == 1 ? "" : "s")</p>
+        @if (Model.Foods.Items.Count == 0)
+        {
+            <div class="alert alert-light border">There are no published, verified foods in this category yet.</div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var food in Model.Foods.Items)
+                {
+                    <div class="col-sm-6 col-lg-4">
+                        <article class="card h-100 fl-feature-card overflow-hidden">
+                            @if (!string.IsNullOrWhiteSpace(food.ImagePath))
+                            {
+                                <img class="card-img-top" src="@Url.Content("~/" + food.ImagePath)" alt="@(food.ImageAltText ?? food.Name)" loading="lazy" style="height: 200px; object-fit: cover;" />
+                            }
+                            <div class="card-body d-flex flex-column">
+                                <h2 class="h5 fw-semibold">@Html.ActionLink(food.Name, "Details", new { id = food.Slug }, new { @class = "text-decoration-none text-body" })</h2>
+                                @if (!string.IsNullOrWhiteSpace(food.TeluguName) || !string.IsNullOrWhiteSpace(food.HindiName))
+                                {
+                                    <p class="small text-secondary">@food.TeluguName @if (!string.IsNullOrWhiteSpace(food.TeluguName) && !string.IsNullOrWhiteSpace(food.HindiName)) { <span>&middot;</span> } @food.HindiName</p>
+                                }
+                                <p class="small text-secondary mt-auto mb-0">
+                                    @if (food.Calories.HasValue) { <span>@food.Calories.Value.ToString("0.#") kcal</span> } else { <span>Calories unavailable</span> }
+                                    <span class="mx-1">&middot;</span>
+                                    @if (food.Protein.HasValue) { <span>@food.Protein.Value.ToString("0.#") g protein</span> } else { <span>Protein unavailable</span> }
+                                    <span>per 100 g</span>
+                                </p>
+                                @Html.ActionLink("View food details", "Details", new { id = food.Slug }, new { @class = "btn btn-outline-success mt-3 align-self-start" })
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+        }
+
+        @if (Model.Foods.TotalPages > 1)
+        {
+            <nav class="mt-4" aria-label="Category food pages">
+                <ul class="pagination justify-content-center flex-wrap">
+                    @for (var page = 1; page <= Model.Foods.TotalPages; page++)
+                    {
+                        <li class="page-item @(page == Model.Foods.Criteria.Page ? "active" : "")">
+                            @Html.ActionLink(page.ToString(), "Category", new { id = Model.Category.Slug, language = Model.LanguageCode, page }, new { @class = "page-link", aria_label = "Page " + page })
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    </div>
+</section>

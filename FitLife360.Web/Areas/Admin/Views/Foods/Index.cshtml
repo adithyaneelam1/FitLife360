@@ -1,0 +1,162 @@
+@model FoodsIndexViewModel
+@{
+    ViewBag.Breadcrumbs = new[] { new Breadcrumb("Food encyclopedia"), new Breadcrumb("Foods") };
+    var list = Model.List;
+    Func<FoodStatus?, string> statusUrl = s => Url.Action("Index", new { q = Model.Query, categoryId = Model.CategoryId, status = s, nutrition = Model.Nutrition == NutritionDataFilter.Any ? (NutritionDataFilter?)null : Model.Nutrition });
+}
+
+@section PageActions {
+    @if (User.IsInRole(FitLife360.Common.Constants.RoleNames.Admin))
+    {
+        <a class="btn btn-outline-secondary fl-btn-tall" href="@Url.Action("Index", "FoodImport")">Import starter foods</a>
+    }
+    <a class="btn btn-success fl-btn-tall" href="@Url.Action("Create")">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+        Add food
+    </a>
+}
+
+<nav class="fl-filter-pills" aria-label="Filter by status">
+    <a class="fl-filter-pill @(Model.Status == null ? "active" : null)" href="@statusUrl(null)" @(Model.Status == null ? Html.Raw("aria-current=\"true\"") : null)>All <strong>@list.CountAll</strong></a>
+    <a class="fl-filter-pill @(Model.Status == FoodStatus.Draft ? "active" : null)" href="@statusUrl(FoodStatus.Draft)" @(Model.Status == FoodStatus.Draft ? Html.Raw("aria-current=\"true\"") : null)>Draft <strong>@list.CountDraft</strong></a>
+    <a class="fl-filter-pill @(Model.Status == FoodStatus.Published ? "active" : null)" href="@statusUrl(FoodStatus.Published)" @(Model.Status == FoodStatus.Published ? Html.Raw("aria-current=\"true\"") : null)>Published <strong>@list.CountPublished</strong></a>
+    <a class="fl-filter-pill @(Model.Status == FoodStatus.Archived ? "active" : null)" href="@statusUrl(FoodStatus.Archived)" @(Model.Status == FoodStatus.Archived ? Html.Raw("aria-current=\"true\"") : null)>Archived <strong>@list.CountArchived</strong></a>
+</nav>
+
+<section class="fl-card fl-card-flush" aria-label="Foods">
+    <form method="get" action="@Url.Action("Index")" role="search" class="row g-2 align-items-end p-3 p-md-4 border-bottom">
+        @if (Model.Status.HasValue)
+        {
+            <input type="hidden" name="status" value="@Model.Status" />
+        }
+        <div class="col-12 col-lg-5">
+            <label class="form-label small fw-semibold text-secondary" for="q">Search</label>
+            <input id="q" name="q" type="search" value="@Model.Query" class="form-control" placeholder="Name in English, తెలుగు or हिंदी, Latin spelling or scientific name" maxlength="100" />
+        </div>
+        <div class="col-6 col-lg-3">
+            <label class="form-label small fw-semibold text-secondary" for="categoryId">Category</label>
+            <select id="categoryId" name="categoryId" class="form-select">
+                <option value="">All categories</option>
+                @foreach (var c in Model.Categories)
+                {
+                    <option value="@c.Id" @(Model.CategoryId == c.Id ? "selected" : null)>@c.Name@(c.IsActive ? "" : " (inactive)")</option>
+                }
+            </select>
+        </div>
+        <div class="col-6 col-lg-2">
+            <label class="form-label small fw-semibold text-secondary" for="nutrition">Nutrition data</label>
+            <select id="nutrition" name="nutrition" class="form-select">
+                <option value="Any" @(Model.Nutrition == NutritionDataFilter.Any ? "selected" : null)>Any</option>
+                <option value="Verified" @(Model.Nutrition == NutritionDataFilter.Verified ? "selected" : null)>Verified</option>
+                <option value="AwaitingVerification" @(Model.Nutrition == NutritionDataFilter.AwaitingVerification ? "selected" : null)>Awaiting verification</option>
+                <option value="NoData" @(Model.Nutrition == NutritionDataFilter.NoData ? "selected" : null)>No data yet</option>
+            </select>
+        </div>
+        <div class="col-12 col-lg-2 d-grid">
+            <button type="submit" class="btn btn-outline-secondary fl-btn-tall">Search</button>
+        </div>
+    </form>
+
+    @if (list.TotalCount == 0)
+    {
+        <div class="p-4 text-center text-secondary">
+            @if (list.CountAll == 0)
+            {
+                <p class="mb-2">No foods yet.</p>
+                <a class="btn btn-success fl-btn-tall" href="@Url.Action("Create")">Add the first food</a>
+            }
+            else
+            {
+                <p class="mb-2">No foods match your search.</p>
+                <a href="@Url.Action("Index")">Clear filters</a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table fl-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Food &amp; names</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Nutrition</th>
+                        <th scope="col">Images</th>
+                        <th scope="col">Last changed</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var f in list.Items)
+                    {
+                        <tr>
+                            <td style="min-width: 260px">
+                                <div class="d-flex align-items-center gap-3">
+                                    @if (!string.IsNullOrEmpty(f.PrimaryImagePath))
+                                    {
+                                        <img class="fl-thumb" src="@Url.Content("~/" + f.PrimaryImagePath)" alt="" width="48" height="48" loading="lazy" />
+                                    }
+                                    else
+                                    {
+                                        <span class="fl-thumb" aria-hidden="true">
+                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="M21 15l-5-5L5 21"></path></svg>
+                                        </span>
+                                    }
+                                    <div class="min-w-0">
+                                        <a class="fw-semibold text-body" href="@Url.Action("Edit", new { id = f.Id })">@f.Name</a>
+                                        @if (!string.IsNullOrEmpty(f.TeluguName) || !string.IsNullOrEmpty(f.HindiName))
+                                        {
+                                            <div class="small text-secondary">
+                                                @if (!string.IsNullOrEmpty(f.TeluguName)) { <span lang="te">@f.TeluguName</span> }
+                                                @if (!string.IsNullOrEmpty(f.TeluguName) && !string.IsNullOrEmpty(f.HindiName)) { <text> · </text> }
+                                                @if (!string.IsNullOrEmpty(f.HindiName)) { <span lang="hi">@f.HindiName</span> }
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="small text-orange">Telugu &amp; Hindi names missing</div>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-nowrap">@f.CategoryName</td>
+                            <td><span class="fl-pill @FoodEditorViewModel.StatusCss(f.Status)">@f.Status</span></td>
+                            <td class="small text-nowrap">@FoodsIndexViewModel.NutritionText(f)</td>
+                            <td class="small text-nowrap">
+                                @if (f.ImageCount == 0)
+                                {
+                                    <span class="text-secondary">None</span>
+                                }
+                                else
+                                {
+                                    <text>@f.ImageCount · @(f.HasPrimaryImage ? "primary set" : "no primary")</text>
+                                }
+                            </td>
+                            <td class="small text-nowrap text-secondary">@f.LastChangedUtc.ToString("dd MMM yyyy")</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-link fw-semibold fl-btn-tall" href="@Url.Action("Edit", new { id = f.Id })">@(f.Status == FoodStatus.Archived ? "View" : "Edit")<span class="visually-hidden"> @f.Name</span></a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @Html.Partial("_Pager", new PagerModel
+    {
+        Page = Model.Page,
+        TotalPages = Model.TotalPages,
+        TotalCount = list.TotalCount,
+        FirstItem = Model.FirstItem,
+        LastItem = Model.LastItem,
+        ItemName = list.TotalCount == 1 ? "food" : "foods",
+        UrlForPage = p => Url.Action("Index", new { q = Model.Query, categoryId = Model.CategoryId, status = Model.Status, nutrition = Model.Nutrition == NutritionDataFilter.Any ? (NutritionDataFilter?)null : Model.Nutrition, page = p })
+    })
+</section>
+
+<p class="small text-secondary mt-3 mb-0">
+    Admins and Food Editors add and edit foods. Only Admins archive (delete) and restore.
+    Nutrition data and publishing come in later steps.
+</p>

@@ -1,0 +1,61 @@
+@model YogaClassDetails
+@{
+    var c = Model.Class;
+    var state = YogaRules.Describe(c.Status, c.StartsAtUtc, c.DurationMinutes, DateTime.UtcNow);
+}
+<section class="py-5">
+    <div class="container">
+        <p class="small"><a href="@Url.Action("Index")">Yoga classes</a></p>
+        <h1 class="display-6 fw-bold mb-2">@c.Title</h1>
+        <p class="text-secondary">With @Html.ActionLink(Model.Instructor.DisplayName, "Details", "Trainers", new { id = Model.Instructor.Slug }, null)</p>
+        <p>
+            <span class="badge fl-badge">@c.Style</span>
+            <span class="badge fl-badge">@c.Difficulty</span>
+            <span class="badge fl-badge">@(c.IsOnline ? "Online" : "In person")</span>
+        </p>
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <h2 class="h4 fw-semibold">About this class</h2>
+                <p class="fl-prewrap">@c.Description</p>
+                <p class="small text-secondary">Ask a doctor before you start if you have an injury, a health condition or are pregnant, and tell the instructor.</p>
+            </div>
+            <div class="col-lg-4">
+                <div class="card fl-feature-card">
+                    <div class="card-body">
+                        <h2 class="h5 fw-semibold">@FitnessHtmlExtensions.IndiaDateTime(c.StartsAtUtc)</h2>
+                        <p>@c.DurationMinutes minutes, India time</p>
+                        <p>@(c.IsOnline ? "Online. The link appears in your bookings." : c.Location)</p>
+                        <p class="h4 fw-bold">@FitnessHtmlExtensions.PriceOrFree(c.Price)</p>
+                        <p class="text-secondary">@(Model.PlacesLeft == 0 ? "This class is full." : Model.PlacesLeft + " of " + c.Capacity + " places left")</p>
+                        @if (state != "Published")
+                        {
+                            <div class="alert alert-secondary mb-0">@(state == "Ended" ? "This class has ended." : "This class has already started.")</div>
+                        }
+                        else if (Model.IsOwn)
+                        {
+                            <a class="btn btn-outline-success w-100" href="@Url.Action("Edit", "YogaClasses", new { id = c.Id })">Manage this class</a>
+                        }
+                        else if (Model.IsBooked)
+                        {
+                            <a class="btn btn-outline-success w-100" href="@Url.Action("Index", "YogaBookings")">You are booked. See my bookings</a>
+                        }
+                        else if (!Request.IsAuthenticated)
+                        {
+                            <a class="btn btn-success w-100" href="@Url.Action("Login", "Account", new { returnUrl = Url.Action("Details", new { id = c.Slug }) })">Log in to book</a>
+                        }
+                        else if (Model.PlacesLeft > 0)
+                        {
+                            <form method="post" action="@Url.Action("Book", "YogaBookings", new { id = c.Id })">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="slug" value="@c.Slug" />
+                                <input type="hidden" name="rowVersion" value="@Convert.ToBase64String(c.RowVersion)" />
+                                <button class="btn btn-success w-100" type="submit">Book my place</button>
+                            </form>
+                        }
+                        <p class="small text-secondary mt-3 mb-0">The instructor sees your name and email. @(c.Price > 0 ? "FitLife360 does not take payments; you pay the instructor directly." : "")</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

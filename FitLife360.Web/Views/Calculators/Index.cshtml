@@ -1,0 +1,82 @@
+@using FitLife360.Services.Wellness
+@model FitLife360.Web.Models.HealthCalculatorViewModel
+@{
+    ViewBag.Title = "Health calculators";
+    var activities = new[]
+    {
+        new SelectListItem { Value = "Sedentary", Text = "Mostly sitting, little exercise" },
+        new SelectListItem { Value = "Light", Text = "Light exercise 1–3 days a week" },
+        new SelectListItem { Value = "Moderate", Text = "Moderate exercise 3–5 days a week" },
+        new SelectListItem { Value = "VeryActive", Text = "Hard exercise 6–7 days a week" }
+    };
+    var sexes = new[] { new SelectListItem { Value = "Female", Text = "Female" }, new SelectListItem { Value = "Male", Text = "Male" } };
+}
+
+<section class="py-5">
+    <div class="container">
+        <div class="mb-4">
+            <span class="badge rounded-pill fl-badge mb-2">Wellness</span>
+            <h1 class="display-6 fw-bold mb-2">Health calculators</h1>
+            <p class="text-secondary mb-0">Estimate your BMI and daily calories, protein and water. Your details are not saved.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <form method="post" action="@Url.Action("Index", "Calculators")" class="card card-body fl-feature-card">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.Sex, new { @class = "form-label" })
+                        @Html.DropDownListFor(m => m.Sex, sexes, "Choose", new { @class = "form-select" })
+                        @Html.ValidationMessageFor(m => m.Sex, null, new { @class = "small text-danger" })
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-4">
+                            @Html.LabelFor(m => m.Age, new { @class = "form-label" })
+                            @Html.TextBoxFor(m => m.Age, new { @class = "form-control", inputmode = "numeric" })
+                            @Html.ValidationMessageFor(m => m.Age, null, new { @class = "small text-danger" })
+                        </div>
+                        <div class="col-sm-4">
+                            @Html.LabelFor(m => m.HeightCm, new { @class = "form-label" })
+                            @Html.TextBoxFor(m => m.HeightCm, new { @class = "form-control", inputmode = "decimal" })
+                            @Html.ValidationMessageFor(m => m.HeightCm, null, new { @class = "small text-danger" })
+                        </div>
+                        <div class="col-sm-4">
+                            @Html.LabelFor(m => m.WeightKg, new { @class = "form-label" })
+                            @Html.TextBoxFor(m => m.WeightKg, new { @class = "form-control", inputmode = "decimal" })
+                            @Html.ValidationMessageFor(m => m.WeightKg, null, new { @class = "small text-danger" })
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.Activity, new { @class = "form-label" })
+                        @Html.DropDownListFor(m => m.Activity, activities, "Choose", new { @class = "form-select" })
+                        @Html.ValidationMessageFor(m => m.Activity, null, new { @class = "small text-danger" })
+                    </div>
+                    <button type="submit" class="btn btn-success">Calculate</button>
+                </form>
+            </div>
+            <div class="col-lg-7" aria-live="polite">
+                @if (Model.Result == null)
+                {
+                    <div class="alert alert-light border">Enter your details to see your estimates.</div>
+                }
+                else
+                {
+                    var r = Model.Result;
+                    <div class="row g-3" id="health-results">
+                        <div class="col-sm-6"><div class="card h-100 fl-feature-card"><div class="card-body"><h2 class="h6 text-secondary">BMI</h2><p class="h3 mb-1">@r.Bmi.ToString("0.0")</p><p class="mb-1">@r.BmiCategory</p><p class="small text-secondary mb-0">Healthy range for your height: @r.HealthyWeightMinKg.ToString("0.#")–@r.HealthyWeightMaxKg.ToString("0.#") kg</p></div></div></div>
+                        <div class="col-sm-6"><div class="card h-100 fl-feature-card"><div class="card-body"><h2 class="h6 text-secondary">Calories to maintain weight</h2><p class="h3 mb-1">@r.MaintenanceCalories kcal</p><p class="small text-secondary mb-0">per day, including about @r.RestingCalories kcal used at rest</p></div></div></div>
+                        <div class="col-sm-6"><div class="card h-100 fl-feature-card"><div class="card-body"><h2 class="h6 text-secondary">Protein</h2><p class="h3 mb-1">@r.ProteinMinGrams–@r.ProteinMaxGrams g</p><p class="small text-secondary mb-0">per day</p></div></div></div>
+                        <div class="col-sm-6"><div class="card h-100 fl-feature-card"><div class="card-body"><h2 class="h6 text-secondary">Water</h2><p class="h3 mb-1">@r.WaterLitres.ToString("0.0") litres</p><p class="small text-secondary mb-0">per day, including water in food. Hot weather and exercise increase this.</p></div></div></div>
+                    </div>
+                }
+                <p class="small text-secondary mt-3 mb-0">
+                    These are general estimates for adults who are not pregnant or breastfeeding, not medical advice. If you have a condition such as kidney disease, ask your doctor before changing protein or water intake.
+                    BMI uses the WHO adult categories; for people of South Asian origin, health risk can rise from a BMI of about 23. Calories use the Mifflin–St Jeor equation.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

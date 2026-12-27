@@ -1,0 +1,51 @@
+@model TrainerProfileViewModel
+<section class="py-5">
+    <div class="container" style="max-width: 860px">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <h1 class="h2 fw-bold mb-0">Trainer profile</h1>
+            @if (Model.Status.HasValue)
+            {
+                @Html.StatusBadge(Model.Status.Value)
+            }
+            @if (Model.Status == ListingStatus.Approved)
+            {
+                <div class="ms-md-auto d-flex flex-wrap gap-2">
+                    <a class="btn btn-outline-secondary" href="@Url.Action("Details", "Trainers", new { id = Model.Slug })">Public page</a>
+                    <a class="btn btn-outline-success" href="@Url.Action("Index", "WorkoutPlans")">My workout plans</a>
+                </div>
+            }
+        </div>
+        @if (Model.Status == null)
+        {
+            <p class="text-secondary">Create a profile to be listed as a trainer and publish workout plans. An Admin checks it first.</p>
+        }
+        else if (Model.Status == ListingStatus.Pending)
+        {
+            <div class="alert alert-info">An Admin still has to approve your profile. Until then it is not public.</div>
+        }
+        else if (Model.Status == ListingStatus.Approved)
+        {
+            <p class="text-secondary">Changing your name or certifications hides your profile and plans until an Admin approves them again.</p>
+        }
+        else
+        {
+            <div class="alert alert-warning"><strong>Reviewer:</strong> @Model.ReviewNote @(Model.Status == ListingStatus.Rejected ? "Save your corrected profile to submit it again." : "Contact FitLife360 to restore your profile.")</div>
+        }
+        <form method="post" class="card card-body fl-feature-card" novalidate>
+            @Html.AntiForgeryToken()
+            @Html.FormErrors()
+            @Html.HiddenFor(m => m.Input.RowVersion)
+            <div class="row g-3">
+                @Html.FieldFor(m => m.Input.DisplayName, "col-md-6")
+                @Html.FieldFor(m => m.Input.City, "col-md-6")
+                @Html.FieldFor(m => m.Input.Specialties, "col-12", hint: "For example: strength training, weight loss, prenatal fitness.")
+                @Html.FieldFor(m => m.Input.Bio, "col-12", rows: 5)
+                @Html.FieldFor(m => m.Input.Certifications, "col-12", rows: 3, hint: "Certificate name, organization and year.")
+                @Html.FieldFor(m => m.Input.YearsOfExperience, "col-md-4", "number")
+                @Html.SelectFieldFor(m => m.Input.GymId, Model.Gyms, "col-md-8", "Independent", "The gym's owner can remove you from the gym's page.")
+            </div>
+            <div class="text-end mt-4"><button class="btn btn-success" type="submit">@(Model.Status == null ? "Submit for review" : "Save profile")</button></div>
+        </form>
+    </div>
+</section>
+@section scripts { @Scripts.Render("~/bundles/jqueryval") }

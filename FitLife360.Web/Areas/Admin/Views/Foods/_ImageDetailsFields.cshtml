@@ -1,0 +1,42 @@
+@model FoodEditorViewModel
+@{
+    var form = Model.ImageForm;
+}
+<div>
+    @Html.LabelFor(m => m.ImageForm.AltText, new { @class = "form-label fw-semibold" })
+    <div class="form-text mt-0 mb-1">Required · describes the image for screen readers · max 250</div>
+    @Html.TextBoxFor(m => m.ImageForm.AltText, new { @class = "form-control", maxlength = "250", placeholder = "e.g. A bunch of ripe yellow bananas", autocomplete = "off" })
+    @Html.ValidationMessageFor(m => m.ImageForm.AltText, "", new { @class = "text-danger small" })
+</div>
+<div class="row g-3">
+    <div class="col-sm-6">
+        @Html.LabelFor(m => m.ImageForm.Credit, new { @class = "form-label fw-semibold" })
+        <div class="form-text mt-0 mb-1">Required · photographer or owner</div>
+        @Html.TextBoxFor(m => m.ImageForm.Credit, new { @class = "form-control", maxlength = "250", autocomplete = "off" })
+        @Html.ValidationMessageFor(m => m.ImageForm.Credit, "", new { @class = "text-danger small" })
+    </div>
+    <div class="col-sm-6">
+        <label class="form-label fw-semibold" for="ImageForm_License">Licence</label>
+        <div class="form-text mt-0 mb-1">Required</div>
+        <select class="form-select" id="ImageForm_License" name="ImageForm.License" data-val="true" data-val-required="Licence is required before an image can be saved." data-license-select>
+            <option value="">Choose…</option>
+            @foreach (var license in FoodImageRules.Licenses)
+            {
+                <option value="@license" @(form.License == license ? "selected" : null)>@(license == FoodImageRules.LicenseOther ? "Other (describe)" : license)</option>
+            }
+        </select>
+        @Html.ValidationMessageFor(m => m.ImageForm.License, "", new { @class = "text-danger small" })
+    </div>
+</div>
+<div data-license-other>
+    @Html.LabelFor(m => m.ImageForm.LicenseOther, new { @class = "form-label fw-semibold" })
+    <div class="form-text mt-0 mb-1">Required when the licence is “Other” · max @FoodImageRules.MaxLicenseOtherLength</div>
+    @Html.TextBoxFor(m => m.ImageForm.LicenseOther, new { @class = "form-control", maxlength = FoodImageRules.MaxLicenseOtherLength.ToString(), autocomplete = "off" })
+    @Html.ValidationMessageFor(m => m.ImageForm.LicenseOther, "", new { @class = "text-danger small" })
+</div>
+<div>
+    @Html.LabelFor(m => m.ImageForm.SourceUrl, new { @class = "form-label fw-semibold" })
+    <div class="form-text mt-0 mb-1">Optional · where the image came from</div>
+    @Html.TextBoxFor(m => m.ImageForm.SourceUrl, new { @class = "form-control", type = "url", maxlength = "500", placeholder = "https://", autocomplete = "off" })
+    @Html.ValidationMessageFor(m => m.ImageForm.SourceUrl, "", new { @class = "text-danger small" })
+</div>

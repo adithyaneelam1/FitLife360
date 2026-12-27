@@ -1,0 +1,35 @@
+@model ShoppingList
+@{ var plan = Model.Plan; }
+<section class="py-5">
+    <div class="container">
+        <p class="fl-no-print"><a href="@Url.Action("Details", new { id = plan.Id })">Back to @plan.Name</a></p>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <h1 class="h2 fw-bold mb-0 me-auto">Shopping list</h1>
+            @if (Model.Lines.Count > 0)
+            {
+                <button class="btn btn-outline-secondary fl-no-print" type="button" id="print">Print</button>
+            }
+        </div>
+        <p class="text-secondary">@plan.Name, @(plan.Days == 1 ? "1 day" : plan.Days + " days")</p>
+        @if (Model.Lines.Count == 0)
+        {
+            <div class="alert alert-light border">This plan has no foods.</div>
+        }
+        <div class="row g-3">
+            @foreach (var group in Model.Lines.GroupBy(l => l.CategoryName))
+            {
+                <div class="col-md-6"><div class="card card-body h-100 fl-feature-card">
+                    <h2 class="h5 fw-semibold">@group.Key</h2>
+                    <ul class="list-unstyled mb-0">
+                        @foreach (var line in group)
+                        {
+                            <li class="d-flex gap-2"><span class="me-auto">@line.FoodName (@DietText.State(line.PreparationState))</span><span class="fw-semibold text-nowrap">@DietText.Weight(line.Grams)</span></li>
+                        }
+                    </ul>
+                </div></div>
+            }
+        </div>
+        <p class="small text-secondary mt-3 mb-0">Weights are for the edible part in the state shown, so buy a little more for peel, bones and shells. A boiled or cooked weight is not the raw weight: check the packet for how much to cook.</p>
+    </div>
+</section>
+@section scripts { @Scripts.Render("~/bundles/diet-planner") }

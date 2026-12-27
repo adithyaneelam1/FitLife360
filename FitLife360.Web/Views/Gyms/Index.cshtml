@@ -1,0 +1,36 @@
+@model DirectoryViewModel<GymCard>
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap align-items-end gap-3 mb-4">
+            <div class="me-auto">
+                <span class="badge rounded-pill fl-badge mb-2">Fitness</span>
+                <h1 class="display-6 fw-bold mb-2">Find a gym</h1>
+                <p class="text-secondary mb-0">Every gym listed here was reviewed before it was published.</p>
+            </div>
+            <a class="btn btn-outline-success" href="@Url.Action("Register", "MyGyms")">Register your gym</a>
+        </div>
+
+        @Html.Partial("_DirectorySearch", Tuple.Create(Model.Query, Model.City, Model.Cities, "Gym name, area or keyword"))
+
+        @if (Model.Results.TotalCount == 0)
+        {
+            <div class="alert alert-light border">@(string.IsNullOrEmpty(Model.Query) && string.IsNullOrEmpty(Model.City) ? "No gyms are listed yet." : "No gyms matched your search. Try another name or city.")</div>
+        }
+        <div class="row g-4">
+            @foreach (var gym in Model.Results.Items)
+            {
+                <div class="col-sm-6 col-lg-4">
+                    <article class="card h-100 fl-feature-card">
+                        <div class="card-body d-flex flex-column">
+                            <div class="small text-success mb-1">@gym.City, @gym.State</div>
+                            <h2 class="h5 fw-semibold">@Html.ActionLink(gym.Name, "Details", new { id = gym.Slug }, new { @class = "text-decoration-none text-body" })</h2>
+                            <p class="text-secondary small">@FitnessHtmlExtensions.Excerpt(gym.Description)</p>
+                            <p class="small fw-semibold mt-auto mb-0">@(gym.PriceFrom.HasValue ? "Memberships from " + FitnessHtmlExtensions.Money(gym.PriceFrom.Value) : "Ask the gym for prices")</p>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+        @Html.Pager(Model.Results, "gym", "gyms", p => Url.Action("Index", new { q = Model.Query, city = Model.City, page = p }))
+    </div>
+</section>

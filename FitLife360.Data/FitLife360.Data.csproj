@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{51DB7F2C-FEC7-4295-92B6-7C8E2915095E}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>FitLife360.Data</RootNamespace>
+    <AssemblyName>FitLife360.Data</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.5.1\lib\net45\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.5.1\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNet.Identity.Core, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.Identity.Core.2.2.4\lib\net45\Microsoft.AspNet.Identity.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNet.Identity.EntityFramework, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.Identity.EntityFramework.2.2.4\lib\net45\Microsoft.AspNet.Identity.EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Configurations\FitnessConfigurations.cs" />
+    <Compile Include="Configurations\WellnessConfigurations.cs" />
+    <Compile Include="Configurations\TrackingConfigurations.cs" />
+    <Compile Include="Configurations\DietConfigurations.cs" />
+    <Compile Include="Configurations\FoodConfigurations.cs" />
+    <Compile Include="Configurations\NutritionConfigurations.cs" />
+    <Compile Include="Configurations\ReferenceConfigurations.cs" />
+    <Compile Include="FitLife360DbContext.cs" />
+    <Compile Include="Identity\ApplicationUser.cs" />
+    <Compile Include="Migrations\202611140918356_InitialCreate.cs" />
+    <Compile Include="Migrations\202611140918356_InitialCreate.Designer.cs">
+      <DependentUpon>202611140918356_InitialCreate.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202611141026218_AddFoodEncyclopedia.cs" />
+    <Compile Include="Migrations\202611141026218_AddFoodEncyclopedia.Designer.cs">
+      <DependentUpon>202611141026218_AddFoodEncyclopedia.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202611141044328_AddFoodAuditTrail.cs" />
+    <Compile Include="Migrations\202611141044328_AddFoodAuditTrail.Designer.cs">
+      <DependentUpon>202611141044328_AddFoodAuditTrail.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202611230603174_AddChildRowVersions.cs" />
+    <Compile Include="Migrations\202611230603174_AddChildRowVersions.Designer.cs">
+      <DependentUpon>202611230603174_AddChildRowVersions.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202612250748062_AddFitnessModule.cs" />
+    <Compile Include="Migrations\202612250748062_AddFitnessModule.Designer.cs">
+      <DependentUpon>202612250748062_AddFitnessModule.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202612251000051_AddWellnessModule.cs" />
+    <Compile Include="Migrations\202612251000051_AddWellnessModule.Designer.cs">
+      <DependentUpon>202612251000051_AddWellnessModule.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202612251038245_AddPersonalTracking.cs" />
+    <Compile Include="Migrations\202612251038245_AddPersonalTracking.Designer.cs">
+      <DependentUpon>202612251038245_AddPersonalTracking.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202612260831124_AddDietPlanner.cs" />
+    <Compile Include="Migrations\202612260831124_AddDietPlanner.Designer.cs">
+      <DependentUpon>202612260831124_AddDietPlanner.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\Configuration.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Repositories\Repository.cs" />
+    <Compile Include="Seed\LookupData.cs" />
+    <Compile Include="Seed\LookupDataSeeder.cs" />
+    <Compile Include="UnitOfWork.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Migrations\202611140918356_InitialCreate.resx">
+      <DependentUpon>202611140918356_InitialCreate.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202611141026218_AddFoodEncyclopedia.resx">
+      <DependentUpon>202611141026218_AddFoodEncyclopedia.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202611141044328_AddFoodAuditTrail.resx">
+      <DependentUpon>202611141044328_AddFoodAuditTrail.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202611230603174_AddChildRowVersions.resx">
+      <DependentUpon>202611230603174_AddChildRowVersions.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202612251038245_AddPersonalTracking.resx">
+      <DependentUpon>202612251038245_AddPersonalTracking.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202612260831124_AddDietPlanner.resx">
+      <DependentUpon>202612260831124_AddDietPlanner.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202612251000051_AddWellnessModule.resx">
+      <DependentUpon>202612251000051_AddWellnessModule.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202612250748062_AddFitnessModule.resx">
+      <DependentUpon>202612250748062_AddFitnessModule.cs</DependentUpon>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config" />
+    <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FitLife360.Common\FitLife360.Common.csproj">
+      <Project>{D97B44A7-57A8-4139-9DBA-E138F1BBF9CB}</Project>
+      <Name>FitLife360.Common</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\FitLife360.Core\FitLife360.Core.csproj">
+      <Project>{D0D6A518-ECE6-4BB0-BABF-0AF3B1E0F88B}</Project>
+      <Name>FitLife360.Core</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

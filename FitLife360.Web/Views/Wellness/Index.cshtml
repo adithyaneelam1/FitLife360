@@ -1,0 +1,37 @@
+@model WellnessIndexViewModel
+@{ var c = Model.Criteria; }
+<section class="py-5">
+    <div class="container">
+        <span class="badge rounded-pill fl-badge mb-2">Wellness</span>
+        <h1 class="display-6 fw-bold mb-2">@ViewBag.Title</h1>
+        <p class="text-secondary mb-4">Articles with named sources, guided meditations and breathing exercises with a timer.</p>
+        @Html.Partial("_WellnessFilters", c)
+        @if (Model.Results.TotalCount == 0)
+        {
+            <div class="alert alert-light border">@(string.IsNullOrEmpty(c.Query) ? "Nothing is published here yet." : "Nothing matched your search.")</div>
+        }
+        <div class="row g-4">
+            @foreach (var item in Model.Results.Items)
+            {
+                <div class="col-sm-6 col-lg-4">
+                    <article class="card h-100 fl-feature-card">
+                        <div class="card-body d-flex flex-column">
+                            <div class="small text-success mb-1">@EnumText.Of(item.Type)</div>
+                            <h2 class="h5 fw-semibold">@Html.ActionLink(item.Title, "Details", new { id = item.Slug }, new { @class = "text-decoration-none text-body" })</h2>
+                            <p class="small text-secondary">@item.Summary</p>
+                            @if (item.DurationMinutes.HasValue)
+                            {
+                                <p class="small fw-semibold mt-auto mb-0">@item.DurationMinutes min</p>
+                            }
+                            else if (item.Rounds.HasValue)
+                            {
+                                <p class="small fw-semibold mt-auto mb-0">@item.InhaleSeconds-@item.HoldSeconds-@item.ExhaleSeconds-@item.HoldAfterExhaleSeconds pattern, @item.Rounds rounds</p>
+                            }
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+        @Html.Pager(Model.Results, "item", "items", p => Url.Action("Index", new { c.Query, c.Type, page = p }))
+    </div>
+</section>

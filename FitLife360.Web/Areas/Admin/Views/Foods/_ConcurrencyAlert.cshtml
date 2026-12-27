@@ -1,0 +1,9 @@
+@model FoodEditorViewModel
+@if (Model.ConflictDetected)
+{
+    <div class="alert alert-warning" role="alert">
+        <p class="mb-2 fw-semibold">Someone else changed this item after you opened it.</p>
+        <p class="mb-2 small">Your changes were <strong>not</strong> saved, so nothing was overwritten. Reload the page to see the latest version, then make your change again.</p>
+        <a class="btn btn-sm btn-outline-secondary" href="@Url.Action(Model.TabActionName, new { id = Model.Data.Id })">Reload the latest version</a>
+    </div>
+}

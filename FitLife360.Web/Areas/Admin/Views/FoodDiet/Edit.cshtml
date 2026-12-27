@@ -1,0 +1,36 @@
+@model FoodDietEditViewModel
+@{
+    ViewBag.Breadcrumbs = new[] { new Breadcrumb("Diet & allergens", Url.Action("Index", new { id = "" })), new Breadcrumb(Model.FoodName) };
+    var chosen = Model.Input.Allergens ?? new List<Allergens>();
+}
+<form method="post" action="@Url.Action("Edit", new { id = Model.FoodId })" class="fl-card fl-form-narrow" novalidate>
+    @Html.AntiForgeryToken()
+    @Html.FormErrors()
+    @Html.HiddenFor(m => m.Input.RowVersion)
+    @if (Model.Info != null)
+    {
+        <p class="small text-secondary">Confirmed on @FitnessHtmlExtensions.Date(Model.Info.ConfirmedAtUtc).</p>
+    }
+    <div class="row g-3">
+        @Html.SelectFieldFor(m => m.Input.Origin, FitnessHtmlExtensions.Options<FoodOrigin>(), "col-12", hint: "If a product mixes origins, choose the last one in this list that applies.")
+        <fieldset class="col-12">
+            <legend class="h6 fw-semibold">Allergens in this food</legend>
+            <div class="row g-2">
+                @foreach (var allergen in DietRules.AllAllergens)
+                {
+                    <div class="col-sm-6"><div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="Input.Allergens" id="allergen-@allergen" value="@allergen" @(chosen.Contains(allergen) ? "checked" : null) />
+                        <label class="form-check-label" for="allergen-@allergen">@EnumText.Of(allergen)</label>
+                    </div></div>
+                }
+            </div>
+        </fieldset>
+        @Html.FieldFor(m => m.Input.Basis, "col-12", hint: "For example the source and page, or the product label.")
+    </div>
+    <p class="small mt-3 mb-0">People with allergies rely on this. If you are not sure about an allergen, do not confirm the food yet.</p>
+    <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+        <a class="btn btn-outline-secondary fl-btn-tall" href="@Url.Action("Index", new { id = "" })">Cancel</a>
+        <button class="btn btn-success fl-btn-tall" type="submit">Confirm</button>
+    </div>
+</form>
+@section scripts { @Scripts.Render("~/bundles/jqueryval") }

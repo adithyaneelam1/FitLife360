@@ -1,0 +1,29 @@
+@using System.Security.Claims
+@if (Request.IsAuthenticated)
+{
+    var identity = User.Identity as ClaimsIdentity;
+    var fullNameClaim = identity == null ? null : identity.FindFirst(FitLife360.Data.Identity.ApplicationUser.FullNameClaimType);
+    var displayName = fullNameClaim != null && !string.IsNullOrWhiteSpace(fullNameClaim.Value) ? fullNameClaim.Value : User.Identity.Name;
+
+    using (Html.BeginForm("LogOff", "Account", FormMethod.Post, new { id = "logoutForm", @class = "d-flex align-items-center gap-2" }))
+    {
+        @Html.AntiForgeryToken()
+        <span class="navbar-text me-2" title="@displayName">Hello, <strong>@displayName</strong></span>
+        if (User.IsInRole(FitLife360.Common.Constants.RoleNames.Admin))
+        {
+            <a class="btn btn-success btn-sm" href="@Url.Action("Index", "Dashboard", new { area = "Admin" })">Admin</a>
+        }
+        else if (User.IsInRole(FitLife360.Common.Constants.RoleNames.FoodEditor))
+        {
+            <a class="btn btn-success btn-sm" href="@Url.Action("Index", "Foods", new { area = "Admin" })">Food admin</a>
+        }
+        <button type="submit" class="btn btn-outline-secondary btn-sm">Log out</button>
+    }
+}
+else
+{
+    <div class="d-flex gap-2">
+        @Html.ActionLink("Log in", "Login", "Account", null, new { @class = "btn btn-outline-success btn-sm", id = "loginLink" })
+        @Html.ActionLink("Join free", "Register", "Account", null, new { @class = "btn btn-success btn-sm", id = "registerLink" })
+    </div>
+}

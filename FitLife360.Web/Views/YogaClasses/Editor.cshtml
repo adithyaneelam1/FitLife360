@@ -1,0 +1,115 @@
+@model YogaClassEditorViewModel
+@{
+    var c = Model.Class;
+    var state = c == null ? null : YogaRules.Describe(c.Status, c.StartsAtUtc, c.DurationMinutes, DateTime.UtcNow);
+}
+<section class="py-5">
+    <div class="container">
+        <p class="small"><a href="@Url.Action("Index")">Manage yoga classes</a></p>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+            <h1 class="h2 fw-bold mb-0">@ViewBag.Title</h1>
+            @if (c != null)
+            {
+                @FitnessHtmlExtensions.Badge(state == "Published" ? "text-bg-success" : state == "Cancelled" ? "text-bg-danger" : "text-bg-secondary", state)
+                <div class="ms-md-auto d-flex flex-wrap gap-2">
+                    @if (c.Status == YogaClassStatus.Published)
+                    {
+                        <a class="btn btn-outline-secondary" href="@Url.Action("Details", "Yoga", new { id = c.Slug })">Public page</a>
+                    }
+                    @if (c.Status == YogaClassStatus.Draft)
+                    {
+                        <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#delete-class">Delete</button>
+                    }
+                    @if (Model.CanChange && (c.Status == YogaClassStatus.Draft || Model.Participants.Count == 0))
+                    {
+                        <form method="post" action="@Url.Action("SetPublished", new { id = c.Id })">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="published" value="@(c.Status == YogaClassStatus.Published ? "false" : "true")" />
+                            <input type="hidden" name="rowVersion" value="@Model.RowVersion" />
+                            <button class="btn btn-success" type="submit">@(c.Status == YogaClassStatus.Published ? "Unpublish" : "Publish")</button>
+                        </form>
+                    }
+                </div>
+            }
+        </div>
+        @if (c != null && c.Status == YogaClassStatus.Cancelled)
+        {
+            <div class="alert alert-secondary"><strong>Cancelled:</strong> @c.CancelReason</div>
+        }
+        @Html.FormErrors()
+        <div class="row g-4">
+            @if (Model.CanChange)
+            {
+                <div class="col-lg-7">
+                    <form method="post" action="@(c == null ? Url.Action("Create") : Url.Action("Edit", new { id = c.Id }))" class="card card-body fl-feature-card" novalidate>
+                        @Html.AntiForgeryToken()
+                        @Html.HiddenFor(m => m.Input.RowVersion)
+                        <div class="row g-3">
+                            @Html.FieldFor(m => m.Input.Title, "col-12")
+                            @Html.FieldFor(m => m.Input.Description, "col-12", rows: 5, hint: "What to expect, what to bring and who it suits.")
+                            @Html.SelectFieldFor(m => m.Input.Style, FitnessHtmlExtensions.Options<YogaStyle>(), "col-sm-6")
+                            @Html.SelectFieldFor(m => m.Input.Difficulty, FitnessHtmlExtensions.Options<DifficultyLevel>(), "col-sm-6")
+                            @Html.FieldFor(m => m.Input.StartsAt, "col-sm-6", "datetime-local")
+                            @Html.FieldFor(m => m.Input.DurationMinutes, "col-sm-6", "number")
+                            @Html.FieldFor(m => m.Input.Capacity, "col-sm-6", "number")
+                            @Html.FieldFor(m => m.Input.Price, "col-sm-6", "number", "Per person. 0 means free.")
+                            <div class="col-12">
+                                <div class="form-check">
+                                    @Html.CheckBoxFor(m => m.Input.IsOnline, new { @class = "form-check-input" })
+                                    @Html.LabelFor(m => m.Input.IsOnline, new { @class = "form-check-label fw-semibold" })
+                                </div>
+                            </div>
+                            @Html.FieldFor(m => m.Input.Location, "col-12", hint: "Needed for classes in person.", showOptional: false)
+                            @Html.FieldFor(m => m.Input.MeetingUrl, "col-12", "url", "Needed for online classes. Only people who booked see it.", showOptional: false)
+                        </div>
+                        @if (c != null && Model.Participants.Count > 0)
+                        {
+                            <p class="small text-secondary mt-3 mb-0">People have booked, so the time and place can no longer change.</p>
+                        }
+                        <div class="text-end mt-4"><button class="btn btn-success" type="submit">@(c == null ? "Create class" : "Save changes")</button></div>
+                    </form>
+                </div>
+            }
+            @if (c != null)
+            {
+                <div class="col-lg-5">
+                    <section class="card fl-feature-card mb-3">
+                        <div class="card-body">
+                            <h2 class="h5 fw-semibold">Booked (@Model.Participants.Count of @c.Capacity)</h2>
+                            @if (Model.Participants.Count == 0)
+                            {
+                                <p class="text-secondary mb-0">No bookings yet.</p>
+                            }
+                            else
+                            {
+                                <ul class="list-unstyled mb-0">
+                                    @foreach (var p in Model.Participants)
+                                    {
+                                        <li class="mb-2">@p.Name <span class="small text-secondary text-break d-block">@p.Email · @FitnessHtmlExtensions.PriceOrFree(p.AgreedPrice)</span></li>
+                                    }
+                                </ul>
+                            }
+                        </div>
+                    </section>
+                    @if (Model.CanChange && c.Status == YogaClassStatus.Published)
+                    {
+                        <form method="post" action="@Url.Action("Cancel", new { id = c.Id })" class="card card-body fl-feature-card">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="rowVersion" value="@Model.RowVersion" />
+                            <h2 class="h5 fw-semibold">Cancel this class</h2>
+                            <label class="form-label" for="reason">Reason</label>
+                            <textarea class="form-control" id="reason" name="reason" rows="2" maxlength="500" required aria-describedby="reason-hint"></textarea>
+                            <div class="form-text" id="reason-hint">This cannot be undone. People who booked see it in their bookings, but the site does not email them, so please contact them too.</div>
+                            <div class="text-end mt-3"><button class="btn btn-outline-danger" type="submit">Cancel class</button></div>
+                        </form>
+                    }
+                </div>
+            }
+        </div>
+        @if (c != null && c.Status == YogaClassStatus.Draft)
+        {
+            @Html.Partial("~/Areas/Admin/Views/Shared/_ConfirmModal.cshtml", new ConfirmModalModel { Id = "delete-class", Title = "Delete class", Message = "Delete “" + c.Title + "”? This cannot be undone.", ConfirmText = "Delete", ActionUrl = Url.Action("Delete", new { id = c.Id, rowVersion = Model.RowVersion }) })
+        }
+    </div>
+</section>
+@section scripts { @Scripts.Render("~/bundles/jqueryval") }

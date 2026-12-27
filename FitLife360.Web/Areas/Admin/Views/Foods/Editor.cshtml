@@ -1,0 +1,94 @@
+@model FoodEditorViewModel
+@{
+    var d = Model.Data;
+    ViewBag.Breadcrumbs = new[] { new Breadcrumb("Foods", Url.Action("Index")), new Breadcrumb(d.Name) };
+    Func<FoodEditorTab, string> tabClass = t => Model.Tab == t ? "fl-tab active" : "fl-tab";
+    Func<FoodEditorTab, object> tabCurrent = t => Model.Tab == t ? (object)Html.Raw("aria-current=\"page\"") : null;
+}
+
+@section PageActions {
+    @if (Model.SubtitleNames != null)
+    {
+        <span class="align-self-center text-secondary">@Model.SubtitleNames</span>
+    }
+    <span class="fl-pill align-self-center @FoodEditorViewModel.StatusCss(d.Status)">@d.Status</span>
+    @if (Model.IsAdmin)
+    {
+        if (Model.IsArchived)
+        {
+            <form method="post" action="@Url.Action("Restore", new { id = d.Id })" class="m-0">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-success fl-btn-tall">Restore as draft</button>
+            </form>
+        }
+        else
+        {
+            <button type="button" class="btn btn-outline-warning text-dark fl-btn-tall" data-bs-toggle="modal" data-bs-target="#confirmArchive">Archive (delete)</button>
+        }
+    }
+}
+
+@if (Model.IsArchived)
+{
+    <div class="alert alert-secondary" role="status">
+        This food is <strong>archived</strong>: it is hidden everywhere and cannot be edited.
+        @(Model.IsAdmin ? "Restore it as a draft to make changes." : "Ask an Admin to restore it.")
+    </div>
+}
+
+<nav class="fl-tabs" aria-label="Food sections">
+    <a class="@tabClass(FoodEditorTab.Overview)" href="@Url.Action("Edit", new { id = d.Id })" @tabCurrent(FoodEditorTab.Overview)>Overview</a>
+    <a class="@tabClass(FoodEditorTab.Names)" href="@Url.Action("Names", new { id = d.Id })" @tabCurrent(FoodEditorTab.Names)>Names &amp; translations <span class="fl-count">@d.Names.Count</span></a>
+    <a class="@tabClass(FoodEditorTab.Varieties)" href="@Url.Action("Varieties", new { id = d.Id })" @tabCurrent(FoodEditorTab.Varieties)>Varieties <span class="fl-count">@d.Varieties.Count</span></a>
+    <a class="@tabClass(FoodEditorTab.Images)" href="@Url.Action("Images", new { id = d.Id })" @tabCurrent(FoodEditorTab.Images)>Images <span class="fl-count">@d.Images.Count</span></a>
+    <a class="@tabClass(FoodEditorTab.Nutrition)" href="@Url.Action("Nutrition", new { id = d.Id })" @tabCurrent(FoodEditorTab.Nutrition)>Nutrition <span class="fl-count">@d.NutritionProfiles.Count</span></a>
+    <a class="@tabClass(FoodEditorTab.Benefits)" href="@Url.Action("Benefits", new { id = d.Id })" @tabCurrent(FoodEditorTab.Benefits)>Benefits <span class="fl-count">@d.HealthNotes.Count(n => n.NoteType == HealthNoteType.Benefit)</span></a>
+    <a class="@tabClass(FoodEditorTab.Precautions)" href="@Url.Action("Precautions", new { id = d.Id })" @tabCurrent(FoodEditorTab.Precautions)>Precautions <span class="fl-count">@d.HealthNotes.Count(n => n.NoteType == HealthNoteType.Precaution)</span></a>
+    <a class="@tabClass(FoodEditorTab.ProteinInformation)" href="@Url.Action("ProteinInformation", new { id = d.Id })" @tabCurrent(FoodEditorTab.ProteinInformation)>Protein information <span class="fl-count">@d.HealthNotes.Count(n => n.NoteType == HealthNoteType.ProteinInformation)</span></a>
+    <a class="@tabClass(FoodEditorTab.References)" href="@Url.Action("References", new { id = d.Id })" @tabCurrent(FoodEditorTab.References)>References <span class="fl-count">@d.References.Count</span></a>
+</nav>
+
+@switch (Model.Tab)
+{
+    case FoodEditorTab.Names:
+        @Html.Partial("_EditorNames", Model)
+        break;
+    case FoodEditorTab.Varieties:
+        @Html.Partial("_EditorVarieties", Model)
+        break;
+    case FoodEditorTab.Images:
+        @Html.Partial("_EditorImages", Model)
+        break;
+    case FoodEditorTab.Nutrition:
+        @Html.Partial("_EditorNutrition", Model)
+        break;
+    case FoodEditorTab.Benefits:
+    case FoodEditorTab.Precautions:
+    case FoodEditorTab.ProteinInformation:
+        @Html.Partial("_EditorHealthNotes", Model)
+        break;
+    case FoodEditorTab.References:
+        @Html.Partial("_EditorReferences", Model)
+        break;
+    default:
+        @Html.Partial("_EditorOverview", Model)
+        break;
+}
+
+@if (Model.IsAdmin && !Model.IsArchived)
+{
+    @Html.Partial("_ConfirmModal", new ConfirmModalModel
+    {
+        Id = "confirmArchive",
+        Title = "Archive " + d.Name + "?",
+        Message = "Archiving is the delete action: the food is hidden everywhere and can't be edited. Nothing is erased, and an Admin can restore it as a draft later.",
+        ActionUrl = Url.Action("Archive", new { id = d.Id }),
+        ConfirmText = "Archive",
+        ConfirmCssClass = "btn-warning"
+    })
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/admin-foods.js")"></script>
+}

@@ -1,0 +1,127 @@
+@model NutritionReviewViewModel
+@{
+    var p = Model.Profile;
+    ViewBag.Title = "Review nutrition profile";
+    ViewBag.Breadcrumbs = new[]
+    {
+        new Breadcrumb("Verification queue", Url.Action("Index", "Verification")),
+        new Breadcrumb(p.FoodName)
+    };
+    var core = p.Nutrients.Where(n => n.Group == NutrientGroup.EnergyAndMacronutrients);
+    var vitamins = p.Nutrients.Where(n => n.Group == NutrientGroup.Vitamin);
+    var minerals = p.Nutrients.Where(n => n.Group == NutrientGroup.Mineral);
+}
+
+<div class="fl-page-head d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="fl-page-title mb-1">@p.FoodName</h1>
+        <p class="text-secondary mb-0">
+            @p.SourceReference · per 100 g · @p.ValueCount of @FoodEditorViewModel.ApprovedNutrientCount nutrients entered
+        </p>
+    </div>
+    <span class="fl-pill @(p.VerificationStatus == VerificationStatus.Verified ? "fl-role-member" : p.VerificationStatus == VerificationStatus.Rejected ? "fl-role-admin" : "fl-role-none")">
+        @DisplayNames.Of(p.VerificationStatus)
+    </span>
+</div>
+
+<div class="row g-3">
+    <div class="col-xl-8 d-flex flex-column gap-3">
+        <section class="fl-card" aria-labelledby="vals-h">
+            <h2 id="vals-h" class="fl-card-title mb-3">Nutrient values</h2>
+            <h3 class="fs-6 fw-semibold mb-2">Headline figures</h3>
+            <div class="table-responsive">
+                <table class="table table-sm fl-table mb-0">
+                    <tbody>
+                        @foreach (var n in core)
+                        {
+                            <tr>
+                                <th scope="row" class="fw-normal">@n.Name</th>
+                                <td class="text-end text-nowrap">@(n.Amount.HasValue ? n.Amount.Value.ToString("0.###") + " " + n.Unit : "—")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <h3 class="fs-6 fw-semibold mt-3 mb-2">Vitamins</h3>
+            <div class="table-responsive">
+                <table class="table table-sm fl-table mb-0">
+                    <tbody>
+                        @foreach (var n in vitamins)
+                        {
+                            <tr>
+                                <th scope="row" class="fw-normal">@n.Name</th>
+                                <td class="text-end text-nowrap">@(n.Amount.HasValue ? n.Amount.Value.ToString("0.###") + " " + n.Unit : "—")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <h3 class="fs-6 fw-semibold mt-3 mb-2">Minerals</h3>
+            <div class="table-responsive">
+                <table class="table table-sm fl-table mb-0">
+                    <tbody>
+                        @foreach (var n in minerals)
+                        {
+                            <tr>
+                                <th scope="row" class="fw-normal">@n.Name</th>
+                                <td class="text-end text-nowrap">@(n.Amount.HasValue ? n.Amount.Value.ToString("0.###") + " " + n.Unit : "—")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="small text-secondary mt-3 mb-0">“—” means the source does not state that nutrient. It is never shown as zero.</p>
+        </section>
+
+        <section class="fl-card" aria-labelledby="hist-h">
+            <h2 id="hist-h" class="fl-card-title mb-3">History</h2>
+            @if (Model.History.Count == 0)
+            {
+                <p class="small text-secondary mb-0">No history yet.</p>
+            }
+            else
+            {
+                <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                    @foreach (var h in Model.History)
+                    {
+                        <li class="small">
+                            <span class="fw-semibold">@h.Action</span>
+                            <span class="text-secondary">· @h.UserDisplayName · @h.OccurredAtUtc.ToLocalTime().ToString("d MMM yyyy HH:mm")</span>
+                            if (!string.IsNullOrEmpty(h.Note))
+                            {
+                                <div class="text-secondary">@h.Note</div>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    </div>
+
+    <div class="col-xl-4 d-flex flex-column gap-3">
+        <section class="fl-card" aria-labelledby="act-h">
+            <h2 id="act-h" class="fl-card-title mb-3">Decision</h2>
+            @if (p.Nutrients.All(n => !n.Amount.HasValue))
+            {
+                <div class="alert alert-warning small" role="status">This profile has no nutrient values, so it cannot be verified.</div>
+            }
+            <form method="post" action="@Url.Action("VerifyNutrition", "Foods", new { area = "Admin", id = p.FoodId, profileId = p.Id })" class="d-flex flex-column gap-2 mb-3">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="rowVersion" value="@RowVersionTokens.ToBase64(p.RowVersion)" />
+                <label class="form-label fw-semibold mb-0" for="verify-note">Note (optional)</label>
+                <input class="form-control" id="verify-note" name="note" maxlength="1000" placeholder="Checked against the source table." />
+                <button type="submit" class="btn btn-success fl-btn-tall" @(p.Nutrients.All(n => !n.Amount.HasValue) ? "disabled" : null)>Verify profile</button>
+            </form>
+            <form method="post" action="@Url.Action("RejectNutrition", "Foods", new { area = "Admin", id = p.FoodId, profileId = p.Id })" class="d-flex flex-column gap-2">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="rowVersion" value="@RowVersionTokens.ToBase64(p.RowVersion)" />
+                <label class="form-label fw-semibold mb-0" for="reject-note">Reason for rejecting (required)</label>
+                <input class="form-control" id="reject-note" name="note" maxlength="1000" />
+                <button type="submit" class="btn btn-outline-danger fl-btn-tall">Reject profile</button>
+            </form>
+            <p class="small text-secondary mt-3 mb-0">
+                <a href="@Url.Action("NutritionForm", "Foods", new { area = "Admin", id = p.FoodId, profileId = p.Id })">Open in the food editor</a>
+            </p>
+        </section>
+    </div>
+</div>

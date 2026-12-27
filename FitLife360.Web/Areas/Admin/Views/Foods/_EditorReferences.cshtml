@@ -1,0 +1,94 @@
+@model FoodEditorViewModel
+@{
+    var d = Model.Data;
+    var form = Model.ReferenceForm ?? new FoodReferenceFormViewModel();
+}
+
+<section aria-labelledby="food-references-heading" class="d-flex flex-column gap-3">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+            <h2 id="food-references-heading" class="fl-card-title mb-1">Food references</h2>
+            <p class="small text-secondary mb-0">Cited sources remain attached while used by a nutrition profile or health note.</p>
+        </div>
+        <span class="fl-pill fl-role-none">@d.References.Count references</span>
+    </div>
+
+    @if (Model.IsArchived)
+    {
+        <div class="alert alert-secondary" role="status">Archived foods cannot be edited. Restore this food as a draft first.</div>
+    }
+    else
+    {
+        <section class="fl-card" aria-labelledby="reference-form-heading">
+            <h3 id="reference-form-heading" class="fl-card-title mb-3">Add a source</h3>
+            @using (Html.BeginForm("AddReference", "Foods", new { area = "Admin", id = d.Id }, FormMethod.Post, new { @class = "row g-3" }))
+            {
+                @Html.AntiForgeryToken()
+                <div class="col-md-5">
+                    @Html.LabelFor(m => m.ReferenceForm.SourceId, "Source", new { @class = "form-label fw-semibold" })
+                    @Html.DropDownListFor(m => m.ReferenceForm.SourceId, new SelectList(d.Sources, "Id", "ShortName", form.SourceId), "Choose active source", new { @class = "form-select" })
+                    @Html.ValidationMessageFor(m => m.ReferenceForm.SourceId, "", new { @class = "text-danger small" })
+                </div>
+                <div class="col-md-7">
+                    @Html.LabelFor(m => m.ReferenceForm.Note, "Reference details", new { @class = "form-label fw-semibold" })
+                    @Html.TextAreaFor(m => m.ReferenceForm.Note, new { @class = "form-control", rows = "2", maxlength = "500", placeholder = "Optional context for this food" })
+                    @Html.ValidationMessageFor(m => m.ReferenceForm.Note, "", new { @class = "text-danger small" })
+                </div>
+                <div class="col-12"><button type="submit" class="btn btn-success fl-btn-tall">Add reference</button></div>
+            }
+        </section>
+    }
+
+    @if (d.References.Count == 0)
+    {
+        <div class="fl-card text-center py-4">
+            <p class="fw-semibold mb-1">No sources are attached to this food.</p>
+            <p class="small text-secondary mb-0">At least one reference is required before publishing.</p>
+        </div>
+    }
+    else
+    {
+        foreach (var reference in d.References)
+        {
+            <article class="fl-card d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+                <div class="min-w-0">
+                    <h3 class="h5 fw-semibold mb-1">@reference.SourceShortName</h3>
+                    <p class="small text-secondary mb-1">@reference.SourceTitle</p>
+                    @if (!string.IsNullOrWhiteSpace(reference.Note))
+                    {
+                        <p class="mb-1">@reference.Note</p>
+                    }
+                    <div class="small text-secondary">
+                        Related food: <strong>@reference.FoodName</strong> · Added @reference.CreatedAtUtc.ToLocalTime().ToString("d MMM yyyy")
+                    </div>
+                    @if (reference.NutritionProfileCount > 0 || reference.HealthNoteCount > 0)
+                    {
+                        <div class="small text-secondary mt-1">
+                            Used by @reference.NutritionProfileCount nutrition profile(s) and @reference.HealthNoteCount health note(s); keep this reference attached.
+                        </div>
+                    }
+                    else if (reference.IsLastPublishedReference)
+                    {
+                        <div class="small text-secondary mt-1">This is the last reference for a published food and must remain attached.</div>
+                    }
+                </div>
+                @if (!Model.IsArchived)
+                {
+                    if (reference.CanRemove)
+                    {
+                        using (Html.BeginForm("RemoveReference", "Foods", new { area = "Admin", id = d.Id, sourceId = reference.SourceId }, FormMethod.Post,
+                            new { onsubmit = "return confirm('Remove " + HttpUtility.JavaScriptStringEncode(reference.SourceShortName) + " from this food?');" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-outline-danger btn-sm fl-btn-tall">Remove reference</button>
+                        }
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-outline-secondary btn-sm fl-btn-tall" disabled title="This reference is required by attached content or publication rules">In use</button>
+                    }
+                }
+            </article>
+        }
+    }
+</section>

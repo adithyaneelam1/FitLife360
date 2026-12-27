@@ -1,0 +1,46 @@
+@model IReadOnlyList<YogaBookingRow>
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+            <h1 class="h2 fw-bold me-auto mb-0">My yoga bookings</h1>
+            <a class="btn btn-outline-success" href="@Url.Action("Index", "Yoga")">Find a class</a>
+        </div>
+        @if (Model.Count == 0)
+        {
+            <div class="alert alert-light border">You have not booked a yoga class yet.</div>
+        }
+        @foreach (var b in Model)
+        {
+            var state = YogaRules.DescribeBooking(b.Status, b.ClassStatus, b.StartsAtUtc, b.DurationMinutes, DateTime.UtcNow);
+            var css = state == "Booked" || state == "In progress" ? "text-bg-success" : state == "Class cancelled" ? "text-bg-danger" : "text-bg-secondary";
+            <article class="card fl-feature-card mb-3">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap align-items-start gap-2">
+                        <h2 class="h5 fw-semibold me-auto">@b.ClassTitle</h2>
+                        @FitnessHtmlExtensions.Badge(css, state)
+                    </div>
+                    <p class="mb-1">@FitnessHtmlExtensions.IndiaDateTime(b.StartsAtUtc), @b.DurationMinutes minutes, with @b.InstructorName</p>
+                    <p class="small text-secondary mb-0">@FitnessHtmlExtensions.PriceOrFree(b.AgreedPrice) · @(b.IsOnline ? "Online" : b.Location)</p>
+                    @if (state == "Class cancelled")
+                    {
+                        <p class="small mt-2 mb-0">Message from the instructor: @b.CancelReason</p>
+                    }
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        @if (b.MeetingUrl != null && state != "Ended")
+                        {
+                            <a class="btn btn-sm btn-success" href="@b.MeetingUrl" rel="nofollow noopener noreferrer" target="_blank">Join online</a>
+                        }
+                        @if (state == "Booked")
+                        {
+                            <form method="post" action="@Url.Action("Cancel", new { id = b.Id })">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="rowVersion" value="@Convert.ToBase64String(b.RowVersion)" />
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Cancel booking</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+</section>

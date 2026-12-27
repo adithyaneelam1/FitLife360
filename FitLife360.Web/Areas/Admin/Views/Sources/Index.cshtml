@@ -1,0 +1,117 @@
+@model SourcesIndexViewModel
+@{
+    ViewBag.Breadcrumbs = new[] { new Breadcrumb("Food encyclopedia"), new Breadcrumb("Sources") };
+    var results = Model.Results;
+}
+
+@section PageActions {
+    <a class="btn btn-success fl-btn-tall" href="@Url.Action("Create")">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+        Add source
+    </a>
+}
+
+<section class="fl-card fl-card-flush" aria-label="Sources">
+    <form method="get" action="@Url.Action("Index")" role="search" class="row g-2 align-items-end p-3 p-md-4 border-bottom">
+        <div class="col-12 col-lg-6">
+            <label class="form-label small fw-semibold text-secondary" for="q">Search</label>
+            <input id="q" name="q" type="search" value="@Model.Query" class="form-control" placeholder="Short name, title, organization or author" maxlength="100" />
+        </div>
+        <div class="col-6 col-lg-2">
+            <label class="form-label small fw-semibold text-secondary" for="type">Type</label>
+            <select id="type" name="type" class="form-select">
+                <option value="">All types</option>
+                @foreach (FitLife360.Core.Enums.SourceType t in Enum.GetValues(typeof(FitLife360.Core.Enums.SourceType)))
+                {
+                    <option value="@t" @(Model.Type == t ? "selected" : null)>@DisplayNames.Of(t)</option>
+                }
+            </select>
+        </div>
+        <div class="col-6 col-lg-2">
+            <label class="form-label small fw-semibold text-secondary" for="status">Status</label>
+            <select id="status" name="status" class="form-select">
+                <option value="Active" @(Model.Status == ActiveFilter.Active ? "selected" : null)>Active</option>
+                <option value="Inactive" @(Model.Status == ActiveFilter.Inactive ? "selected" : null)>Inactive</option>
+                <option value="All" @(Model.Status == ActiveFilter.All ? "selected" : null)>All</option>
+            </select>
+        </div>
+        <div class="col-12 col-lg-2 d-grid">
+            <button type="submit" class="btn btn-outline-secondary fl-btn-tall">Search</button>
+        </div>
+    </form>
+
+    @if (results.TotalCount == 0)
+    {
+        <div class="p-4 text-center text-secondary">
+            <p class="mb-2">No sources match your search.</p>
+            <a href="@Url.Action("Index")">Clear filters</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table fl-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Priority</th>
+                        <th scope="col">Source</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Year</th>
+                        <th scope="col">Cited by</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in results.Items)
+                    {
+                        <tr>
+                            <td><span class="fl-pill @(s.Priority == 1 ? "fl-role-member" : "fl-role-none")">@s.Priority</span></td>
+                            <td style="min-width: 260px">
+                                <a class="fw-semibold text-body" href="@Url.Action("Details", new { id = s.Id })">@s.ShortName</a>
+                                <div class="small text-secondary">@s.Title</div>
+                                @if (!string.IsNullOrEmpty(s.Organization))
+                                {
+                                    <div class="small text-secondary">@s.Organization</div>
+                                }
+                            </td>
+                            <td class="text-nowrap">@DisplayNames.Of(s.SourceType)</td>
+                            <td>@(s.PublicationYear.HasValue ? s.PublicationYear.ToString() : "—")</td>
+                            <td class="small text-nowrap">
+                                @if (s.Usage.IsInUse)
+                                {
+<text>@DisplayNames.Plural(s.Usage.ProfileCount, "profile", "profiles") · @DisplayNames.Plural(s.Usage.HealthNoteCount, "note", "notes") · @DisplayNames.Plural(s.Usage.ReferenceCount, "ref", "refs")</text>
+                                }
+                                else
+                                {
+                                    <span class="text-secondary">Not cited yet</span>
+                                }
+                            </td>
+                            <td><span class="fl-pill @(s.IsActive ? "fl-role-member" : "fl-role-admin")">@(s.IsActive ? "Active" : "Inactive")</span></td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-link fw-semibold fl-btn-tall" href="@Url.Action("Details", new { id = s.Id })">View<span class="visually-hidden"> @s.ShortName</span></a>
+                                <a class="btn btn-link fw-semibold fl-btn-tall" href="@Url.Action("Edit", new { id = s.Id })">Edit<span class="visually-hidden"> @s.ShortName</span></a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @Html.Partial("_Pager", new PagerModel
+    {
+        Page = results.Page,
+        TotalPages = results.TotalPages,
+        TotalCount = results.TotalCount,
+        FirstItem = results.FirstItem,
+        LastItem = results.LastItem,
+        ItemName = results.TotalCount == 1 ? "source" : "sources",
+        UrlForPage = p => Url.Action("Index", new { q = Model.Query, type = Model.Type, status = Model.Status, page = p })
+    })
+</section>
+
+<p class="small text-secondary mt-3 mb-0">
+    Priority 1 is preferred when a food has nutrition profiles from several sources.
+    Sources cited anywhere can be deactivated but never deleted.
+</p>

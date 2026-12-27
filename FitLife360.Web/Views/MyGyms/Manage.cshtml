@@ -1,0 +1,143 @@
+@model GymDashboard
+@{
+    var gym = Model.Gym;
+    var today = MembershipRules.Today;
+    var requests = Model.Memberships.Where(m => m.Status == MembershipStatus.Requested).ToList();
+    var others = Model.Memberships.Where(m => m.Status != MembershipStatus.Requested).ToList();
+}
+<section class="py-5">
+    <div class="container">
+        <p class="small"><a href="@Url.Action("Index")">My gyms</a></p>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <h1 class="h2 fw-bold mb-0">@gym.Name</h1>
+            @Html.StatusBadge(gym.Status)
+            <div class="ms-md-auto d-flex flex-wrap gap-2">
+                @if (gym.Status == ListingStatus.Approved)
+                {
+                    <a class="btn btn-outline-secondary" href="@Url.Action("Details", "Gyms", new { id = gym.Slug })">Public page</a>
+                }
+                <a class="btn btn-outline-success" href="@Url.Action("Edit", new { id = gym.Id })">Edit gym</a>
+            </div>
+        </div>
+        @if (gym.Status == ListingStatus.Pending)
+        {
+            <div class="alert alert-info">An Admin still has to approve this gym. Until then it is not public and cannot receive membership requests.</div>
+        }
+        else if (gym.Status != ListingStatus.Approved)
+        {
+            <div class="alert alert-warning"><strong>Reviewer:</strong> @gym.ReviewNote @(gym.Status == ListingStatus.Rejected ? "Edit the gym to submit it again." : "Contact FitLife360 to restore the listing.")</div>
+        }
+
+        <h2 class="h4 fw-semibold mt-4">Membership requests (@requests.Count)</h2>
+        @if (requests.Count == 0)
+        {
+            <p class="text-secondary">No open requests.</p>
+        }
+        @foreach (var m in requests)
+        {
+            <article class="card fl-feature-card mb-3">
+                <div class="card-body">
+                    <h3 class="h6 fw-semibold mb-1">@m.MemberName <span class="fw-normal text-secondary text-break">@m.MemberEmail</span></h3>
+                    <p class="small text-secondary">@m.PlanName, @FitnessHtmlExtensions.Months(m.DurationMonths), @FitnessHtmlExtensions.Money(m.AgreedPrice). Requested @FitnessHtmlExtensions.Date(m.RequestedAtUtc.AddMinutes(330)).</p>
+                    <div class="row g-3">
+                        <form method="post" action="@Url.Action("Approve", new { id = m.Id })" class="col-md-5 d-flex align-items-end gap-2">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="gymId" value="@gym.Id" />
+                            <input type="hidden" name="rowVersion" value="@Convert.ToBase64String(m.RowVersion)" />
+                            <div class="flex-grow-1">
+                                <label class="form-label small" for="start-@m.Id">Start date</label>
+                                <input class="form-control" type="date" id="start-@m.Id" name="startsOn" required value="@today.ToString("yyyy-MM-dd")" min="@today.ToString("yyyy-MM-dd")" max="@today.AddDays(MembershipRules.MaxDaysAhead).ToString("yyyy-MM-dd")" />
+                            </div>
+                            <button class="btn btn-success" type="submit">Approve</button>
+                        </form>
+                        @Html.Partial("_EndMembership", Tuple.Create(m, gym.Id, "Reject"))
+                    </div>
+                </div>
+            </article>
+        }
+
+        <div class="d-flex align-items-center gap-2 mt-5 mb-3">
+            <h2 class="h4 fw-semibold me-auto mb-0">Membership plans</h2>
+            <a class="btn btn-success" href="@Url.Action("AddPlan", new { id = gym.Id })">Add plan</a>
+        </div>
+        @if (Model.Plans.Count == 0)
+        {
+            <p class="text-secondary">No plans yet. Members can only request a plan you offer.</p>
+        }
+        <div class="row g-3">
+            @foreach (var plan in Model.Plans)
+            {
+                var version = Convert.ToBase64String(plan.RowVersion);
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 fl-feature-card">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex gap-2 align-items-start"><h3 class="h6 fw-semibold me-auto">@plan.Name</h3>@FitnessHtmlExtensions.Badge(plan.IsActive ? "text-bg-success" : "text-bg-secondary", plan.IsActive ? "Offered" : "Hidden")</div>
+                            <p>@FitnessHtmlExtensions.Money(plan.Price) for @FitnessHtmlExtensions.Months(plan.DurationMonths)</p>
+                            <div class="d-flex flex-wrap gap-2 mt-auto">
+                                <a class="btn btn-sm btn-outline-success" href="@Url.Action("EditPlan", new { id = plan.Id })">Edit<span class="visually-hidden"> @plan.Name</span></a>
+                                <form method="post" action="@Url.Action("SetPlanActive", new { id = plan.Id })">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="gymId" value="@gym.Id" />
+                                    <input type="hidden" name="active" value="@(plan.IsActive ? "false" : "true")" />
+                                    <input type="hidden" name="rowVersion" value="@version" />
+                                    <button class="btn btn-sm btn-outline-secondary" type="submit">@(plan.IsActive ? "Hide" : "Offer again")<span class="visually-hidden"> @plan.Name</span></button>
+                                </form>
+                                <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#delete-plan-@plan.Id">Delete<span class="visually-hidden"> @plan.Name</span></button>
+                            </div>
+                        </div>
+                    </div>
+                    @Html.Partial("~/Areas/Admin/Views/Shared/_ConfirmModal.cshtml", new ConfirmModalModel { Id = "delete-plan-" + plan.Id, Title = "Delete plan", Message = "Delete “" + plan.Name + "”? Plans that already have memberships can only be hidden.", ConfirmText = "Delete", ActionUrl = Url.Action("DeletePlan", new { id = plan.Id, gymId = gym.Id, rowVersion = version }) })
+                </div>
+            }
+        </div>
+
+        <h2 class="h4 fw-semibold mt-5">Members and history</h2>
+        @if (others.Count == 0)
+        {
+            <p class="text-secondary">No memberships yet.</p>
+        }
+        @foreach (var m in others)
+        {
+            <article class="card fl-feature-card mb-2">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2">
+                        <h3 class="h6 fw-semibold mb-1 me-auto">@m.MemberName <span class="fw-normal text-secondary text-break">@m.MemberEmail</span></h3>
+                        @Html.Partial("_MembershipBadge", m)
+                    </div>
+                    <p class="small text-secondary mb-0">
+                        @m.PlanName, @FitnessHtmlExtensions.Money(m.AgreedPrice)@(m.StartsOn.HasValue ? ", " + FitnessHtmlExtensions.Date(m.StartsOn) + " to " + FitnessHtmlExtensions.Date(m.EndsOn) : "")
+                        @if (m.Note != null)
+                        {
+                            <span class="d-block">Reason: @m.Note</span>
+                        }
+                    </p>
+                    @if (m.Status == MembershipStatus.Active && m.EndsOn >= today)
+                    {
+                        <details class="mt-2">
+                            <summary class="small">Cancel this membership</summary>
+                            <div class="row mt-2">@Html.Partial("_EndMembership", Tuple.Create(m, gym.Id, "Cancel membership"))</div>
+                        </details>
+                    }
+                </div>
+            </article>
+        }
+
+        @if (Model.Trainers.Count > 0)
+        {
+            <h2 class="h4 fw-semibold mt-5">Trainers listed at this gym</h2>
+            <ul class="list-group">
+                @foreach (var trainer in Model.Trainers)
+                {
+                    <li class="list-group-item d-flex align-items-center gap-2">
+                        <span class="me-auto">@Html.ActionLink(trainer.DisplayName, "Details", "Trainers", new { id = trainer.Slug }, null)</span>
+                        <form method="post" action="@Url.Action("RemoveTrainer", new { id = gym.Id })">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="trainerId" value="@trainer.Id" />
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Remove<span class="visually-hidden"> @trainer.DisplayName</span></button>
+                        </form>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</section>

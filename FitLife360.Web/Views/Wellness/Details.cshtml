@@ -1,0 +1,55 @@
+@model FitLife360.Core.Entities.Wellness.WellnessContent
+@{
+    var breathing = Model.Type == WellnessContentType.Breathing;
+    var hasTimer = Model.Type != WellnessContentType.Article;
+    var phases = breathing
+        ? new[] { new { name = "Breathe in", seconds = Model.InhaleSeconds ?? 0 }, new { name = "Hold", seconds = Model.HoldSeconds ?? 0 }, new { name = "Breathe out", seconds = Model.ExhaleSeconds ?? 0 }, new { name = "Hold", seconds = Model.HoldAfterExhaleSeconds ?? 0 } }
+        : new[] { new { name = "Meditate", seconds = (Model.DurationMinutes ?? 0) * 60 } };
+}
+<section class="py-5">
+    <div class="container">
+        <p class="small"><a href="@Url.Action("Index", new { type = Model.Type })">@(breathing ? "Breathing exercises" : hasTimer ? "Guided meditations" : "Wellness articles")</a></p>
+        <h1 class="display-6 fw-bold mb-2">@Model.Title</h1>
+        <p class="lead text-secondary">@Model.Summary</p>
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="fl-prewrap">@Model.Body</div>
+                @if (Model.MediaUrl != null)
+                {
+                    <p class="mt-3"><a class="btn btn-outline-success" href="@Model.MediaUrl" rel="nofollow noopener" target="_blank">Open the audio or video</a></p>
+                }
+                @if (Model.Sources != null)
+                {
+                    <h2 class="h5 fw-semibold mt-4">Sources</h2>
+                    <p class="small text-secondary fl-prewrap text-break">@Model.Sources</p>
+                }
+            </div>
+            <div class="col-lg-5">
+                @if (hasTimer)
+                {
+                    <section id="wellness-timer" class="card card-body fl-feature-card text-center mb-3" data-phases="@Json.Encode(phases)" data-rounds="@(breathing ? Model.Rounds : 1)" aria-label="Timer">
+                        <div class="fl-breath-area"><div class="fl-breath" aria-hidden="true"></div><span class="fl-breath-count" data-timer="count" aria-hidden="true"></span></div>
+                        <p class="h5 fw-semibold mb-1" data-timer="phase" role="status"></p>
+                        @if (breathing)
+                        {
+                            <p class="small text-secondary" data-timer="round"></p>
+                        }
+                        <div class="d-flex justify-content-center gap-2">
+                            <button class="btn btn-success" type="button" data-timer="toggle">Start</button>
+                            <button class="btn btn-outline-secondary" type="button" data-timer="reset">Reset</button>
+                        </div>
+                    </section>
+                }
+                <div class="alert alert-warning">
+                    <h2 class="h6 fw-semibold">Safety</h2>
+                    @if (Model.SafetyNotes != null)
+                    {
+                        <p class="fl-prewrap">@Model.SafetyNotes</p>
+                    }
+                    <p class="small mb-0">This is general information, not medical advice. @(breathing ? "Stop and breathe normally if you feel dizzy or short of breath. " : "")Talk to a doctor about any health condition.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+@section scripts { @if (hasTimer) { @Scripts.Render("~/bundles/wellness") } }

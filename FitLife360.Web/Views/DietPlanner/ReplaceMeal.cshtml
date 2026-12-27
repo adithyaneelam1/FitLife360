@@ -1,0 +1,43 @@
+@model PlanMealViewModel
+@{
+    var plan = Model.Plan;
+    var now = Model.View.In(Model.Day, Model.Meal).ToList();
+}
+<section class="py-5">
+    <div class="container">
+        <p><a href="@Url.Action("Details", new { id = plan.Id, day = Model.Day })">Back to @plan.Name</a></p>
+        <h1 class="h2 fw-bold mb-1">@ViewBag.Title</h1>
+        <p class="text-secondary">@plan.StartsOn.AddDays(Model.Day).ToString("dddd d MMMM", System.Globalization.CultureInfo.InvariantCulture)@(now.Count == 0 ? "" : ". Now: " + string.Join(", ", now.Select(i => i.FoodName)) + ", " + DietText.Sum(PlanNutrient.Calories.SumOf(now), "kcal"))</p>
+        @if (Model.Options.Count == 0)
+        {
+            <div class="alert alert-light border">There are no other foods for this meal that fit your choices and have all the values this plan needs.</div>
+        }
+        <div class="row g-3 mb-3">
+            @foreach (var option in Model.Options)
+            {
+                <div class="col-md-6 col-lg-4">@Html.Partial("_MealOption", option)</div>
+            }
+            <div class="col-md-6 col-lg-4" id="ai-meal" aria-live="polite" hidden></div>
+        </div>
+        @if (Model.Options.Count > 0)
+        {
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a class="btn btn-outline-secondary" href="@Url.Action("ReplaceMeal", new { id = plan.Id, day = Model.Day, meal = Model.Meal, seed = ViewBag.NextSeed })">Show other meals</a>
+                @if (AiConfig.Settings.Enabled)
+                {
+                    <form id="ai-meal-form" method="post" action="@Url.Action("Ask", "MealSuggestion", new { id = plan.Id })" hidden>
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="day" value="@Model.Day" />
+                        <input type="hidden" name="meal" value="@Model.Meal" />
+                        <button class="btn btn-outline-success" type="submit">Ask AI for a suggestion</button>
+                    </form>
+                    <span id="ai-meal-status" class="small text-secondary" role="status"></span>
+                }
+            </div>
+        }
+    </div>
+</section>
+@if (AiConfig.Settings.Enabled)
+{
+    @section scripts { @Scripts.Render("~/bundles/diet-planner") }
+}

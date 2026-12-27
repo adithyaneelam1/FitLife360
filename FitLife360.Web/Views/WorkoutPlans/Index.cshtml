@@ -1,0 +1,36 @@
+@model ManagedPlansViewModel
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+            <h1 class="h2 fw-bold me-auto mb-0">Manage workout plans</h1>
+            @if (Model.CanCreate)
+            {
+                <a class="btn btn-success" href="@Url.Action("Create")">New plan</a>
+            }
+        </div>
+        @if (!Model.CanCreate)
+        {
+            <div class="alert alert-light border">Only approved trainers can create workout plans. <a href="@Url.Action("Index", "TrainerProfile")">Open your trainer profile</a> or <a href="@Url.Action("Index", "Workouts")">browse published plans</a>.</div>
+        }
+        else if (Model.Plans.TotalCount == 0)
+        {
+            <div class="alert alert-light border">No plans yet. Create one, add exercises to each day, then publish it.</div>
+        }
+        else
+        {
+            <div class="list-group">
+                @foreach (var plan in Model.Plans.Items)
+                {
+                    <a class="list-group-item list-group-item-action d-flex flex-wrap align-items-center gap-2" href="@Url.Action("Edit", new { id = plan.Id })">
+                        <span class="me-auto">
+                            <span class="fw-semibold">@plan.Name</span>
+                            <span class="d-block small text-secondary">@EnumText.Of(plan.Goal) · @plan.Difficulty · by @(plan.Trainer == null ? "FitLife360" : plan.Trainer.DisplayName)</span>
+                        </span>
+                        @FitnessHtmlExtensions.Badge(plan.IsPublished ? "text-bg-success" : "text-bg-secondary", plan.IsPublished ? "Published" : "Draft")
+                    </a>
+                }
+            </div>
+            @Html.Pager(Model.Plans, "plan", "plans", p => Url.Action("Index", new { page = p }))
+        }
+    </div>
+</section>

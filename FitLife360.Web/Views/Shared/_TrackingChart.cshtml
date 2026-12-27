@@ -1,0 +1,24 @@
+@model FitLife360.Web.Models.TrackingChartModel
+@using FitLife360.Web.Infrastructure
+<section class="card h-100 fl-feature-card" aria-labelledby="@(Model.Id)-title">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+            <h2 class="h6 fw-semibold mb-0" id="@(Model.Id)-title">@Model.Title <span class="fw-normal text-secondary">(@Model.Unit)</span></h2>
+            @if (Model.Goal.HasValue && !Model.IsEmpty)
+            {
+                <span class="small text-secondary"><span class="fl-goal-key" aria-hidden="true"></span>@Model.GoalName @FitnessHtmlExtensions.Amount(Model.Goal, Model.Unit)</span>
+            }
+        </div>
+        @if (Model.IsEmpty)
+        {
+            <p class="text-secondary small mb-0 py-4 text-center">Nothing recorded in this period.</p>
+        }
+        else
+        {
+            <div class="fl-chart">
+                <canvas id="@Model.Id" role="img" aria-label="@Model.Title over time, @Model.Values.Count(v => v.HasValue) recorded days. The figures are in the tables on the report and history pages."
+                        data-chart="@Json.Encode(new { type = Model.Type, name = Model.Title, unit = Model.Unit, labels = Model.Labels, values = Model.Values, goal = Model.Goal, goalName = Model.GoalName })"></canvas>
+            </div>
+        }
+    </div>
+</section>

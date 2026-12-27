@@ -1,0 +1,42 @@
+@model PlanDiaryComparison
+@{
+    var plan = Model.Plan;
+    var english = System.Globalization.CultureInfo.InvariantCulture;
+}
+<section class="py-5">
+    <div class="container">
+        <p><a href="@Url.Action("Details", new { id = plan.Id })">Back to @plan.Name</a></p>
+        <h1 class="h2 fw-bold mb-4">Plan and food diary</h1>
+        <div class="row g-3">
+            @foreach (var day in Model.Days)
+            {
+                var diaryUrl = Url.Action("Index", "FoodDiary", new { id = "", date = day.Date.ToString("yyyy-MM-dd") });
+                <div class="col-lg-6"><section class="card h-100 fl-feature-card"><div class="card-body">
+                    <h2 class="h5 fw-semibold">@day.Date.ToString("dddd d MMMM", english)</h2>
+                    @if (day.Date > Model.Today)
+                    {
+                        <p class="mb-0 text-secondary">This day is still to come.</p>
+                    }
+                    else if (day.Eaten.Count == 0)
+                    {
+                        <p class="mb-0 text-secondary">Nothing recorded. <a href="@diaryUrl">Open the food diary</a></p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive"><table class="table table-sm fl-number-table mb-2">
+                            <thead><tr><th scope="col"><span class="visually-hidden">Nutrient</span></th><th scope="col">Planned</th><th scope="col">Eaten</th><th scope="col">Difference</th></tr></thead>
+                            <tbody>
+                                @foreach (var n in PlanNutrient.All)
+                                {
+                                    <tr><th scope="row" class="fw-normal">@n.Name</th><td>@DietText.Sum(n.SumOf(day.Planned), n.Unit)</td><td>@DietText.Sum(n.SumOf(day.Eaten), n.Unit)</td><td>@DietText.Difference(day.Difference(n), n.Unit)</td></tr>
+                                }
+                            </tbody>
+                        </table></div>
+                        <a class="small" href="@diaryUrl">Open the food diary</a>
+                    }
+                </div></section></div>
+            }
+        </div>
+        <p class="small text-secondary mt-3 mb-0">The diary shows only what you recorded, so it can be less than you ate. "At least" means that a food has no value in its source; then no difference is shown.</p>
+    </div>
+</section>

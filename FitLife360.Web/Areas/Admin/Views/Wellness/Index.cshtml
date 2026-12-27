@@ -1,0 +1,38 @@
+@model FitLife360.Web.Models.WellnessIndexViewModel
+@{
+    ViewBag.Breadcrumbs = new[] { new Breadcrumb("Content"), new Breadcrumb("Wellness") };
+    var c = Model.Criteria;
+}
+@section PageActions {
+    @foreach (WellnessContentType type in Enum.GetValues(typeof(WellnessContentType)))
+    {
+        <a class="btn btn-success fl-btn-tall" href="@Url.Action("Create", new { type })">Add @EnumText.Of(type).ToLowerInvariant()</a>
+    }
+}
+@Html.Partial("~/Views/Shared/_WellnessFilters.cshtml", c)
+<section class="fl-card fl-card-flush" aria-label="Wellness content">
+    @if (Model.Results.TotalCount == 0)
+    {
+        <p class="p-4 text-center text-secondary mb-0">Nothing here yet.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table fl-table align-middle mb-0">
+                <thead><tr><th scope="col">Title</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col" class="text-end">Actions</th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model.Results.Items)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@item.Title</td>
+                            <td>@EnumText.Of(item.Type)</td>
+                            <td><span class="fl-pill @(item.IsPublished ? "fl-role-member" : "fl-role-none")">@(item.IsPublished ? "Published" : "Draft")</span></td>
+                            <td class="text-end"><a class="btn btn-link fw-semibold fl-btn-tall" href="@Url.Action("Edit", new { id = item.Id })">Edit<span class="visually-hidden"> @item.Title</span></a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    @Html.Pager(Model.Results, "item", "items", p => Url.Action("Index", new { c.Query, c.Type, page = p }))
+</section>

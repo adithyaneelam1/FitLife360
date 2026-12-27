@@ -1,0 +1,23 @@
+@model MembershipPlanFormViewModel
+<section class="py-5">
+    <div class="container" style="max-width: 720px">
+        <h1 class="h2 fw-bold mb-2">@ViewBag.Title</h1>
+        <p class="text-secondary">@Model.GymName. Changing the price does not affect people who already requested or joined.</p>
+        <form method="post" class="card card-body fl-feature-card" novalidate>
+            @Html.AntiForgeryToken()
+            @Html.FormErrors()
+            @Html.HiddenFor(m => m.Input.RowVersion)
+            <div class="row g-3">
+                @Html.FieldFor(m => m.Input.Name, "col-12")
+                @Html.FieldFor(m => m.Input.DurationMonths, "col-sm-6", "number")
+                @Html.FieldFor(m => m.Input.Price, "col-sm-6", "number", "Total for the whole duration.")
+                @Html.FieldFor(m => m.Input.Description, "col-12", rows: 4, hint: "What is included.")
+            </div>
+            <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+                <a class="btn btn-outline-secondary" href="@Url.Action("Manage", new { id = Model.GymId })">Cancel</a>
+                <button class="btn btn-success" type="submit">Save plan</button>
+            </div>
+        </form>
+    </div>
+</section>
+@section scripts { @Scripts.Render("~/bundles/jqueryval") }

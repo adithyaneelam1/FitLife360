@@ -1,0 +1,429 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>
+    </ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{DB4F4F50-AAB7-4862-B185-C7AB93F29C8C}</ProjectGuid>
+    <ProjectTypeGuids>{349c5851-65df-11da-9384-00065b846f21};{fae04ec0-301f-11d3-bf4b-00c04f79efbc}</ProjectTypeGuids>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>FitLife360.Web</RootNamespace>
+    <AssemblyName>FitLife360.Web</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <MvcBuildViews>false</MvcBuildViews>
+    <UseIISExpress>true</UseIISExpress>
+    <Use64BitIISExpress />
+    <IISExpressSSLPort>44360</IISExpressSSLPort>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <UseGlobalApplicationHostFile />
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Antlr3.Runtime, Version=3.5.0.2, Culture=neutral, PublicKeyToken=eb42632606e9261f, processorArchitecture=MSIL">
+      <HintPath>..\packages\Antlr.3.5.0.2\lib\Antlr3.Runtime.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.5.1\lib\net45\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.5.1\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNet.Identity.Core, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.Identity.Core.2.2.4\lib\net45\Microsoft.AspNet.Identity.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNet.Identity.EntityFramework, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.Identity.EntityFramework.2.2.4\lib\net45\Microsoft.AspNet.Identity.EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNet.Identity.Owin, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.Identity.Owin.2.2.4\lib\net45\Microsoft.AspNet.Identity.Owin.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform, Version=4.1.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\lib\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="Microsoft.Owin, Version=4.2.2.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Owin.4.2.2\lib\net45\Microsoft.Owin.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Host.SystemWeb, Version=4.2.2.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Owin.Host.SystemWeb.4.2.2\lib\net45\Microsoft.Owin.Host.SystemWeb.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Security, Version=4.2.2.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Owin.Security.4.2.2\lib\net45\Microsoft.Owin.Security.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Security.Cookies, Version=4.2.2.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Owin.Security.Cookies.4.2.2\lib\net45\Microsoft.Owin.Security.Cookies.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Security.OAuth, Version=4.2.2.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Owin.Security.OAuth.4.2.2\lib\net45\Microsoft.Owin.Security.OAuth.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Web.Infrastructure, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Web.Infrastructure.2.0.0\lib\net40\Microsoft.Web.Infrastructure.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="Owin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=f0ebd12fd5e55cc5, processorArchitecture=MSIL">
+      <HintPath>..\packages\Owin.1.0\lib\net40\Owin.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Abstractions" />
+    <Reference Include="System.Web.ApplicationServices" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Web.Routing" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Web.Helpers, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.3.0\lib\net45\System.Web.Helpers.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Mvc, Version=5.3.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.Mvc.5.3.0\lib\net45\System.Web.Mvc.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Optimization, Version=1.1.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.Web.Optimization.1.1.3\lib\net40\System.Web.Optimization.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Razor, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.Razor.3.3.0\lib\net45\System.Web.Razor.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.WebPages, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.3.0\lib\net45\System.Web.WebPages.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.WebPages.Deployment, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.3.0\lib\net45\System.Web.WebPages.Deployment.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.WebPages.Razor, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.3.0\lib\net45\System.Web.WebPages.Razor.dll</HintPath>
+    </Reference>
+    <Reference Include="WebGrease, Version=1.6.5135.21930, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\WebGrease.1.6.0\lib\WebGrease.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="App_Start\BundleConfig.cs" />
+    <Compile Include="App_Start\FilterConfig.cs" />
+    <Compile Include="App_Start\IdentityConfig.cs" />
+    <Compile Include="App_Start\RouteConfig.cs" />
+    <Compile Include="App_Start\Startup.Auth.cs" />
+    <Compile Include="Areas\Admin\AdminAreaRegistration.cs" />
+    <Compile Include="Areas\Admin\Controllers\AdminControllerBase.cs" />
+    <Compile Include="Areas\Admin\Controllers\CategoriesController.cs" />
+    <Compile Include="Areas\Admin\Controllers\DashboardController.cs" />
+    <Compile Include="Areas\Admin\Controllers\FoodsController.cs" />
+    <Compile Include="Areas\Admin\Controllers\SourcesController.cs" />
+    <Compile Include="Areas\Admin\Controllers\FoodImportController.cs" />
+    <Compile Include="Areas\Admin\Controllers\VerificationController.cs" />
+    <Compile Include="Areas\Admin\Models\AdminUiModels.cs" />
+    <Compile Include="Areas\Admin\Models\CategoryViewModels.cs" />
+    <Compile Include="Areas\Admin\Models\DashboardViewModel.cs" />
+    <Compile Include="Areas\Admin\Models\FoodViewModels.cs" />
+    <Compile Include="Areas\Admin\Models\FormErrorHtmlExtensions.cs" />
+    <Compile Include="Areas\Admin\Models\FoodImportViewModel.cs" />
+    <Compile Include="Areas\Admin\Models\NutritionViewModels.cs" />
+    <Compile Include="Areas\Admin\Models\SourceViewModels.cs" />
+    <Compile Include="Controllers\AccountController.cs" />
+    <Compile Include="Controllers\CalculatorsController.cs" />
+    <Compile Include="Controllers\TrackingController.cs" />
+    <Compile Include="Controllers\AssistantController.cs" />
+    <Compile Include="Infrastructure\AiConfig.cs" />
+    <Compile Include="Models\AssistantViewModels.cs" />
+    <Compile Include="Controllers\WeightController.cs" />
+    <Compile Include="Controllers\FoodDiaryController.cs" />
+    <Compile Include="Controllers\DietPlannerController.cs" />
+    <Compile Include="Controllers\MealSuggestionController.cs" />
+    <Compile Include="Infrastructure\DietPlannerErrorAttribute.cs" />
+    <Compile Include="Models\DietViewModels.cs" />
+    <Compile Include="Areas\Admin\Controllers\FoodDietController.cs" />
+    <Compile Include="Areas\Admin\Models\FoodDietViewModels.cs" />
+    <Compile Include="Controllers\WaterController.cs" />
+    <Compile Include="Controllers\WorkoutLogController.cs" />
+    <Compile Include="Models\TrackingViewModels.cs" />
+    <Compile Include="Infrastructure\TrackingControllerBase.cs" />
+    <Compile Include="Areas\Admin\Controllers\WellnessController.cs" />
+    <Compile Include="Controllers\WellnessController.cs" />
+    <Compile Include="Controllers\YogaBookingsController.cs" />
+    <Compile Include="Controllers\YogaClassesController.cs" />
+    <Compile Include="Controllers\YogaController.cs" />
+    <Compile Include="Models\WellnessViewModels.cs" />
+    <Compile Include="Areas\Admin\Controllers\ExercisesController.cs" />
+    <Compile Include="Areas\Admin\Controllers\ListingReviewControllers.cs" />
+    <Compile Include="Areas\Admin\Models\FitnessAdminViewModels.cs" />
+    <Compile Include="Controllers\FitnessDirectoryControllers.cs" />
+    <Compile Include="Controllers\MembershipsController.cs" />
+    <Compile Include="Controllers\MyGymsController.cs" />
+    <Compile Include="Controllers\TrainerProfileController.cs" />
+    <Compile Include="Controllers\WorkoutPlansController.cs" />
+    <Compile Include="Infrastructure\AppControllerBase.cs" />
+    <Compile Include="Infrastructure\NotFoundPageResult.cs" />
+    <Compile Include="Infrastructure\RequestValidationErrorAttribute.cs" />
+    <Compile Include="Infrastructure\FitnessHtmlExtensions.cs" />
+    <Compile Include="Models\FitnessViewModels.cs" />
+    <Compile Include="Controllers\FoodsController.cs" />
+    <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Controllers\SetupController.cs" />
+    <Compile Include="Global.asax.cs">
+      <DependentUpon>Global.asax</DependentUpon>
+    </Compile>
+    <Compile Include="Infrastructure\AntiForgeryErrorAttribute.cs" />
+    <Compile Include="Infrastructure\FitLifeAuthorizeAttribute.cs" />
+    <Compile Include="Infrastructure\PrincipalExtensions.cs" />
+    <Compile Include="Models\AccountViewModels.cs" />
+    <Compile Include="Models\AdminSetupViewModel.cs" />
+    <Compile Include="Models\HealthCalculatorViewModel.cs" />
+    <Compile Include="Models\PublicFoodViewModels.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Startup.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Areas\Admin\Views\Categories\Create.cshtml" />
+    <Content Include="Areas\Admin\Views\Categories\Details.cshtml" />
+    <Content Include="Areas\Admin\Views\Categories\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\Dashboard\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\FoodImport\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\FoodImport\NoData.cshtml" />
+    <Content Include="Areas\Admin\Views\Foods\Create.cshtml" />
+    <Content Include="Areas\Admin\Views\Foods\Editor.cshtml" />
+    <Content Include="Areas\Admin\Views\Foods\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\Foods\NutritionForm.cshtml" />
+    <Content Include="Areas\Admin\Views\Foods\_ConcurrencyAlert.cshtml" />
+    <Content Include="Areas\Admin\Views\Foods\_EditorImages.cshtml" />
+    <Content Include="Areas\Admin\Views\Foods\_EditorNames.cshtml" />
+    <Content Include="Areas\Admin\Views\Foods\_EditorNutrition.cshtml" />
+    <Content Include="Areas\Admin\Views\Foods\_EditorHealthNotes.cshtml" />
+    <Content Include="Areas\Admin\Views\Foods\_EditorReferences.cshtml" />
+    <Content Include="Areas\Admin\Views\Foods\_EditorOverview.cshtml" />
+    <Content Include="Areas\Admin\Views\Foods\_EditorVarieties.cshtml" />
+    <Content Include="Areas\Admin\Views\Foods\_ImageDetailsFields.cshtml" />
+    <Content Include="Areas\Admin\Views\Verification\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\Verification\Review.cshtml" />
+    <Content Include="Areas\Admin\Views\Shared\_AccountMenu.cshtml" />
+    <Content Include="Areas\Admin\Views\Shared\_AdminLayout.cshtml" />
+    <Content Include="Areas\Admin\Views\Shared\_Breadcrumbs.cshtml" />
+    <Content Include="Areas\Admin\Views\Shared\_ConfirmModal.cshtml" />
+    <Content Include="Areas\Admin\Views\Shared\_Pager.cshtml" />
+    <Content Include="Areas\Admin\Views\Sources\Create.cshtml" />
+    <Content Include="Areas\Admin\Views\Sources\Details.cshtml" />
+    <Content Include="Areas\Admin\Views\Sources\Edit.cshtml" />
+    <Content Include="Areas\Admin\Views\Sources\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\Sources\_SourceForm.cshtml" />
+    <Content Include="Areas\Admin\Views\Web.config" />
+    <Content Include="Areas\Admin\Views\_ViewStart.cshtml" />
+    <Content Include="Content\admin.css" />
+    <Content Include="Content\bootstrap.css" />
+    <Content Include="Content\bootstrap.min.css" />
+    <Content Include="Content\site.css" />
+    <Content Include="Global.asax" />
+    <Content Include="Scripts\admin-foods.js" />
+    <Content Include="Uploads\web.config" />
+    <Content Include="Uploads\foods\fruits\.gitkeep" />
+    <Content Include="Uploads\foods\vegetables\.gitkeep" />
+    <Content Include="Uploads\foods\nuts\.gitkeep" />
+    <Content Include="Uploads\foods\grains\.gitkeep" />
+    <Content Include="Uploads\foods\dairy\.gitkeep" />
+    <Content Include="Uploads\foods\meat-seafood\.gitkeep" />
+    <Content Include="Uploads\foods\protein-foods\.gitkeep" />
+    <Content Include="Uploads\foods\beverages\.gitkeep" />
+    <Content Include="Scripts\admin-dashboard.js" />
+    <Content Include="Scripts\chart.js" />
+    <Content Include="Scripts\chart.min.js" />
+    <Content Include="Scripts\bootstrap.bundle.js" />
+    <Content Include="Scripts\bootstrap.bundle.min.js" />
+    <Content Include="Scripts\jquery-3.7.1.js" />
+    <Content Include="Scripts\jquery-3.7.1.min.js" />
+    <Content Include="Scripts\jquery.validate.js" />
+    <Content Include="Scripts\jquery.validate.min.js" />
+    <Content Include="Scripts\jquery.validate.unobtrusive.js" />
+    <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
+    <Content Include="Views\Account\Login.cshtml" />
+    <Content Include="Views\Account\Register.cshtml" />
+    <Content Include="Views\Calculators\Index.cshtml" />
+    <Content Include="Scripts\tracking.js" />
+    <Content Include="Scripts\assistant.js" />
+    <Content Include="Views\Assistant\Index.cshtml" />
+    <Content Include="Views\Assistant\_FoodAnswer.cshtml" />
+    <Content Include="Views\Shared\_TrackingNav.cshtml" />
+    <Content Include="Views\Shared\_TrackingChart.cshtml" />
+    <Content Include="Views\Shared\_GoalBar.cshtml" />
+    <Content Include="Views\Shared\_DayPicker.cshtml" />
+    <Content Include="Views\Shared\_DeleteRecord.cshtml" />
+    <Content Include="Views\Tracking\Index.cshtml" />
+    <Content Include="Views\Tracking\Goals.cshtml" />
+    <Content Include="Views\Tracking\Reports.cshtml" />
+    <Content Include="Views\Weight\Index.cshtml" />
+    <Content Include="Views\Weight\Edit.cshtml" />
+    <Content Include="Views\Weight\Bmi.cshtml" />
+    <Content Include="Views\FoodDiary\Index.cshtml" />
+    <Content Include="Scripts\diet-planner.js" />
+    <Content Include="Views\DietPlanner\Index.cshtml" />
+    <Content Include="Views\DietPlanner\Preferences.cshtml" />
+    <Content Include="Views\DietPlanner\Create.cshtml" />
+    <Content Include="Views\DietPlanner\Details.cshtml" />
+    <Content Include="Views\DietPlanner\Edit.cshtml" />
+    <Content Include="Views\DietPlanner\AddFood.cshtml" />
+    <Content Include="Views\DietPlanner\Food.cshtml" />
+    <Content Include="Views\DietPlanner\ReplaceMeal.cshtml" />
+    <Content Include="Views\DietPlanner\_MealOption.cshtml" />
+    <Content Include="Views\DietPlanner\Shopping.cshtml" />
+    <Content Include="Views\DietPlanner\Compare.cshtml" />
+    <Content Include="Views\DietPlanner\NotReady.cshtml" />
+    <Content Include="Areas\Admin\Views\FoodDiet\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\FoodDiet\Edit.cshtml" />
+    <Content Include="Views\FoodDiary\Add.cshtml" />
+    <Content Include="Views\FoodDiary\Entry.cshtml" />
+    <Content Include="Views\Water\Index.cshtml" />
+    <Content Include="Views\WorkoutLog\Index.cshtml" />
+    <Content Include="Views\WorkoutLog\Form.cshtml" />
+    <Content Include="Scripts\wellness-timer.js" />
+    <Content Include="Areas\Admin\Views\Wellness\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\Wellness\Edit.cshtml" />
+    <Content Include="Views\Shared\_WellnessFilters.cshtml" />
+    <Content Include="Views\Wellness\Index.cshtml" />
+    <Content Include="Views\Wellness\Details.cshtml" />
+    <Content Include="Views\Yoga\Index.cshtml" />
+    <Content Include="Views\Yoga\_ClassFilters.cshtml" />
+    <Content Include="Views\Yoga\Details.cshtml" />
+    <Content Include="Views\Yoga\Instructors.cshtml" />
+    <Content Include="Views\YogaBookings\Index.cshtml" />
+    <Content Include="Views\YogaClasses\Index.cshtml" />
+    <Content Include="Views\YogaClasses\Editor.cshtml" />
+    <Content Include="Views\Gyms\Index.cshtml" />
+    <Content Include="Views\Gyms\Details.cshtml" />
+    <Content Include="Views\MyGyms\Index.cshtml" />
+    <Content Include="Views\MyGyms\GymForm.cshtml" />
+    <Content Include="Views\MyGyms\PlanForm.cshtml" />
+    <Content Include="Views\MyGyms\Manage.cshtml" />
+    <Content Include="Views\MyGyms\_EndMembership.cshtml" />
+    <Content Include="Views\Memberships\Index.cshtml" />
+    <Content Include="Views\Trainers\Index.cshtml" />
+    <Content Include="Views\Trainers\Details.cshtml" />
+    <Content Include="Views\TrainerProfile\Index.cshtml" />
+    <Content Include="Views\Exercises\Index.cshtml" />
+    <Content Include="Views\Exercises\Details.cshtml" />
+    <Content Include="Views\Workouts\Index.cshtml" />
+    <Content Include="Views\Workouts\_WorkoutFilters.cshtml" />
+    <Content Include="Views\Workouts\Details.cshtml" />
+    <Content Include="Views\WorkoutPlans\Index.cshtml" />
+    <Content Include="Views\WorkoutPlans\Editor.cshtml" />
+    <Content Include="Views\Shared\_Flash.cshtml" />
+    <Content Include="Views\Shared\NotFound.cshtml" />
+    <Content Include="Views\Shared\RequestValidationError.cshtml" />
+    <Content Include="Views\Shared\_DirectorySearch.cshtml" />
+    <Content Include="Views\Shared\_ExerciseFilters.cshtml" />
+    <Content Include="Views\Shared\_WorkoutTarget.cshtml" />
+    <Content Include="Views\Shared\_MembershipBadge.cshtml" />
+    <Content Include="Areas\Admin\Views\Exercises\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\Exercises\Edit.cshtml" />
+    <Content Include="Areas\Admin\Views\Shared\ListingQueue.cshtml" />
+    <Content Include="Areas\Admin\Views\Shared\ListingReview.cshtml" />
+    <Content Include="Views\Foods\Details.cshtml" />
+    <Content Include="Views\Foods\Index.cshtml" />
+    <Content Include="Views\Foods\Categories.cshtml" />
+    <Content Include="Views\Foods\Category.cshtml" />
+    <Content Include="Views\Foods\Compare.cshtml" />
+    <Content Include="Views\Home\Index.cshtml" />
+    <Content Include="Views\Setup\Index.cshtml" />
+    <Content Include="Views\Setup\SignOutRequired.cshtml" />
+    <Content Include="Views\Shared\AccessDenied.cshtml" />
+    <Content Include="Views\Shared\AntiForgeryError.cshtml" />
+    <Content Include="Views\Shared\Error.cshtml" />
+    <Content Include="Views\Shared\_Layout.cshtml" />
+    <Content Include="Views\Shared\_LoginPartial.cshtml" />
+    <Content Include="Views\Shared\_ValidationScriptsPartial.cshtml" />
+    <Content Include="Views\Web.config" />
+    <Content Include="Views\_ViewStart.cshtml" />
+    <Content Include="Web.config" />
+    <Content Include="Web.Debug.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </Content>
+    <Content Include="Web.Release.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="App_Data\" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FitLife360.Common\FitLife360.Common.csproj">
+      <Project>{D97B44A7-57A8-4139-9DBA-E138F1BBF9CB}</Project>
+      <Name>FitLife360.Common</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\FitLife360.Core\FitLife360.Core.csproj">
+      <Project>{D0D6A518-ECE6-4BB0-BABF-0AF3B1E0F88B}</Project>
+      <Name>FitLife360.Core</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\FitLife360.Data\FitLife360.Data.csproj">
+      <Project>{51DB7F2C-FEC7-4295-92B6-7C8E2915095E}</Project>
+      <Name>FitLife360.Data</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\FitLife360.Services\FitLife360.Services.csproj">
+      <Project>{E9D91618-53AC-4924-A6DE-B160DA258D28}</Project>
+      <Name>FitLife360.Services</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <PropertyGroup>
+    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
+    <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
+  </PropertyGroup>
+  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
+  <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
+  <Target Name="MvcBuildViews" AfterTargets="AfterBuild" Condition="'$(MvcBuildViews)'=='true'">
+    <AspNetCompiler VirtualPath="temp" PhysicalPath="$(WebProjectOutputDir)" />
+  </Target>
+  <ProjectExtensions>
+    <VisualStudio>
+      <FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}">
+        <WebProjectProperties>
+          <UseIIS>True</UseIIS>
+          <AutoAssignPort>True</AutoAssignPort>
+          <DevelopmentServerPort>44360</DevelopmentServerPort>
+          <DevelopmentServerVPath>/</DevelopmentServerVPath>
+          <IISUrl>https://localhost:44360/</IISUrl>
+          <NTLMAuthentication>False</NTLMAuthentication>
+          <UseCustomServer>False</UseCustomServer>
+          <CustomServerUrl>
+          </CustomServerUrl>
+          <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
+        </WebProjectProperties>
+      </FlavorProperties>
+    </VisualStudio>
+  </ProjectExtensions>
+  <Import Project="..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\build\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.targets" Condition="Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\build\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.targets')" />
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\build\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\build\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.targets'))" />
+  </Target>
+</Project>

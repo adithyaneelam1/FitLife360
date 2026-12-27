@@ -1,0 +1,42 @@
+@model ExerciseFormViewModel
+@{
+    var exercise = Model.Exercise;
+    var version = exercise == null ? null : Convert.ToBase64String(exercise.RowVersion);
+    ViewBag.Breadcrumbs = new[] { new Breadcrumb("Exercises", Url.Action("Index")), new Breadcrumb(exercise == null ? "Add" : exercise.Name) };
+}
+@if (exercise != null)
+{
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <span class="fl-pill @(exercise.IsPublished ? "fl-role-member" : "fl-role-none")">@(exercise.IsPublished ? "Published" : "Draft")</span>
+        <form method="post" action="@Url.Action("SetPublished", new { id = exercise.Id })">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="published" value="@(exercise.IsPublished ? "false" : "true")" />
+            <input type="hidden" name="rowVersion" value="@version" />
+            <button class="btn btn-outline-success fl-btn-tall" type="submit">@(exercise.IsPublished ? "Unpublish" : "Publish")</button>
+        </form>
+        <button class="btn btn-outline-danger fl-btn-tall" type="button" data-bs-toggle="modal" data-bs-target="#delete-exercise">Delete</button>
+    </div>
+}
+<form method="post" action="@(exercise == null ? Url.Action("Create") : Url.Action("Edit", new { id = exercise.Id }))" class="fl-card fl-form-narrow" novalidate>
+    @Html.AntiForgeryToken()
+    @Html.FormErrors()
+    @Html.HiddenFor(m => m.Input.RowVersion)
+    <div class="row g-3">
+        @Html.FieldFor(m => m.Input.Name, "col-12")
+        @Html.SelectFieldFor(m => m.Input.PrimaryMuscleGroup, FitnessHtmlExtensions.Options<MuscleGroup>(), "col-md-4")
+        @Html.SelectFieldFor(m => m.Input.Equipment, FitnessHtmlExtensions.Options<ExerciseEquipment>(), "col-md-4")
+        @Html.SelectFieldFor(m => m.Input.Difficulty, FitnessHtmlExtensions.Options<DifficultyLevel>(), "col-md-4")
+        @Html.FieldFor(m => m.Input.Instructions, "col-12", rows: 7, hint: "One step per line.")
+        @Html.FieldFor(m => m.Input.SafetyNotes, "col-12", rows: 3)
+        @Html.FieldFor(m => m.Input.VideoUrl, "col-12", "url", "Full address, starting with https://")
+    </div>
+    <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+        <a class="btn btn-outline-secondary fl-btn-tall" href="@Url.Action("Index")">Cancel</a>
+        <button class="btn btn-success fl-btn-tall" type="submit">Save</button>
+    </div>
+</form>
+@if (exercise != null)
+{
+    @Html.Partial("_ConfirmModal", new ConfirmModalModel { Id = "delete-exercise", Title = "Delete exercise", Message = "Delete “" + exercise.Name + "”? Exercises used in a workout plan can only be unpublished.", ConfirmText = "Delete", ActionUrl = Url.Action("Delete", new { id = exercise.Id, rowVersion = version }) })
+}
+@section scripts { @Scripts.Render("~/bundles/jqueryval") }

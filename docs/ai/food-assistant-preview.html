@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design preview: Food Assistant | FitLife360</title>
+<!-- Static design preview. Uses the site's own styles; not part of the web project. -->
+<link rel="stylesheet" href="../../FitLife360.Web/Content/bootstrap.css" />
+<link rel="stylesheet" href="../../FitLife360.Web/Content/site.css" />
+<style>
+/* This rule would move to site.css */
+.fl-chat-facts { padding: 1rem; border: 1px solid rgba(var(--fl-green-rgb), .35); border-radius: var(--fl-radius); background: var(--bs-body-bg, #fff); }
+/* Preview only */
+.pv { background: #0f172a; color: #fff; font-size: .875rem; }
+.pv .btn { --bs-btn-color: #fff; --bs-btn-border-color: #64748b; --bs-btn-hover-bg: #334155; --bs-btn-hover-color: #fff; --bs-btn-active-bg: #fff; --bs-btn-active-color: #0f172a; }
+[data-state] { display: none; }
+body[data-show="start"] [data-state="start"], body[data-show="food"] [data-state="food"], body[data-show="compare"] [data-state="compare"],
+body[data-show="better"] [data-state="better"], body[data-show="empty"] [data-state="empty"] { display: flex; flex-direction: column; gap: 1.5rem; }
+</style>
+</head>
+<body class="d-flex flex-column min-vh-100" data-show="food">
+<div class="pv py-2"><div class="container d-flex flex-wrap align-items-center gap-2">
+    <span class="me-auto">Design preview. "Food A", "Food B" and all numbers are made up.</span>
+    <button class="btn btn-sm btn-outline-light" data-go="start">New chat</button>
+    <button class="btn btn-sm btn-outline-light" data-go="food">One food</button>
+    <button class="btn btn-sm btn-outline-light" data-go="compare">Comparison</button>
+    <button class="btn btn-sm btn-outline-light" data-go="better">Alternatives</button>
+    <button class="btn btn-sm btn-outline-light" data-go="empty">Nothing published</button>
+</div></div>
+<nav class="navbar fl-navbar"><div class="container"><span class="navbar-brand fw-bold"><span class="fl-brand-mark" aria-hidden="true">360</span> FitLife<span class="text-success">360</span></span></div></nav>
+
+<main class="flex-grow-1"><section class="py-5"><div class="container"><div class="fl-chat mx-auto">
+    <nav class="mb-4" aria-label="Assistant topics"><ul class="nav nav-pills">
+        <li class="nav-item"><a class="nav-link" href="#">Assistant</a></li>
+        <li class="nav-item"><a class="nav-link active" href="#" aria-current="page">Food Assistant</a></li>
+    </ul></nav>
+    <h1 class="h2 fw-bold mb-1">Food Assistant</h1>
+    <p class="text-secondary mb-4">Ask about foods in the Food encyclopedia, compare two of them or find an alternative. Answers are in English.</p>
+
+    <div data-state="start" class="mb-4"><div>
+        <h2 class="h6 text-secondary">Questions to start with</h2>
+        <div class="list-group">
+            <button type="button" class="list-group-item list-group-item-action">Which foods have the most protein?</button>
+            <button type="button" class="list-group-item list-group-item-action">Compare Food A and Food B</button>
+            <button type="button" class="list-group-item list-group-item-action">What is a lower-calorie alternative to Food A?</button>
+        </div></div>
+    </div>
+
+    <div data-state="food" class="mb-4">
+        <div class="fl-chat-me">Is Food A a good source of fiber?</div>
+        <div class="fl-chat-ai">
+            <section class="fl-chat-facts mb-3">
+                <p class="small fw-semibold text-success mb-1">Checked values from the Food encyclopedia</p>
+                <h2 class="h5 mb-1"><a href="#">Food A</a></h2>
+                <p class="small text-secondary mb-2">Fruits, raw, per 100 g</p>
+                <table class="table table-sm mb-2"><tbody>
+                    <tr><th scope="row" class="fw-normal">Energy</th><td class="text-end">80 kcal</td></tr>
+                    <tr><th scope="row" class="fw-normal">Protein</th><td class="text-end">1.5 g</td></tr>
+                    <tr><th scope="row" class="fw-normal">Dietary fiber</th><td class="text-end">3 g</td></tr>
+                    <tr><th scope="row" class="fw-normal">Total sugars</th><td class="text-end text-secondary">Not available</td></tr>
+                </tbody></table>
+                <details class="mb-2"><summary class="small">All nutrients</summary></details>
+                <h3 class="h6 mt-3">Precautions</h3>
+                <p class="small mb-2"><strong>Note title.</strong> Text of a checked note. [1]</p>
+                <h3 class="h6 mt-3">References</h3>
+                <ol class="small mb-0"><li>Title of the source (year). <a href="#">View source</a></li></ol>
+            </section>
+            <h2 class="h6 fw-semibold mb-2">AI-generated explanation</h2>
+            <p class="mb-0">Food A gives 3 g of dietary fiber per 100 g. The value for sugars is not available, so nothing can be said about it.</p>
+            <p class="small text-secondary mt-2 mb-0">Written by AI from the values above. Not checked by a person.</p>
+        </div>
+    </div>
+
+    <div data-state="compare" class="mb-4">
+        <div class="fl-chat-me">Compare Food A and Food B</div>
+        <div class="fl-chat-ai">
+            <section class="fl-chat-facts mb-3">
+                <p class="small fw-semibold text-success mb-1">Checked values from the Food encyclopedia</p>
+                <p class="small text-secondary mb-2">Per 100 g. The higher amount is in bold. Higher is not always better.</p>
+                <div class="table-responsive"><table class="table table-sm mb-2">
+                    <thead><tr><th scope="col">Nutrient</th><th scope="col" class="text-end"><a href="#">Food A</a></th><th scope="col" class="text-end"><a href="#">Food B</a></th></tr></thead>
+                    <tbody>
+                    <tr><th scope="row" class="fw-normal">Energy</th><td class="text-end">80 kcal</td><td class="text-end fw-bold">120 kcal</td></tr>
+                    <tr><th scope="row" class="fw-normal">Protein</th><td class="text-end">1.5 g</td><td class="text-end fw-bold">4 g</td></tr>
+                    <tr><th scope="row" class="fw-normal">Total sugars</th><td class="text-end text-secondary">Not available</td><td class="text-end">6 g</td></tr>
+                    </tbody></table></div>
+                <p class="small text-secondary mb-0">The two foods use different sources. <a href="#">Full comparison</a></p>
+            </section>
+            <h2 class="h6 fw-semibold mb-2">Message from FitLife360</h2>
+            <p class="mb-0">Food B has more calories and protein per 100 g.<br />Cannot be compared, because a value is not available: sugars.</p>
+        </div>
+    </div>
+
+    <div data-state="better" class="mb-4">
+        <div class="fl-chat-me">What is a lower-calorie alternative to Food B?</div>
+        <div class="fl-chat-ai">
+            <section class="fl-chat-facts">
+                <p class="small fw-semibold text-success mb-1">Checked values from the Food encyclopedia</p>
+                <h2 class="h5 mb-1">Alternatives to <a href="#">Food B</a></h2>
+                <p class="small text-secondary mb-2">Foods in the same category (Fruits) and state (raw) with less energy per 100 g, lowest first. 1 food was left out because its value is not available.</p>
+                <table class="table table-sm mb-0">
+                    <thead><tr><th scope="col">Food</th><th scope="col" class="text-end">Energy</th></tr></thead>
+                    <tbody><tr><td>Food B <span class="text-secondary">(your food)</span></td><td class="text-end">120 kcal</td></tr>
+                    <tr><td><a href="#">Food A</a></td><td class="text-end">80 kcal</td></tr></tbody></table>
+            </section>
+        </div>
+    </div>
+
+    <div data-state="empty" class="mb-4">
+        <div class="fl-chat-me">Which foods have the most protein?</div>
+        <div class="fl-chat-ai">
+            <h2 class="h6 fw-semibold mb-2">Message from FitLife360</h2>
+            <p class="mb-0">The Food encyclopedia has no published foods with checked values yet, so the Food Assistant has nothing to answer from.</p>
+        </div>
+    </div>
+
+    <form class="fl-chat-form" onsubmit="return false">
+        <label class="visually-hidden" for="q">Your question</label>
+        <div class="d-flex align-items-end gap-2"><textarea id="q" class="form-control" rows="2" placeholder="Type your question"></textarea><button class="btn btn-success">Send</button></div>
+        <div class="form-check form-switch mt-3"><input class="form-check-input" type="checkbox" role="switch" id="mine" /><label class="form-check-label" for="mine">Use my tracking records for this chat</label></div>
+        <p class="small text-secondary mb-0 mt-2">AI writes the explanations. They can be wrong and are not medical advice. Talk to a doctor about symptoms, pregnancy or a health condition.</p>
+    </form>
+</div></div></section></main>
+<script>
+function show(s) {
+    document.body.dataset.show = s;
+    document.querySelectorAll('[data-go]').forEach(function (b) { b.classList.toggle('active', b.dataset.go === s); });
+}
+document.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { show(b.dataset.go); }; });
+show(location.hash.slice(1) || 'food');
+</script>
+</body>
+</html>

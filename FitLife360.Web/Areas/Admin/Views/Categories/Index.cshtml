@@ -1,0 +1,116 @@
+@model CategoriesIndexViewModel
+@{
+    ViewBag.Breadcrumbs = new[] { new Breadcrumb("Food encyclopedia"), new Breadcrumb("Categories") };
+    var results = Model.Results;
+}
+
+@section PageActions {
+    @if (Model.IsAdmin)
+    {
+        <a class="btn btn-success fl-btn-tall" href="@Url.Action("Create")">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+            Add category
+        </a>
+    }
+}
+
+<section class="fl-card fl-card-flush" aria-label="Categories">
+    <form method="get" action="@Url.Action("Index")" role="search" class="row g-2 align-items-end p-3 p-md-4 border-bottom">
+        <div class="col-12 col-lg-7">
+            <label class="form-label small fw-semibold text-secondary" for="q">Search</label>
+            <input id="q" name="q" type="search" value="@Model.Query" class="form-control" placeholder="Name, slug or translated name" maxlength="100" />
+        </div>
+        <div class="col-7 col-lg-3">
+            <label class="form-label small fw-semibold text-secondary" for="status">Status</label>
+            <select id="status" name="status" class="form-select">
+                <option value="All" @(Model.Status == ActiveFilter.All ? "selected" : null)>All</option>
+                <option value="Active" @(Model.Status == ActiveFilter.Active ? "selected" : null)>Active</option>
+                <option value="Inactive" @(Model.Status == ActiveFilter.Inactive ? "selected" : null)>Inactive</option>
+            </select>
+        </div>
+        <div class="col-5 col-lg-2 d-grid">
+            <button type="submit" class="btn btn-outline-secondary fl-btn-tall">Search</button>
+        </div>
+    </form>
+
+    @if (results.TotalCount == 0)
+    {
+        <div class="p-4 text-center text-secondary">
+            <p class="mb-2">No categories match your search.</p>
+            <a href="@Url.Action("Index")">Clear filters</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table fl-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Order</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Image folder</th>
+                        <th scope="col">Translations</th>
+                        <th scope="col">Foods</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in results.Items)
+                    {
+                        <tr>
+                            <td class="text-secondary">@c.SortOrder</td>
+                            <td style="min-width: 200px">
+                                <a class="fw-semibold text-body" href="@Url.Action("Details", new { id = c.Id })">@c.Name</a>
+                                <div class="small text-secondary">/foods/category/@c.Slug</div>
+                            </td>
+                            <td><code class="fl-code">Uploads/foods/@c.ImageFolder/</code></td>
+                            <td class="small">
+                                <div class="d-flex flex-wrap gap-1">
+                                    @foreach (var t in c.Translations)
+                                    {
+                                        if (t.IsMissing)
+                                        {
+                                            <span class="fl-pill fl-pill-warn" lang="@t.LanguageCode">@t.NativeName missing</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="fl-pill fl-role-member" lang="@t.LanguageCode" title="@t.LanguageName">@t.Name</span>
+                                        }
+                                    }
+                                </div>
+                            </td>
+                            <td class="small text-nowrap">@c.FoodCount total · @c.PublishedFoodCount published</td>
+                            <td><span class="fl-pill @(c.IsActive ? "fl-role-member" : "fl-role-admin")">@(c.IsActive ? "Active" : "Inactive")</span></td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-link fw-semibold fl-btn-tall" href="@Url.Action("Details", new { id = c.Id })">@(Model.IsAdmin ? "View & edit" : "View")<span class="visually-hidden"> @c.Name</span></a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @Html.Partial("_Pager", new PagerModel
+    {
+        Page = results.Page,
+        TotalPages = results.TotalPages,
+        TotalCount = results.TotalCount,
+        FirstItem = results.FirstItem,
+        LastItem = results.LastItem,
+        ItemName = results.TotalCount == 1 ? "category" : "categories",
+        UrlForPage = p => Url.Action("Index", new { q = Model.Query, status = Model.Status, page = p })
+    })
+</section>
+
+<p class="small text-secondary mt-3 mb-0">
+    @if (Model.IsAdmin)
+    {
+        @:Categories used by foods can't be deleted (images and history depend on them); deactivate them instead. Deactivating hides all of a category's foods from public pages.
+    }
+    else
+    {
+        @:Only Admins can add, edit, deactivate or delete categories. Categories used by foods can't be deleted; deactivating a category hides all of its foods from public pages.
+    }
+</p>

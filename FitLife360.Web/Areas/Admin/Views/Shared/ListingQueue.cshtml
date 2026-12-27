@@ -1,0 +1,34 @@
+@model ListingQueueViewModel
+@{ ViewBag.Breadcrumbs = new[] { new Breadcrumb("Fitness"), new Breadcrumb(Model.Plural) }; }
+<ul class="nav nav-pills mb-3">
+    @foreach (ListingStatus status in Enum.GetValues(typeof(ListingStatus)))
+    {
+        <li class="nav-item"><a class="nav-link @(status == Model.Status ? "active" : "")" href="@Url.Action("Index", new { status })" @(status == Model.Status ? Html.Raw("aria-current=\"page\"") : null)>@EnumText.Of(status)</a></li>
+    }
+</ul>
+<section class="fl-card fl-card-flush" aria-label="@Model.Plural">
+    @if (Model.Results.TotalCount == 0)
+    {
+        <p class="p-4 text-center text-secondary mb-0">Nothing here.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table fl-table align-middle mb-0">
+                <thead><tr><th scope="col">Name</th><th scope="col">City</th><th scope="col">Submitted (UTC)</th><th scope="col" class="text-end">Actions</th></tr></thead>
+                <tbody>
+                    @foreach (var row in Model.Results.Items)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@row.Name</td>
+                            <td>@row.City</td>
+                            <td class="text-nowrap">@FitnessHtmlExtensions.Date(row.SubmittedAtUtc)</td>
+                            <td class="text-end"><a class="btn btn-link fw-semibold fl-btn-tall" href="@Url.Action("Review", new { id = row.Id })">Review<span class="visually-hidden"> @row.Name</span></a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    @Html.Pager(Model.Results, "listing", "listings", p => Url.Action("Index", new { status = Model.Status, page = p }))
+</section>

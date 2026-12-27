@@ -1,0 +1,260 @@
+/* FitLife360 – site theme (public area). Admin dashboard styles will live in admin.css. */
+:root {
+    --fl-green: #15803d;
+    --fl-green-rgb: 21, 128, 61;
+    --fl-green-dark: #166534;
+    --fl-ink: #0f172a;
+    --fl-muted: #64748b;
+    --fl-surface: #ffffff;
+    --fl-bg: #f8fafc;
+    --fl-border: #e2e8f0;
+    --fl-radius: 0.75rem;
+
+    --bs-success: var(--fl-green);
+    --bs-success-rgb: var(--fl-green-rgb);
+    --bs-body-color: var(--fl-ink);
+    --bs-body-bg: var(--fl-bg);
+    --bs-link-color: var(--fl-green);
+    --bs-link-color-rgb: var(--fl-green-rgb);
+    --bs-link-hover-color: var(--fl-green-dark);
+}
+
+body {
+    background-color: var(--fl-bg);
+    color: var(--fl-ink);
+}
+
+.btn-success {
+    --bs-btn-bg: var(--fl-green);
+    --bs-btn-border-color: var(--fl-green);
+    --bs-btn-hover-bg: var(--fl-green-dark);
+    --bs-btn-hover-border-color: var(--fl-green-dark);
+    --bs-btn-active-bg: var(--fl-green-dark);
+    --bs-btn-active-border-color: var(--fl-green-dark);
+}
+
+.btn-outline-success {
+    --bs-btn-color: var(--fl-green);
+    --bs-btn-border-color: var(--fl-green);
+    --bs-btn-hover-bg: var(--fl-green);
+    --bs-btn-hover-border-color: var(--fl-green);
+    --bs-btn-active-bg: var(--fl-green-dark);
+}
+
+.text-success {
+    color: var(--fl-green) !important;
+}
+
+/* Navbar */
+.fl-navbar {
+    background-color: var(--fl-surface);
+    border-bottom: 1px solid var(--fl-border);
+}
+
+.fl-brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    margin-right: 0.25rem;
+    border-radius: 0.5rem;
+    background-color: var(--fl-green);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 800;
+    vertical-align: middle;
+}
+
+/* Hero */
+.fl-hero {
+    background: linear-gradient(135deg, rgba(var(--fl-green-rgb), 0.08) 0%, rgba(var(--fl-green-rgb), 0.02) 60%, transparent 100%);
+    border-bottom: 1px solid var(--fl-border);
+}
+
+.fl-badge {
+    background-color: rgba(var(--fl-green-rgb), 0.12);
+    color: var(--fl-green-dark);
+    font-weight: 600;
+}
+
+/* Cards */
+.fl-feature-card,
+.fl-auth-card {
+    border: 1px solid var(--fl-border);
+    border-radius: var(--fl-radius);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.form-control:focus,
+.form-check-input:focus {
+    border-color: rgba(var(--fl-green-rgb), 0.6);
+    box-shadow: 0 0 0 0.2rem rgba(var(--fl-green-rgb), 0.15);
+}
+
+.form-check-input:checked {
+    background-color: var(--fl-green);
+    border-color: var(--fl-green);
+}
+
+/* Unobtrusive validation states */
+.input-validation-error {
+    border-color: var(--bs-danger);
+}
+
+.field-validation-valid,
+.validation-summary-valid {
+    display: none;
+}
+
+/* Footer */
+.fl-footer {
+    background-color: var(--fl-surface);
+    border-top: 1px solid var(--fl-border);
+    color: var(--fl-muted);
+}
+
+/* Keeps hidden screen-reader text in wide tables from widening the page on phones */
+.table-responsive {
+    position: relative;
+}
+
+.pagination {
+    --bs-pagination-active-bg: var(--fl-green);
+    --bs-pagination-active-border-color: var(--fl-green);
+}
+
+.nav-pills {
+    --bs-nav-pills-link-active-bg: var(--fl-green);
+}
+
+@media (min-width: 1200px) {
+    .fl-navbar .nav-link,
+    .fl-navbar .btn {
+        white-space: nowrap;
+    }
+
+    .fl-navbar .navbar-text {
+        max-width: 9rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+/* Keeps the line breaks people typed */
+.fl-prewrap {
+    white-space: pre-line;
+}
+
+/* Breathing and meditation timer */
+.fl-breath-area {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 14rem;
+}
+
+.fl-breath {
+    width: 12rem;
+    height: 12rem;
+    border-radius: 50%;
+    background-color: rgba(var(--fl-green-rgb), 0.18);
+    border: 2px solid var(--fl-green);
+    transform: scale(0.55);
+    transition: transform 300ms linear;
+}
+
+.fl-breath-full {
+    transform: scale(1);
+}
+
+.fl-breath-count {
+    position: absolute;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fl-breath {
+        transition: none;
+    }
+}
+
+/* Personal tracking */
+.fl-chart {
+    position: relative;
+    height: 15rem;
+}
+
+.fl-progress {
+    height: 0.5rem;
+}
+
+.fl-goal-key {
+    display: inline-block;
+    width: 1.25rem;
+    margin-right: 0.35rem;
+    border-top: 2px dashed var(--fl-muted);
+    vertical-align: middle;
+}
+
+.fl-date {
+    width: auto;
+}
+
+.fl-number-table th:not(:first-child),
+.fl-number-table td {
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* Diet Planner */
+@media print {
+    .fl-navbar,
+    .fl-footer,
+    .fl-no-print {
+        display: none !important;
+    }
+}
+
+/* Assistant */
+.fl-chat {
+    max-width: 48rem;
+}
+
+.fl-chat-log {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.fl-chat-log:empty {
+    display: none;
+}
+
+.fl-chat-me {
+    align-self: flex-end;
+    max-width: 85%;
+    padding: 0.625rem 1rem;
+    border-radius: var(--fl-radius);
+    background-color: rgba(var(--fl-green-rgb), 0.1);
+}
+
+.fl-chat-me,
+.fl-chat-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.fl-chat-facts {
+    margin-bottom: 1rem;
+    padding: 1rem;
+    border: 1px solid rgba(var(--fl-green-rgb), 0.35);
+    border-radius: var(--fl-radius);
+}
+
+.fl-chat-form textarea {
+    resize: none;
+}

@@ -1,0 +1,39 @@
+@model YogaIndexViewModel
+@{
+    var c = Model.Criteria;
+    var filtered = !string.IsNullOrEmpty(c.Query) || !string.IsNullOrEmpty(c.Instructor) || c.Style != null || c.Difficulty != null || c.Online != null;
+}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap align-items-end gap-3 mb-4">
+            <div class="me-auto">
+                <span class="badge rounded-pill fl-badge mb-2">Wellness</span>
+                <h1 class="display-6 fw-bold mb-2">Yoga classes</h1>
+                <p class="text-secondary mb-0">Upcoming classes with approved instructors. Times are India time.</p>
+            </div>
+            <a class="btn btn-outline-success" href="@Url.Action("Instructors")">Meet the instructors</a>
+        </div>
+        @Html.Partial("_ClassFilters", c)
+        @if (Model.Results.TotalCount == 0)
+        {
+            <div class="alert alert-light border">@(filtered ? "No classes matched your search. Try other filters." : "No upcoming classes yet.")</div>
+        }
+        <div class="row g-4">
+            @foreach (var row in Model.Results.Items)
+            {
+                <div class="col-sm-6 col-lg-4">
+                    <article class="card h-100 fl-feature-card">
+                        <div class="card-body d-flex flex-column">
+                            <div class="small text-success mb-1">@FitnessHtmlExtensions.IndiaDateTime(row.Class.StartsAtUtc)</div>
+                            <h2 class="h5 fw-semibold">@Html.ActionLink(row.Class.Title, "Details", new { id = row.Class.Slug }, new { @class = "text-decoration-none text-body" })</h2>
+                            <p class="small text-secondary mb-2">@row.Class.Style · @row.Class.Difficulty · @row.Class.DurationMinutes min · with @row.Instructor.DisplayName</p>
+                            <p class="small text-secondary">@(row.Class.IsOnline ? "Online" : row.Class.Location)</p>
+                            <p class="small fw-semibold mt-auto mb-0">@FitnessHtmlExtensions.PriceOrFree(row.Class.Price) · @(row.PlacesLeft == 0 ? "Full" : row.PlacesLeft + (row.PlacesLeft == 1 ? " place left" : " places left"))</p>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+        @Html.Pager(Model.Results, "class", "classes", p => Url.Action("Index", new { c.Query, c.Instructor, c.Style, c.Difficulty, c.Online, page = p }))
+    </div>
+</section>

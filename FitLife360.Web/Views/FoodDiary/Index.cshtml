@@ -1,0 +1,51 @@
+@model FoodDiaryDay
+@{
+    var goals = Model.Profile;
+    var t = Model.Totals;
+    Func<decimal?, int?, string, string> goal = (value, target, unit) => target == null ? "No goal set" :
+        (value ?? 0) <= target ? FitnessHtmlExtensions.Amount(target - (value ?? 0), unit) + " left of " + target.Value.ToString("#,0") : FitnessHtmlExtensions.Amount(value - target, unit) + " over " + target.Value.ToString("#,0");
+    Func<decimal?, int?, int?> percent = (value, target) => target == null ? (int?)null : TrackingRules.Percent(value ?? 0, target.Value);
+    var goalsUrl = Url.Action("Goals", "Tracking");
+}
+<section class="py-5">
+    <div class="container">
+        <h1 class="h2 fw-bold mb-4">Food diary</h1>
+        @Html.Partial("_TrackingNav")
+        @Html.Partial("_DayPicker", new DayPickerModel { Date = Model.Date, Today = TrackingRules.Today })
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-lg-3">@Html.Partial("_GoalBar", new GoalBarModel { Name = "Calories", Url = goalsUrl, Value = FitnessHtmlExtensions.Amount(t.Entries == 0 ? 0 : t.Calories, "kcal"), Detail = goal(t.Calories, goals.DailyCalories, "kcal"), Percent = percent(t.Calories, goals.DailyCalories) })</div>
+            <div class="col-6 col-lg-3">@Html.Partial("_GoalBar", new GoalBarModel { Name = "Protein", Url = goalsUrl, Value = FitnessHtmlExtensions.Amount(t.Entries == 0 ? 0 : t.Protein, "g"), Detail = goal(t.Protein, goals.DailyProteinGrams, "g"), Percent = percent(t.Protein, goals.DailyProteinGrams) })</div>
+            <div class="col-6 col-lg-3"><div class="card h-100 fl-feature-card"><div class="card-body"><h2 class="h6 text-secondary mb-1">Carbohydrate</h2><p class="h4 fw-bold mb-0">@FitnessHtmlExtensions.Amount(t.Entries == 0 ? 0 : t.Carbohydrate, "g")</p></div></div></div>
+            <div class="col-6 col-lg-3"><div class="card h-100 fl-feature-card"><div class="card-body"><h2 class="h6 text-secondary mb-1">Fat</h2><p class="h4 fw-bold mb-0">@FitnessHtmlExtensions.Amount(t.Entries == 0 ? 0 : t.Fat, "g")</p></div></div></div>
+        </div>
+        @if (t.IncompleteEntries > 0)
+        {
+            <p class="small text-secondary">@t.IncompleteEntries @(t.IncompleteEntries == 1 ? "food has" : "foods have") no value for every nutrient in the source, so these totals may be too low.</p>
+        }
+        @foreach (MealType meal in Enum.GetValues(typeof(MealType)))
+        {
+            var entries = Model.Entries.Where(e => e.Meal == meal).ToList();
+            <section class="card fl-feature-card overflow-hidden mb-3" aria-labelledby="meal-@meal">
+                <div class="card-body d-flex align-items-center gap-2 @(entries.Count > 0 ? "pb-0" : "")">
+                    <h2 class="h5 fw-semibold mb-0 me-auto" id="meal-@meal">@meal</h2>
+                    <a class="btn btn-sm btn-outline-success" href="@Url.Action("Add", new { date = Model.Date.ToString("yyyy-MM-dd"), meal })">Add food<span class="visually-hidden"> to @meal</span></a>
+                </div>
+                @if (entries.Count > 0)
+                {
+                    <div class="list-group list-group-flush mt-2">
+                        @foreach (var e in entries)
+                        {
+                            <a class="list-group-item list-group-item-action d-flex gap-2" href="@Url.Action("Edit", new { id = e.Id })">
+                                <span class="me-auto"><span class="fw-semibold">@e.FoodName</span>, @FitnessHtmlExtensions.Amount(e.Grams, "g")
+                                    <span class="d-block small text-secondary">Protein @FitnessHtmlExtensions.Amount(e.Protein, "g") · Carbs @FitnessHtmlExtensions.Amount(e.Carbohydrate, "g") · Fat @FitnessHtmlExtensions.Amount(e.Fat, "g")</span></span>
+                                <span class="text-nowrap">@FitnessHtmlExtensions.Amount(e.Calories, "kcal")</span>
+                                <span class="text-success">Edit</span>
+                            </a>
+                        }
+                    </div>
+                }
+            </section>
+        }
+        <p class="small text-secondary mb-0">Values come from the verified sources in the food library and are copied when you add a food.</p>
+    </div>
+</section>

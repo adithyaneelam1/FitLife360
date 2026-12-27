@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design preview: Assistant | FitLife360</title>
+<!-- Static design preview. Uses the site's own styles; not part of the web project. -->
+<link rel="stylesheet" href="../../FitLife360.Web/Content/bootstrap.css" />
+<link rel="stylesheet" href="../../FitLife360.Web/Content/site.css" />
+<style>
+/* These rules would move to site.css */
+.fl-chat { max-width: 48rem; }
+.fl-chat-log { display: flex; flex-direction: column; gap: 1.5rem; }
+.fl-chat-me { align-self: flex-end; max-width: 85%; padding: .625rem 1rem; border-radius: var(--fl-radius); background: rgba(var(--fl-green-rgb), .1); white-space: pre-wrap; overflow-wrap: anywhere; }
+.fl-chat-ai { max-width: 100%; overflow-wrap: anywhere; }
+.fl-chat-ai p:last-of-type { margin-bottom: 0; }
+.fl-chat-form { padding: 0 0 2rem; }
+.fl-chat-form textarea { resize: none; min-height: 3.25rem; }
+.fl-chat-start .list-group-item { background: var(--fl-surface); }
+/* Preview only */
+.pv { background: #0f172a; color: #fff; font-size: .875rem; }
+.pv .btn { --bs-btn-color: #fff; --bs-btn-border-color: #64748b; --bs-btn-hover-bg: #334155; --bs-btn-hover-color: #fff; --bs-btn-active-bg: #fff; --bs-btn-active-color: #0f172a; }
+[data-state] { display: none; }
+body[data-show="chat"] [data-state~="chat"], body[data-show="start"] [data-state~="start"], body[data-show="wait"] [data-state~="wait"],
+body[data-show="off"] [data-state~="off"], body[data-show="later"] [data-state~="later"] { display: block; }
+</style>
+</head>
+<body class="d-flex flex-column min-vh-100" data-show="chat">
+<div class="pv py-2"><div class="container d-flex flex-wrap align-items-center gap-2">
+    <span class="me-auto">Design preview. The conversation and numbers are made up.</span>
+    <button class="btn btn-sm btn-outline-light" data-go="start">New chat</button>
+    <button class="btn btn-sm btn-outline-light active" data-go="chat">Conversation</button>
+    <button class="btn btn-sm btn-outline-light" data-go="wait">Answering</button>
+    <button class="btn btn-sm btn-outline-light" data-go="off">Unavailable</button>
+    <button class="btn btn-sm btn-outline-light" data-go="later">Later modules</button>
+</div></div>
+<nav class="navbar fl-navbar"><div class="container"><span class="navbar-brand fw-bold"><span class="fl-brand-mark" aria-hidden="true">360</span> FitLife<span class="text-success">360</span></span></div></nav>
+
+<main class="flex-grow-1"><section class="pt-5"><div class="container"><div class="fl-chat mx-auto">
+    <div class="d-flex align-items-start gap-3 mb-4">
+        <div class="me-auto">
+            <h1 class="h2 fw-bold mb-1">Assistant</h1>
+            <p class="text-secondary mb-0">Ask about food, exercise, yoga and wellness.</p>
+        </div>
+        <div data-state="chat wait"><button class="btn btn-outline-secondary btn-sm text-nowrap">Clear chat</button></div>
+    </div>
+
+    <div data-state="later" class="mb-4">
+        <label class="form-label fw-semibold" for="topic">Topic</label>
+        <select id="topic" class="form-select"><option>General</option><option>Food</option><option>Diet plan</option><option>Fitness coach</option><option>My progress</option><option>Yoga and wellness</option></select>
+        <div class="form-text">Each topic appears here when its module is ready.</div>
+    </div>
+
+    <div class="fl-chat-start mb-4" data-state="start later">
+        <h2 class="h6 text-secondary">Questions to start with</h2>
+        <div class="list-group">
+            <button type="button" class="list-group-item list-group-item-action">How do I start strength training at home?</button>
+            <button type="button" class="list-group-item list-group-item-action">What does BMI tell me, and what does it miss?</button>
+            <button type="button" class="list-group-item list-group-item-action">Suggest a short breathing exercise before sleep.</button>
+        </div>
+    </div>
+
+    <div class="fl-chat-log mb-4" role="log" aria-label="Conversation">
+        <div data-state="chat wait off" class="fl-chat-me">How did my week go? I want to lose weight slowly.</div>
+        <div data-state="chat" class="fl-chat-ai">
+            <h2 class="h6 fw-semibold mb-2">Assistant</h2>
+            <p>You exercised on 4 days for 165 minutes, which is above your goal of 150. Your weight went from 76.2 kg to 75.8 kg. That is a small change, and small changes over one week are often just water.</p>
+            <p>You reached your water goal on 2 of 7 days. That may be the easiest thing to improve next week.</p>
+            <p class="small text-secondary mt-2 mb-0">Used your weight, water and workouts, 19 to 25 Dec. <a href="#">See the report</a></p>
+        </div>
+        <div data-state="wait" class="fl-chat-ai" aria-live="polite">
+            <h2 class="h6 fw-semibold mb-2">Assistant</h2>
+            <p>You exercised on 4 days for 165 minutes, which is above</p>
+            <p class="small text-secondary mt-2 mb-0"><span class="spinner-border spinner-border-sm text-success me-1" aria-hidden="true"></span> Answering. This can take up to a minute.</p>
+        </div>
+        <div data-state="off" class="alert alert-warning mb-0" role="alert">
+            <p class="mb-2">The assistant is not available right now. Your question is still in the box below.</p>
+            <button class="btn btn-sm btn-outline-success">Try again</button>
+        </div>
+    </div>
+
+    <form class="fl-chat-form" onsubmit="return false">
+        <label class="visually-hidden" for="q">Your question</label>
+        <div class="d-flex align-items-end gap-2">
+            <textarea id="q" class="form-control" rows="2" maxlength="1000" placeholder="Type your question"></textarea>
+            <button class="btn btn-success" id="send">Send</button>
+        </div>
+        <div class="form-check form-switch mt-3">
+            <input class="form-check-input" type="checkbox" role="switch" id="mine" />
+            <label class="form-check-label" for="mine">Use my tracking records for this chat</label>
+        </div>
+        <p class="small text-secondary mb-0 mt-2">Answers can be wrong and are not medical advice. Talk to a doctor about symptoms, pregnancy or a health condition.</p>
+    </form>
+</div></div></section></main>
+
+<footer class="fl-footer py-4 mt-auto"><div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2"><span>&copy; 2026 FitLife360. All rights reserved.</span><span class="small">Fitness &middot; Food &middot; Wellness</span></div></footer>
+<script>
+function show(s) {
+    document.body.dataset.show = s;
+    document.querySelectorAll('[data-go]').forEach(function (b) { b.classList.toggle('active', b.dataset.go === s); });
+    document.getElementById('q').value = s === 'off' ? 'How did my week go? I want to lose weight slowly.' : '';
+    document.getElementById('send').textContent = s === 'wait' ? 'Stop' : 'Send';
+    document.getElementById('send').className = s === 'wait' ? 'btn btn-outline-secondary' : 'btn btn-success';
+    document.getElementById('mine').checked = s === 'chat' || s === 'wait' || s === 'off';
+}
+document.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { show(b.dataset.go); }; });
+show(location.hash.slice(1) || 'chat');
+</script>
+</body>
+</html>

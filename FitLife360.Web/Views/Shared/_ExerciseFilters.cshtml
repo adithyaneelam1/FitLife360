@@ -1,0 +1,25 @@
+@model FitLife360.Core.Fitness.ExerciseCriteria
+@using FitLife360.Core.Enums
+@using FitLife360.Web.Infrastructure
+<form method="get" role="search" class="card card-body mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-lg-4">
+            <label class="form-label" for="Query">Search</label>
+            <input id="Query" name="Query" type="search" maxlength="100" value="@Model.Query" class="form-control" placeholder="Exercise name" />
+        </div>
+        <div class="col-6 col-lg-2">
+            <label class="form-label" for="Muscle">Muscle group</label>
+            @Html.DropDownListFor(m => m.Muscle, FitnessHtmlExtensions.Options<MuscleGroup>(), "All", new { @class = "form-select" })
+        </div>
+        <div class="col-6 col-lg-2">
+            <label class="form-label" for="Equipment">Equipment</label>
+            @Html.DropDownListFor(m => m.Equipment, FitnessHtmlExtensions.Options<ExerciseEquipment>(), "All", new { @class = "form-select" })
+        </div>
+        <div class="col-6 col-lg-2">
+            <label class="form-label" for="Difficulty">Level</label>
+            @Html.DropDownListFor(m => m.Difficulty, FitnessHtmlExtensions.Options<DifficultyLevel>(), "All", new { @class = "form-select" })
+        </div>
+        <div class="col-6 col-lg-2 d-grid"><button class="btn btn-success" type="submit">Search</button></div>
+    </div>
+    <div class="mt-3 small"><a href="@Request.Path">Clear filters</a></div>
+</form>

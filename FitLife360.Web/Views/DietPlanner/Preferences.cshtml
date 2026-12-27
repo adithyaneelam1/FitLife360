@@ -1,0 +1,65 @@
+@model DietPreferencesViewModel
+@{
+    var input = Model.Input;
+    var chosen = input.Allergens ?? new List<Allergens>();
+    var kept = input.LeftOutFoodIds ?? new List<int>();
+}
+<section class="py-5">
+    <div class="container">
+        <p><a href="@Url.Action("Index")">Diet Planner</a></p>
+        <h1 class="h2 fw-bold mb-4">Your food choices</h1>
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <form method="post" action="@Url.Action("Preferences")" class="card card-body fl-feature-card" novalidate>
+                    @Html.AntiForgeryToken()
+                    @Html.FormErrors()
+                    @Html.HiddenFor(m => m.Input.RowVersion)
+                    <div class="row g-3">
+                        @Html.SelectFieldFor(m => m.Input.Diet, FitnessHtmlExtensions.Options<DietType>(), "col-12")
+                    </div>
+                    <fieldset class="mt-4">
+                        <legend class="h6 fw-semibold">Allergies: leave out foods with</legend>
+                        <div class="row g-2">
+                            @foreach (var allergen in DietRules.AllAllergens)
+                            {
+                                <div class="col-sm-6"><div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="Input.Allergens" id="allergen-@allergen" value="@allergen" @(chosen.Contains(allergen) ? "checked" : null) />
+                                    <label class="form-check-label" for="allergen-@allergen">@EnumText.Of(allergen)</label>
+                                </div></div>
+                            }
+                        </div>
+                    </fieldset>
+                    @if (Model.LeftOut.Count > 0)
+                    {
+                        <fieldset class="mt-4">
+                            <legend class="h6 fw-semibold">Foods you leave out</legend>
+                            @foreach (var food in Model.LeftOut.OrderBy(f => f.Value))
+                            {
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="Input.LeftOutFoodIds" id="food-@food.Key" value="@food.Key" @(kept.Contains(food.Key) ? "checked" : null) />
+                                    <label class="form-check-label" for="food-@food.Key">@food.Value</label>
+                                </div>
+                            }
+                        </fieldset>
+                    }
+                    @if (Model.Foods.Count > 0)
+                    {
+                        <div class="row g-3 mt-1">
+                            @Html.SelectFieldFor(m => m.Input.NewLeftOutFoodId, Model.Foods.Where(f => !Model.LeftOut.ContainsKey(f.Id)).Select(f => new SelectListItem { Value = f.Id.ToString(), Text = f.Name }), "col-12", "None")
+                        </div>
+                    }
+                    <div class="text-end mt-4"><button class="btn btn-success" type="submit">Save</button></div>
+                </form>
+            </div>
+            <div class="col-lg-4">
+                <div class="card card-body fl-feature-card">
+                    <h2 class="h5 fw-semibold">If you have an allergy</h2>
+                    <p>If you choose a diet other than non-vegetarian, or an allergy, the planner uses only foods whose origin and allergens our team has confirmed.</p>
+                    <p>It covers the food itself. It does not know about traces, brands or packaged products, so always read the label.</p>
+                    <p class="mb-0">Allergic to something that is not listed? Leave out those foods one by one. With a severe allergy, ask your doctor before you use a plan.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+@section scripts { @Scripts.Render("~/bundles/jqueryval") }

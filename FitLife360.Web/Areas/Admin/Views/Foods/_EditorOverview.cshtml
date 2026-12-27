@@ -1,0 +1,106 @@
+﻿@model FoodEditorViewModel
+@{
+    var d = Model.Data;
+}
+
+<div class="row g-3">
+    <div class="col-xl-8">
+        <form method="post" action="@Url.Action("Edit", new { id = d.Id })" class="fl-card h-100" novalidate aria-labelledby="basic-h">
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.Overview.RowVersion)
+            <h2 id="basic-h" class="fl-card-title mb-3">Basic information</h2>
+            @Html.FormErrors()
+            @Html.Partial("_ConcurrencyAlert", Model)
+
+            <fieldset @(Model.IsArchived ? "disabled" : null)>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        @Html.LabelFor(m => m.Overview.Name, new { @class = "form-label fw-semibold" })
+                        <div class="form-text mt-0 mb-1">Required · max 150 · also the English primary name</div>
+                        @Html.TextBoxFor(m => m.Overview.Name, new { @class = "form-control", maxlength = "150", autocomplete = "off" })
+                        @Html.ValidationMessageFor(m => m.Overview.Name, "", new { @class = "text-danger small" })
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="Overview_CategoryId">Category</label>
+                        <div class="form-text mt-0 mb-1" id="catHelp">Changing it moves this food’s images to the new category folder</div>
+                        <select class="form-select" id="Overview_CategoryId" name="Overview.CategoryId" aria-describedby="catHelp" data-val="true" data-val-required="Choose an active category.">
+                            @foreach (var c in Model.Categories)
+                            {
+                                <option value="@c.Id" @(Model.Overview.CategoryId == c.Id ? "selected" : null)>@c.Name@(c.IsActive ? "" : " (inactive)")</option>
+                            }
+                        </select>
+                        @Html.ValidationMessageFor(m => m.Overview.CategoryId, "", new { @class = "text-danger small" })
+                    </div>
+                    <div class="col-12">
+                        @Html.LabelFor(m => m.Overview.ScientificName, new { @class = "form-label fw-semibold" })
+                        <div class="form-text mt-0 mb-1">Optional · max 200</div>
+                        @Html.TextBoxFor(m => m.Overview.ScientificName, new { @class = "form-control fst-italic", maxlength = "200" })
+                        @Html.ValidationMessageFor(m => m.Overview.ScientificName, "", new { @class = "text-danger small" })
+                    </div>
+                    <div class="col-12">
+                        @Html.LabelFor(m => m.Overview.Description, new { @class = "form-label fw-semibold" })
+                        <div class="form-text mt-0 mb-1">Required before publishing · max 4000</div>
+                        @Html.TextAreaFor(m => m.Overview.Description, 6, 0, new { @class = "form-control", maxlength = "4000" })
+                        @Html.ValidationMessageFor(m => m.Overview.Description, "", new { @class = "text-danger small" })
+                    </div>
+                    <div class="col-md-6">
+                        <span class="form-label fw-semibold d-block">Public web address (fixed)</span>
+                        <span class="fl-readonly-field">/foods/@d.Slug</span>
+                    </div>
+                    <div class="col-md-6">
+                        <span class="form-label fw-semibold d-block">Image folder</span>
+                        <span class="fl-readonly-field">Uploads/foods/@d.CategoryImageFolder/</span>
+                    </div>
+                </div>
+
+                <p class="small mt-3 mb-3 p-2 rounded" style="background-color: #fff7ed; color: #9a3412">
+                    If someone else saves this food while you are editing, your save is stopped and you are asked to reload — nothing is overwritten.
+                </p>
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn btn-success fl-btn-tall">Save changes</button>
+                </div>
+            </fieldset>
+        </form>
+    </div>
+
+    <div class="col-xl-4 d-flex flex-column gap-3">
+        <section class="fl-card" aria-labelledby="ready-h">
+            <h2 id="ready-h" class="fl-card-title mb-1">Ready to publish?</h2>
+            <p class="small text-secondary mb-3">Read-only checklist. Publishing itself comes in a later step.</p>
+            <ul class="fl-checklist">
+                @foreach (var check in d.Checklist)
+                {
+                    <li class="@(check.Passed ? "fl-check-ok" : "fl-check-no")">
+                        <span aria-hidden="true">@(check.Passed ? "✓" : "✕")</span>
+                        <span><span class="visually-hidden">@(check.Passed ? "Done: " : "Missing: ")</span>@check.Label</span>
+                    </li>
+                }
+            </ul>
+        </section>
+
+        <section class="fl-card" aria-labelledby="changes-h">
+            <h2 id="changes-h" class="fl-card-title mb-3">Recent changes</h2>
+            @if (d.RecentChanges.Count == 0)
+            {
+                <p class="small text-secondary mb-0">No changes recorded yet.</p>
+            }
+            else
+            {
+                <ol class="fl-timeline">
+                    @foreach (var change in d.RecentChanges)
+                    {
+                        <li>
+                            <strong>@FoodEditorViewModel.AuditText(change.Action)</strong>
+                            @if (!string.IsNullOrEmpty(change.Details))
+                            {
+                                <span class="text-break">@change.Details</span>
+                            }
+                            <div class="small text-secondary">@change.UserDisplayName · @change.OccurredAtUtc.ToString("dd MMM yyyy, HH:mm") UTC</div>
+                        </li>
+                    }
+                </ol>
+            }
+            <p class="small text-secondary mt-3 mb-0">From the food audit log — every change is recorded.</p>
+        </section>
+    </div>
+</div>

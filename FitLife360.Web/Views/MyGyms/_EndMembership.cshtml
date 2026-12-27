@@ -1,0 +1,12 @@
+@model Tuple<MembershipRow, int, string>
+@* membership, gym id, button text *@
+<form method="post" action="@Url.Action("EndMembership", new { id = Model.Item1.Id })" class="col-md-7 d-flex align-items-end gap-2">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="gymId" value="@Model.Item2" />
+    <input type="hidden" name="rowVersion" value="@Convert.ToBase64String(Model.Item1.RowVersion)" />
+    <div class="flex-grow-1">
+        <label class="form-label small" for="note-@Model.Item1.Id">Reason (the member sees it)</label>
+        <input class="form-control" id="note-@Model.Item1.Id" name="note" maxlength="500" required />
+    </div>
+    <button class="btn btn-outline-danger" type="submit">@Model.Item3</button>
+</form>

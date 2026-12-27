@@ -1,0 +1,35 @@
+@model ExerciseAdminViewModel
+@{
+    ViewBag.Breadcrumbs = new[] { new Breadcrumb("Fitness"), new Breadcrumb("Exercises") };
+    var c = Model.Criteria;
+}
+@section PageActions { <a class="btn btn-success fl-btn-tall" href="@Url.Action("Create")">Add exercise</a> }
+@Html.Partial("~/Views/Shared/_ExerciseFilters.cshtml", c)
+<section class="fl-card fl-card-flush" aria-label="Exercises">
+    @if (Model.Results.TotalCount == 0)
+    {
+        <p class="p-4 text-center text-secondary mb-0">No exercises found.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table fl-table align-middle mb-0">
+                <thead><tr><th scope="col">Exercise</th><th scope="col">Muscle group</th><th scope="col">Equipment</th><th scope="col">Level</th><th scope="col">Status</th><th scope="col" class="text-end">Actions</th></tr></thead>
+                <tbody>
+                    @foreach (var e in Model.Results.Items)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@e.Name</td>
+                            <td>@EnumText.Of(e.PrimaryMuscleGroup)</td>
+                            <td>@EnumText.Of(e.Equipment)</td>
+                            <td>@e.Difficulty</td>
+                            <td><span class="fl-pill @(e.IsPublished ? "fl-role-member" : "fl-role-none")">@(e.IsPublished ? "Published" : "Draft")</span></td>
+                            <td class="text-end"><a class="btn btn-link fw-semibold fl-btn-tall" href="@Url.Action("Edit", new { id = e.Id })">Edit<span class="visually-hidden"> @e.Name</span></a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    @Html.Pager(Model.Results, "exercise", "exercises", p => Url.Action("Index", new { c.Query, c.Muscle, c.Equipment, c.Difficulty, page = p }))
+</section>

@@ -1,0 +1,122 @@
+@model FitLife360.Web.Models.FoodComparisonViewModel
+@using FitLife360.Core.Enums
+@using FitLife360.Core.Foods
+@{
+    ViewBag.Title = "Compare foods";
+    Func<PreparationState, string> stateName = state => state == PreparationState.Other ? "State not specified" : state.ToString();
+    Func<string, string, string> localNames = (telugu, hindi) => string.Join(" · ", new[] { telugu, hindi }.Where(n => !string.IsNullOrWhiteSpace(n)));
+}
+
+<section class="py-5">
+    <div class="container">
+        <div class="mb-4">
+            <span class="badge rounded-pill fl-badge mb-2">Food encyclopedia</span>
+            <h1 class="display-6 fw-bold mb-2">Compare foods</h1>
+            <p class="text-secondary mb-0">Compare verified primary nutrition profiles per 100 g. Missing source values remain unavailable.</p>
+        </div>
+
+        <form method="get" action="@Url.Action("Compare", "Foods")" class="card card-body mb-4">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label for="first-food" class="form-label">First food</label>
+                    <select id="first-food" name="first" class="form-select">
+                        <option value="">Choose a food</option>
+                        @foreach (var food in Model.Options)
+                        {
+                            <option value="@food.Slug" @(Model.FirstSlug == food.Slug ? "selected" : null)>@food.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-5">
+                    <label for="second-food" class="form-label">Second food</label>
+                    <select id="second-food" name="second" class="form-select">
+                        <option value="">Choose a food</option>
+                        @foreach (var food in Model.Options)
+                        {
+                            <option value="@food.Slug" @(Model.SecondSlug == food.Slug ? "selected" : null)>@food.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2 d-grid"><button type="submit" class="btn btn-success">Compare</button></div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <span class="small text-secondary">Only published foods with verified primary nutrition are selectable.</span>
+                @Html.ActionLink("Clear comparison", "Compare", "Foods", null, new { @class = "small" })
+            </div>
+        </form>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Error))
+        {
+            <div class="alert alert-warning" role="alert">@Model.Error</div>
+        }
+
+        @if (Model.Comparison != null && Model.Comparison.SourcesDiffer)
+        {
+            <p class="small text-secondary">These profiles use different sources. Review each source and preparation state when comparing values.</p>
+        }
+
+        @if (Model.Comparison != null)
+        {
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <section class="card h-100" aria-label="@Model.Comparison.First.Name comparison context">
+                        <div class="card-body d-flex gap-3 align-items-start">
+                            @if (!string.IsNullOrWhiteSpace(Model.Comparison.First.ImagePath))
+                            {
+                                <img src="@Url.Content("~/" + Model.Comparison.First.ImagePath)" alt="@Model.Comparison.First.Name" class="rounded" style="width: 76px; height: 76px; object-fit: cover;" />
+                            }
+                            <div class="flex-grow-1">
+                                <h2 class="h5 mb-1">@Html.ActionLink(Model.Comparison.First.Name, "Details", new { id = Model.Comparison.First.Slug })</h2>
+                                <p class="small text-secondary mb-1">@localNames(Model.Comparison.First.TeluguName, Model.Comparison.First.HindiName)</p>
+                                <p class="small mb-1">Profile state: <strong>@stateName(Model.Comparison.First.PreparationState)</strong></p>
+                                <p class="small text-secondary mb-1">Source: @Model.Comparison.First.SourceShortName · @Model.Comparison.First.SourceReference</p>
+                                <a class="small" href="@Url.Action("Compare", new { second = Model.Comparison.Second.Slug })">Remove this food</a>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                <div class="col-md-6">
+                    <section class="card h-100" aria-label="@Model.Comparison.Second.Name comparison context">
+                        <div class="card-body d-flex gap-3 align-items-start">
+                            @if (!string.IsNullOrWhiteSpace(Model.Comparison.Second.ImagePath))
+                            {
+                                <img src="@Url.Content("~/" + Model.Comparison.Second.ImagePath)" alt="@Model.Comparison.Second.Name" class="rounded" style="width: 76px; height: 76px; object-fit: cover;" />
+                            }
+                            <div class="flex-grow-1">
+                                <h2 class="h5 mb-1">@Html.ActionLink(Model.Comparison.Second.Name, "Details", new { id = Model.Comparison.Second.Slug })</h2>
+                                <p class="small text-secondary mb-1">@localNames(Model.Comparison.Second.TeluguName, Model.Comparison.Second.HindiName)</p>
+                                <p class="small mb-1">Profile state: <strong>@stateName(Model.Comparison.Second.PreparationState)</strong></p>
+                                <p class="small text-secondary mb-1">Source: @Model.Comparison.Second.SourceShortName · @Model.Comparison.Second.SourceReference</p>
+                                <a class="small" href="@Url.Action("Compare", new { first = Model.Comparison.First.Slug })">Remove this food</a>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <p class="small text-secondary">The higher amount in each row is in bold. Higher is not always better.</p>
+            <div class="table-responsive border rounded">
+                <table class="table table-striped align-middle mb-0">
+                    <caption class="visually-hidden">Nutrient comparison per 100 grams</caption>
+                    <thead class="table-light">
+                        <tr><th scope="col">Nutrient</th><th scope="col">@Model.Comparison.First.Name</th><th scope="col">@Model.Comparison.Second.Name</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Comparison.Rows)
+                        {
+                            <tr>
+                                <th scope="row">@row.Name <span class="text-secondary fw-normal">(@row.Unit / 100 g)</span></th>
+                                <td class="@(row.Higher == ComparisonWinner.First ? "fw-bold" : null)">@(row.First.HasValue ? row.First.Value.ToString("0.###") + " " + row.Unit : "Not available")</td>
+                                <td class="@(row.Higher == ComparisonWinner.Second ? "fw-bold" : null)">@(row.Second.HasValue ? row.Second.Value.ToString("0.###") + " " + row.Unit : "Not available")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else if (Model.Options.Count == 0)
+        {
+            <div class="alert alert-light border">No foods are currently eligible for public comparison.</div>
+        }
+    </div>
+</section>

@@ -1,0 +1,53 @@
+@model MealPlanFormViewModel
+@{
+    var length = new[] { new SelectListItem { Value = "7", Text = "One week" }, new SelectListItem { Value = "1", Text = "One day" } };
+    var leftOut = Model.Preferences.LeftOutFoods.Count;
+}
+<section class="py-5">
+    <div class="container">
+        <p><a href="@Url.Action("Index")">Diet Planner</a></p>
+        <h1 class="h2 fw-bold mb-4">New meal plan</h1>
+        <div class="row g-4">
+            <div class="col-lg-8">
+                @if (Model.Choice.Foods.Count == 0)
+                {
+                    <div class="alert alert-light border">@(Model.Choice.PublicFoods == 0 ? MealPlanService.NoFoods : MealPlanService.NoFittingFoods)</div>
+                }
+                else
+                {
+                    <form method="post" action="@Url.Action("Create")" class="card card-body fl-feature-card" novalidate>
+                        @Html.AntiForgeryToken()
+                        @Html.FormErrors()
+                        <div class="row g-3">
+                            @Html.SelectFieldFor(m => m.Input.Days, length, "col-sm-6")
+                            @Html.FieldFor(m => m.Input.StartsOn, "col-sm-6", "date")
+                            @Html.FieldFor(m => m.Input.DailyCalories, "col-sm-6", "number")
+                            @Html.FieldFor(m => m.Input.DailyProteinGrams, "col-sm-6", "number")
+                            @Html.FieldFor(m => m.Input.DailyCarbohydrateGrams, "col-sm-6", "number")
+                            @Html.FieldFor(m => m.Input.DailyFatGrams, "col-sm-6", "number")
+                            <div class="col-12"><div class="form-check">
+                                @Html.CheckBoxFor(m => m.Input.IsHealthyAdult, new { @class = "form-check-input" })
+                                <label class="form-check-label" for="Input_IsHealthyAdult">I am 18 or older, I am not pregnant or breastfeeding, and I have no medical condition or eating disorder that affects what I should eat.</label>
+                            </div><p class="form-text mb-0">We do not store this answer.</p></div>
+                        </div>
+                        <div class="text-end mt-3"><button class="btn btn-success" type="submit">Create plan</button></div>
+                    </form>
+                }
+            </div>
+            <div class="col-lg-4">
+                <div class="card card-body fl-feature-card">
+                    <h2 class="h5 fw-semibold">Your food choices</h2>
+                    <p class="mb-1">@DietRules.Describe(Model.Preferences)</p>
+                    @if (leftOut > 0)
+                    {
+                        <p class="mb-1">@leftOut @(leftOut == 1 ? "food" : "foods") left out</p>
+                    }
+                    <p class="mb-2">@Model.Choice.Foods.Count of @Model.Choice.PublicFoods published foods fit.@(Model.Choice.NotConfirmed > 0 ? " " + Model.Choice.NotConfirmed + " not used, because their origin and allergens are not confirmed yet." : "")</p>
+                    <p><a href="@Url.Action("Preferences")">Change</a></p>
+                    <p class="small text-secondary mb-0">Not sure about your goals? The <a href="@Url.Action("Index", "Calculators")">health calculators</a> estimate daily calories and protein for healthy adults.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+@section scripts { @Scripts.Render("~/bundles/jqueryval") }
