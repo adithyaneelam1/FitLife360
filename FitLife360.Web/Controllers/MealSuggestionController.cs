@@ -14,7 +14,7 @@ namespace FitLife360.Web.Controllers
     /// An AI suggestion for one meal of a plan. It is only shown; the person decides whether to use it.
     /// Without session state, so a slow answer does not hold up the person's other pages.
     /// </summary>
-    [DietPlannerError]
+    [MissingTableError("~/Views/DietPlanner/NotReady.cshtml")]
     [SessionState(SessionStateBehavior.Disabled)]
     public class MealSuggestionController : TrackingControllerBase
     {

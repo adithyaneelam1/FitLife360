@@ -101,6 +101,9 @@
     <Compile Include="Services\AiFoodTests.cs" />
     <Compile Include="Services\DietPlannerTests.cs" />
     <Compile Include="Services\DietPlannerIntegrationTests.cs" />
+    <Compile Include="Services\AccountRulesTests.cs" />
+    <Compile Include="Services\UserAdminIntegrationTests.cs" />
+    <Compile Include="EndToEnd\AdminUsersEndToEndTests.cs" />
     <Compile Include="Services\AiPrivacyIntegrationTests.cs" />
     <Compile Include="Services\FakeOllama.cs" />
     <Compile Include="EndToEnd\AssistantEndToEndTests.cs" />

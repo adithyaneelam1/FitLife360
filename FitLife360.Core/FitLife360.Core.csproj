@@ -94,6 +94,11 @@
     <Compile Include="Entities\Reference\Language.cs" />
     <Compile Include="Entities\Reference\Source.cs" />
     <Compile Include="Enums\AccountStatus.cs" />
+    <Compile Include="Enums\AccountAuditAction.cs" />
+    <Compile Include="Enums\LockDuration.cs" />
+    <Compile Include="Entities\Accounts\AccountAuditEntry.cs" />
+    <Compile Include="Accounts\AccountModels.cs" />
+    <Compile Include="Interfaces\IUserAdminService.cs" />
     <Compile Include="Enums\FoodEnums.cs" />
     <Compile Include="Interfaces\IAdminDashboardService.cs" />
     <Compile Include="Interfaces\IAdminSetupService.cs" />

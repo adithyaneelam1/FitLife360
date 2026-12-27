@@ -12,7 +12,7 @@ namespace FitLife360.Web.Areas.Admin.Controllers
 {
     /// <summary>Admins confirm the origin and allergens of foods for the Diet Planner.</summary>
     [FitLifeAuthorize(Roles = RoleNames.Admin)]
-    [DietPlannerError]
+    [MissingTableError("~/Views/DietPlanner/NotReady.cshtml")]
     public class FoodDietController : AdminControllerBase
     {
         private FoodDietService FoodDiet => new FoodDietService(Db);

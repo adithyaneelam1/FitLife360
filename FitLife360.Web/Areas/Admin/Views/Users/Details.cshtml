@@ -1,0 +1,211 @@
+@model UserDetails
+@{
+    ViewBag.Breadcrumbs = new[] { new Breadcrumb("Users", Url.Action("Index")), new Breadcrumb(Model.FullName) };
+    var u = Model;
+    var isAdmin = u.Roles.Contains(RoleNames.Admin);
+    var locked = u.LockedUntilUtc != null;
+    // Why access can't be taken away here; the service refuses it too.
+    var guard = u.IsLastActiveAdmin ? "This is the last active Admin. Give Admin access to another person before changing this account."
+        : u.IsSelf ? "This is your own account. Another Admin has to change its access." : null;
+}
+
+@section PageActions {
+    @Html.Partial("_StatusPill", u.Status)
+}
+
+<div class="row g-3 mb-3">
+    <div class="col-xl-7 d-flex flex-column gap-3">
+        <section class="fl-card" aria-labelledby="account-h">
+            <h2 id="account-h" class="fl-card-title mb-3">Account</h2>
+            <dl class="fl-dl mb-0">
+                <dt>Name</dt><dd class="text-break">@u.FullName</dd>
+                <dt>Email</dt><dd class="text-break">@u.Email</dd>
+                <dt>Registered</dt><dd>@u.RegisteredAtUtc.ToString("dd MMM yyyy, HH:mm") UTC</dd>
+                <dt>Status</dt>
+                <dd>
+                    @DisplayNames.Of(u.Status)
+                    @if (locked)
+                    {
+                        <text>– @(u.IsLockedIndefinitely ? "until an Admin unlocks it" : "until " + u.LockedUntilUtc.Value.ToString("dd MMM yyyy, HH:mm") + " UTC")</text>
+                    }
+                </dd>
+                <dt>Failed sign-ins</dt><dd>@u.FailedSignIns</dd>
+                <dt>Password</dt><dd>@(u.HasPassword ? "Chosen by the owner" : "Not chosen yet")</dd>
+            </dl>
+        </section>
+
+        <section class="fl-card" aria-labelledby="roles-h">
+            <h2 id="roles-h" class="fl-card-title mb-3">Roles</h2>
+            @if (u.Roles.Count == 0)
+            {
+                <p class="text-secondary">This account has no role.</p>
+            }
+            <ul class="list-unstyled mb-3">
+                @foreach (var role in u.Roles)
+                {
+                    <li class="d-flex align-items-center gap-2 py-2 border-bottom">
+                        <div class="me-auto"><span class="fl-pill @DisplayNames.RoleCssClass(role)">@role</span><div class="small text-secondary mt-1">@DisplayNames.RoleDescription(role)</div></div>
+                        @if (role != RoleNames.Admin || guard == null)
+                        {
+                            <button type="button" class="btn btn-link text-danger fw-semibold fl-btn-tall" data-bs-toggle="modal" data-bs-target="#remove-@role">Remove<span class="visually-hidden"> @role</span></button>
+                        }
+                    </li>
+                }
+            </ul>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var role in RoleNames.All.Where(r => !u.Roles.Contains(r)))
+                {
+                    <button type="button" class="btn btn-outline-secondary fl-btn-tall" data-bs-toggle="modal" data-bs-target="#add-@role">Add @role</button>
+                }
+            </div>
+        </section>
+    </div>
+
+    <div class="col-xl-5 d-flex flex-column gap-3">
+        <section class="fl-card" aria-labelledby="access-h">
+            <h2 id="access-h" class="fl-card-title mb-2">Access</h2>
+            @if (guard != null)
+            {
+                <div class="alert alert-light border small">@guard</div>
+            }
+            @if (locked)
+            {
+                <form method="post" action="@Url.Action("Unlock", new { id = u.Id })" class="mb-2">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-success fl-btn-tall w-100">Unlock account</button>
+                </form>
+            }
+            @if (u.Status == AccountStatus.Inactive)
+            {
+                <form method="post" action="@Url.Action("Activate", new { id = u.Id })" class="mb-2">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-success fl-btn-tall w-100">Activate account</button>
+                </form>
+            }
+            else if (guard == null)
+            {
+                <button type="button" class="btn btn-outline-secondary fl-btn-tall w-100 mb-2" data-bs-toggle="modal" data-bs-target="#lock-account">@(locked ? "Change lock" : "Lock account")</button>
+                <button type="button" class="btn btn-outline-danger fl-btn-tall w-100 mb-2" data-bs-toggle="modal" data-bs-target="#deactivate-account">Deactivate account</button>
+            }
+            <p class="small text-secondary mb-0">A lock ends by itself or when you unlock it. Deactivating lasts until an Admin activates the account again. Neither deletes anything.</p>
+        </section>
+
+        <section class="fl-card" aria-labelledby="password-h">
+            <h2 id="password-h" class="fl-card-title mb-2">Password</h2>
+            <p class="small text-secondary">Nobody can see a password. Create a link that lets the owner choose a new one.</p>
+            @if (u.IsSelf)
+            {
+                <p class="small mb-0">For your own account, ask another Admin.</p>
+            }
+            else if (u.Status == AccountStatus.Inactive)
+            {
+                <p class="small mb-0">Activate the account first.</p>
+            }
+            else
+            {
+                <button type="button" class="btn btn-outline-secondary fl-btn-tall w-100" data-bs-toggle="modal" data-bs-target="#reset-password">Create password link</button>
+            }
+        </section>
+    </div>
+</div>
+
+<section class="fl-card fl-card-flush" aria-labelledby="history-h">
+    <div class="d-flex align-items-center p-3 p-md-4">
+        <h2 id="history-h" class="fl-card-title me-auto mb-0">Account history</h2>
+        @if (u.RecentHistory.Count > 0)
+        {
+            <a href="@Url.Action("History", new { userId = u.Id })">All changes</a>
+        }
+    </div>
+    @if (u.RecentHistory.Count == 0)
+    {
+        <p class="px-3 px-md-4 pb-4 mb-0 text-secondary">None yet.</p>
+    }
+    else
+    {
+        @Html.Partial("_HistoryRows", u.RecentHistory)
+    }
+</section>
+
+@helper OwnPassword(string form)
+{
+    <label class="form-label mt-3" for="@form-password">Your own password, to confirm</label>
+    <input id="@form-password" name="password" type="password" form="@form-form" class="form-control" autocomplete="current-password" required />
+}
+@helper ReasonField(string form)
+{
+    <label class="form-label mt-3" for="@form-reason">Reason (optional, kept in the account history)</label>
+    <input id="@form-reason" name="reason" form="@form-form" class="form-control" maxlength="@FitLife360.Services.Accounts.AccountRules.ReasonMaxLength" autocomplete="off" />
+}
+
+@foreach (var role in RoleNames.All.Where(r => !u.Roles.Contains(r)))
+{
+    var id = "add-" + role;
+    @Html.Partial("_ConfirmModal", new ConfirmModalModel
+    {
+        Id = id,
+        Title = "Add " + role + " to " + u.FullName + "?",
+        Message = DisplayNames.RoleDescription(role),
+        ActionUrl = Url.Action("AddRole", new { id = u.Id, role }),
+        ConfirmText = role == RoleNames.Admin ? "Give Admin access" : "Add role",
+        ConfirmCssClass = role == RoleNames.Admin ? "btn-danger" : "btn-success",
+        Fields = role == RoleNames.Admin ? OwnPassword(id) : null
+    })
+}
+@foreach (var role in u.Roles.Where(r => r != RoleNames.Admin || guard == null))
+{
+    @Html.Partial("_ConfirmModal", new ConfirmModalModel
+    {
+        Id = "remove-" + role,
+        Title = "Remove " + role + " from " + u.FullName + "?",
+        Message = "The person is logged out and loses what this role allows. You can add the role again.",
+        ActionUrl = Url.Action("RemoveRole", new { id = u.Id, role }),
+        ConfirmText = "Remove role"
+    })
+}
+@if (guard == null && u.Status != AccountStatus.Inactive)
+{
+    @Html.Partial("_ConfirmModal", new ConfirmModalModel
+    {
+        Id = "deactivate-account",
+        Title = "Deactivate " + u.FullName + "?",
+        Message = "The person is logged out and can't log in until an Admin activates the account again. Their data is kept.",
+        ActionUrl = Url.Action("Deactivate", new { id = u.Id }),
+        ConfirmText = "Deactivate",
+        Fields = ReasonField("deactivate-account")
+    })
+    @Html.Partial("_ConfirmModal", new ConfirmModalModel
+    {
+        Id = "lock-account",
+        Title = "Lock " + u.FullName + "?",
+        Message = "The person is logged out and can't log in while the account is locked.",
+        ActionUrl = Url.Action("Lock", new { id = u.Id }),
+        ConfirmText = "Lock account",
+        Fields = LockFields()
+    })
+}
+@if (!u.IsSelf && u.Status != AccountStatus.Inactive)
+{
+    @Html.Partial("_ConfirmModal", new ConfirmModalModel
+    {
+        Id = "reset-password",
+        Title = "Create a password link for " + u.FullName + "?",
+        Message = "You get a link that works once. The current password keeps working until the owner chooses a new one.",
+        ActionUrl = Url.Action("ResetLink", new { id = u.Id }),
+        ConfirmText = "Create link",
+        ConfirmCssClass = "btn-success",
+        Fields = isAdmin ? OwnPassword("reset-password") : null
+    })
+}
+
+@helper LockFields()
+{
+    <label class="form-label mt-3" for="lock-duration">How long</label>
+    <select id="lock-duration" name="duration" form="lock-account-form" class="form-select">
+        <option value="OneHour">1 hour</option>
+        <option value="OneDay" selected>1 day</option>
+        <option value="SevenDays">7 days</option>
+        <option value="UntilUnlocked">Until an Admin unlocks it</option>
+    </select>
+    @ReasonField("lock-account")
+}

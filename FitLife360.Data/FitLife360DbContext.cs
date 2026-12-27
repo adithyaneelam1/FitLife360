@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using FitLife360.Core.Entities;
+using FitLife360.Core.Entities.Accounts;
 using FitLife360.Core.Entities.Diet;
 using FitLife360.Core.Entities.Fitness;
 using FitLife360.Core.Entities.Wellness;
@@ -112,6 +113,9 @@ namespace FitLife360.Data
         public DbSet<MealPlan> MealPlans { get; set; }
 
         public DbSet<MealPlanItem> MealPlanItems { get; set; }
+
+        // ----- Administrative changes to accounts and roles -----
+        public DbSet<AccountAuditEntry> AccountAuditLog { get; set; }
 
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {

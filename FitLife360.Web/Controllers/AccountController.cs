@@ -1,8 +1,11 @@
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.Mvc;
+using System.Web.UI;
 using FitLife360.Common.Constants;
+using FitLife360.Data;
 using FitLife360.Data.Identity;
+using FitLife360.Services.Accounts;
 using FitLife360.Web.Infrastructure;
 using FitLife360.Web.Models;
 using Microsoft.AspNet.Identity;
@@ -69,7 +72,7 @@ namespace FitLife360.Web.Controllers
                     return RedirectToLocal(returnUrl);
 
                 case SignInStatus.LockedOut:
-                    ModelState.AddModelError(string.Empty, "Your account is temporarily locked after several failed attempts. Please try again in 15 minutes.");
+                    ModelState.AddModelError(string.Empty, "This account is locked, after several failed attempts or by an Admin. Please try again in 15 minutes, or contact support.");
                     return View(model);
 
                 default:
@@ -123,6 +126,47 @@ namespace FitLife360.Web.Controllers
 
             AddErrors(result);
             return View(model);
+        }
+
+        // GET: /Account/ResetPassword?userId=&code= (the link an Admin gives to the account's owner)
+        [AllowAnonymous]
+        [OutputCache(NoStore = true, Duration = 0, Location = OutputCacheLocation.None)]
+        public ActionResult ResetPassword(string userId, string code)
+        {
+            if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(code))
+            {
+                return new NotFoundPageResult();
+            }
+
+            return View(new ResetPasswordViewModel { UserId = userId, Code = code });
+        }
+
+        // POST: /Account/ResetPassword
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<ActionResult> ResetPassword(ResetPasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var db = HttpContext.GetOwinContext().Get<FitLife360DbContext>();
+            var result = await new UserAdminService(db, UserManager).ResetPasswordAsync(model.UserId, model.Code, model.Password);
+            if (!result.Succeeded)
+            {
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error);
+                }
+
+                return View(model);
+            }
+
+            AuthenticationManager.SignOut(DefaultAuthenticationTypes.ApplicationCookie);
+            TempData[AppControllerBase.SuccessMessageKey] = "Your new password is saved. Log in with it now.";
+            return RedirectToAction("Login");
         }
 
         // POST: /Account/LogOff

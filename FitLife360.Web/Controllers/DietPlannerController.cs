@@ -14,7 +14,7 @@ using FitLife360.Web.Models;
 namespace FitLife360.Web.Controllers
 {
     /// <summary>A person's diet choices and meal plans.</summary>
-    [DietPlannerError]
+    [MissingTableError("~/Views/DietPlanner/NotReady.cshtml")]
     public class DietPlannerController : TrackingControllerBase
     {
         private MealPlanService Plans => new MealPlanService(Db);

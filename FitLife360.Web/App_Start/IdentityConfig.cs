@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using FitLife360.Data;
 using FitLife360.Data.Identity;
+using FitLife360.Services.Accounts;
 using Microsoft.AspNet.Identity;
 using Microsoft.AspNet.Identity.EntityFramework;
 using Microsoft.AspNet.Identity.Owin;
@@ -44,9 +45,12 @@ namespace FitLife360.Web
             var dataProtectionProvider = options.DataProtectionProvider;
             if (dataProtectionProvider != null)
             {
-                // Used later for email confirmation and password-reset tokens.
+                // Password links created by an Admin.
                 manager.UserTokenProvider =
-                    new DataProtectorTokenProvider<ApplicationUser>(dataProtectionProvider.Create("FitLife360 Identity"));
+                    new DataProtectorTokenProvider<ApplicationUser>(dataProtectionProvider.Create("FitLife360 Identity"))
+                    {
+                        TokenLifespan = AccountRules.ResetLinkLifetime
+                    };
             }
 
             return manager;

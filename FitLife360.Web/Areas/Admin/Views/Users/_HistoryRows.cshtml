@@ -1,0 +1,19 @@
+@model IReadOnlyList<AccountAuditItem>
+<ul class="list-unstyled mb-0">
+    @foreach (var e in Model)
+    {
+        <li class="px-3 px-md-4 py-3 border-top">
+            <div class="d-flex flex-wrap justify-content-between gap-2">
+                <span class="fw-semibold">@DisplayNames.Of(e.Action)</span>
+                <time class="small text-secondary" datetime="@e.OccurredAtUtc.ToString("yyyy-MM-ddTHH:mm:ssZ")">@e.OccurredAtUtc.ToString("dd MMM yyyy, HH:mm") UTC</time>
+            </div>
+            <div class="small text-secondary text-break">
+                Account: <a href="@Url.Action("Details", new { id = e.TargetUserId })">@e.TargetDisplayName</a> · By: @e.ActorDisplayName
+                @if (!string.IsNullOrEmpty(e.Details))
+                {
+                    <div>@e.Details</div>
+                }
+            </div>
+        </li>
+    }
+</ul>

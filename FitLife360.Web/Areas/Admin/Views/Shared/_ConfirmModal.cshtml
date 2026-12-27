@@ -8,10 +8,11 @@
             </div>
             <div class="modal-body">
                 <p class="mb-0">@Model.Message</p>
+                @Model.Fields
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                <form action="@Model.ActionUrl" method="post" class="m-0">
+                <form id="@(Model.Id)-form" action="@Model.ActionUrl" method="post" class="m-0">
                     @Html.AntiForgeryToken()
                     <button type="submit" class="btn @Model.ConfirmCssClass">@Model.ConfirmText</button>
                 </form>

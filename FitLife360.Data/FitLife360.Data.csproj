@@ -52,6 +52,7 @@
   <ItemGroup>
     <Compile Include="Configurations\FitnessConfigurations.cs" />
     <Compile Include="Configurations\WellnessConfigurations.cs" />
+    <Compile Include="Configurations\AccountConfigurations.cs" />
     <Compile Include="Configurations\TrackingConfigurations.cs" />
     <Compile Include="Configurations\DietConfigurations.cs" />
     <Compile Include="Configurations\FoodConfigurations.cs" />
@@ -91,6 +92,10 @@
     <Compile Include="Migrations\202612260831124_AddDietPlanner.Designer.cs">
       <DependentUpon>202612260831124_AddDietPlanner.cs</DependentUpon>
     </Compile>
+    <Compile Include="Migrations\202612270722092_AddAccountAuditLog.cs" />
+    <Compile Include="Migrations\202612270722092_AddAccountAuditLog.Designer.cs">
+      <DependentUpon>202612270722092_AddAccountAuditLog.cs</DependentUpon>
+    </Compile>
     <Compile Include="Migrations\Configuration.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Repositories\Repository.cs" />
@@ -116,6 +121,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Migrations\202612260831124_AddDietPlanner.resx">
       <DependentUpon>202612260831124_AddDietPlanner.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202612270722092_AddAccountAuditLog.resx">
+      <DependentUpon>202612270722092_AddAccountAuditLog.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Migrations\202612251000051_AddWellnessModule.resx">
       <DependentUpon>202612251000051_AddWellnessModule.cs</DependentUpon>

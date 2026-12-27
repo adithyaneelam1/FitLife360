@@ -1,0 +1,37 @@
+@model ResetLinkViewModel
+@{
+    ViewBag.Breadcrumbs = new[] { new Breadcrumb("Users", Url.Action("Index")), new Breadcrumb(Model.FullName, Url.Action("Details", new { id = Model.UserId })), new Breadcrumb("Password link") };
+}
+<div class="row">
+    <div class="col-xl-8">
+        <section class="fl-card" aria-labelledby="link-h">
+            <h2 id="link-h" class="fl-card-title mb-2">Link for @Model.FullName</h2>
+            <p class="text-secondary text-break">Give this link to the owner of <strong>@Model.Email</strong>, and only to them. Check first that you are really talking to that person: whoever opens the link can choose the password.</p>
+            <label class="form-label fw-semibold" for="reset-link">Password link</label>
+            <div class="input-group mb-3">
+                <input id="reset-link" class="form-control font-monospace" readonly value="@Model.Url" />
+                <button type="button" id="copy-link" class="btn btn-outline-secondary fl-btn-tall">Copy</button>
+            </div>
+            <p id="copy-status" class="small text-secondary" role="status"></p>
+            <ul class="small text-secondary">
+                <li>It works once, for @FitLife360.Services.Accounts.AccountRules.ResetLinkLifetime.TotalHours hours.</li>
+                <li>It is shown only now. If it gets lost, create a new one.</li>
+                <li>The current password, if there is one, keeps working until a new one is chosen.</li>
+                @if (Model.IsLocked)
+                {
+                    <li class="fw-semibold">This account is locked. A new password does not unlock it.</li>
+                }
+            </ul>
+            <a class="btn btn-success fl-btn-tall" href="@Url.Action("Details", new { id = Model.UserId })">Done</a>
+        </section>
+    </div>
+</div>
+@section scripts {
+    <script>
+        document.getElementById("copy-link").addEventListener("click", function () {
+            var field = document.getElementById("reset-link"), status = document.getElementById("copy-status");
+            field.select();
+            status.textContent = document.execCommand("copy") ? "Copied." : "Press Ctrl+C to copy the selected link.";
+        });
+    </script>
+}

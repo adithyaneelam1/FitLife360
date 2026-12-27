@@ -1,0 +1,2 @@
+@model AccountStatus
+<span class="fl-status @(Model == AccountStatus.Active ? "fl-status-active" : Model == AccountStatus.LockedOut ? "fl-status-locked" : "fl-status-inactive")"><span class="fl-dot" aria-hidden="true"></span>@DisplayNames.Of(Model)</span>

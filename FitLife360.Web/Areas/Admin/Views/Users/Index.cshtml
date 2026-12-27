@@ -1,0 +1,93 @@
+@model UsersIndexViewModel
+@{
+    ViewBag.Breadcrumbs = new[] { new Breadcrumb("People"), new Breadcrumb("Users") };
+    var c = Model.Criteria;
+    var results = Model.Results;
+}
+
+@section PageActions {
+    <a class="btn btn-success fl-btn-tall" href="@Url.Action("Create")">Create user</a>
+}
+
+<section class="fl-card fl-card-flush" aria-label="Users">
+    <form method="get" action="@Url.Action("Index")" role="search" class="row g-2 align-items-end p-3 p-md-4 border-bottom">
+        <div class="col-12 col-lg-6">
+            <label class="form-label small fw-semibold text-secondary" for="q">Search</label>
+            <input id="q" name="q" type="search" value="@c.Query" class="form-control" placeholder="Name or email" maxlength="100" />
+        </div>
+        <div class="col-6 col-lg-2">
+            <label class="form-label small fw-semibold text-secondary" for="role">Role</label>
+            <select id="role" name="role" class="form-select">
+                <option value="">All roles</option>
+                @foreach (var role in RoleNames.All)
+                {
+                    <option value="@role" @(string.Equals(role, c.Role, StringComparison.OrdinalIgnoreCase) ? "selected" : null)>@role</option>
+                }
+                <option value="@UserListCriteria.NoRole" @(c.Role == UserListCriteria.NoRole ? "selected" : null)>No role</option>
+            </select>
+        </div>
+        <div class="col-6 col-lg-2">
+            <label class="form-label small fw-semibold text-secondary" for="status">Status</label>
+            <select id="status" name="status" class="form-select">
+                <option value="">All</option>
+                @foreach (AccountStatus status in Enum.GetValues(typeof(AccountStatus)))
+                {
+                    <option value="@status" @(c.Status == status ? "selected" : null)>@DisplayNames.Of(status)</option>
+                }
+            </select>
+        </div>
+        <div class="col-12 col-lg-2 d-grid"><button type="submit" class="btn btn-outline-secondary fl-btn-tall">Search</button></div>
+    </form>
+
+    @if (results.TotalCount == 0)
+    {
+        <div class="p-4 text-center text-secondary">
+            <p class="mb-2">No accounts match your search.</p>
+            <a href="@Url.Action("Index")">Clear filters</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive d-none d-md-block">
+            <table class="table fl-table align-middle mb-0">
+                <thead><tr><th scope="col">User</th><th scope="col">Roles</th><th scope="col">Registered (UTC)</th><th scope="col">Status</th><th scope="col" class="text-end">Actions</th></tr></thead>
+                <tbody>
+                    @foreach (var u in results.Items)
+                    {
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="fl-avatar fl-avatar-muted" aria-hidden="true">@FitLife360.Services.Admin.DashboardCalculations.Initials(u.FullName)</span>
+                                    <div class="text-break"><div class="fw-semibold">@u.FullName</div><div class="small text-secondary">@u.Email</div></div>
+                                </div>
+                            </td>
+                            <td>@Html.Partial("_RolePills", u.Roles)</td>
+                            <td class="text-secondary text-nowrap">@u.RegisteredAtUtc.ToString("dd MMM yyyy")</td>
+                            <td>@Html.Partial("_StatusPill", u.Status)</td>
+                            <td class="text-end"><a class="btn btn-link fw-semibold fl-btn-tall" href="@Url.Action("Details", new { id = u.Id })">Manage<span class="visually-hidden"> @u.FullName</span></a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <ul class="list-unstyled mb-0 d-md-none">
+            @foreach (var u in results.Items)
+            {
+                <li class="fl-list-row">
+                    <span class="fl-avatar fl-avatar-muted" aria-hidden="true">@FitLife360.Services.Admin.DashboardCalculations.Initials(u.FullName)</span>
+                    <div class="min-w-0 flex-grow-1">
+                        <a class="fw-semibold d-block text-truncate" href="@Url.Action("Details", new { id = u.Id })">@u.FullName</a>
+                        <div class="small text-secondary text-truncate">@u.Email</div>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+                            @Html.Partial("_RolePills", u.Roles)
+                            @Html.Partial("_StatusPill", u.Status)
+                            <span class="small text-secondary">@u.RegisteredAtUtc.ToString("dd MMM yyyy")</span>
+                        </div>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+
+    @Html.Partial("_Pager", new PagerModel { Page = results.Page, TotalPages = results.TotalPages, TotalCount = results.TotalCount, FirstItem = results.FirstItem, LastItem = results.LastItem, ItemName = results.TotalCount == 1 ? "account" : "accounts", UrlForPage = p => Url.Action("Index", new { q = c.Query, role = c.Role, status = c.Status, page = p }) })
+</section>

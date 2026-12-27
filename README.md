@@ -122,7 +122,7 @@ Services receive the current user as an `Actor` and return an `OperationResult`,
 4. Set `FitLife360.Web` as the startup project and start it.
 5. Create the first Admin: open `/setup`. This writes a one-time token, valid for 24 hours, to `FitLife360.Web/App_Data/admin-setup-token.txt`. Enter the token in the form and choose your own password. Afterwards `/setup` is closed and returns "not found".
 
-There are no default accounts or passwords. People who register get the Member role.
+There are no default accounts or passwords. People who register get the Member role. An Admin manages accounts and roles at `/admin/users`. Verifying nutrition needs an Admin who did not enter it, so give a second person the Admin role there.
 
 A new database holds only lookup data: roles, languages, food categories, nutrients and two source names. It has no foods, exercises, classes or articles, so the public pages are empty until content is added and published.
 
@@ -221,6 +221,7 @@ Never point the tests at a database that holds real data.
 
 - **Accounts:** passwords are hashed by ASP.NET Identity. Accounts lock for 15 minutes after five failed sign-ins.
 - **Roles:** Admin, FoodEditor, Trainer and Member. Admin pages and services both check permissions.
+- **Account changes:** the last active Admin can't be locked, deactivated or lose the role, and Admins can't do this to themselves. Giving Admin access needs the acting Admin's password. Every change is recorded in the account history. Open sessions end within a minute.
 - **Forms:** all actions that change data are protected against forged requests.
 - **Private records:** tracking records, diet choices and meal plans belong to one member. There is no exception for Admins.
 - **Images:** uploads are checked by content and re-encoded before they are stored.
@@ -237,14 +238,14 @@ All modules listed above are built and have automated tests. FitLife360 has not 
 
 **Known limitations**
 
-- There is no page for managing users and roles. Only the first Admin can be created in the application. Verifying nutrition needs an Admin who did not enter it, so a second Admin must currently be added in the database.
+- The application sends no email. An Admin creates a one-time password link and gives it to the account's owner.
+- Signed-in users can't change their own password yet without such a link.
 - The import accepts exactly ten foods at a time.
 - AI limits and chats are kept in memory, which suits a single web server.
 - The health and safety rules were written by the developer and have not been reviewed by a health professional.
 
 **Planned**
 
-- User and role management
 - More published, verified content
 - AI modules for fitness coaching, progress analysis, and yoga and wellness
 - Hindi and Telugu AI answers, after review by native speakers

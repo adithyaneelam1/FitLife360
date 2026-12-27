@@ -34,9 +34,10 @@ namespace FitLife360.Web
                 SlidingExpiration = true,
                 Provider = new CookieAuthenticationProvider
                 {
-                    // Re-validates the security stamp so password changes / lockouts sign users out.
+                    // Re-reads the account once a minute: sessions end soon after a password reset, a lock,
+                    // a deactivation or a removed role, and added roles arrive without logging in again.
                     OnValidateIdentity = SecurityStampValidator.OnValidateIdentity<ApplicationUserManager, ApplicationUser>(
-                        validateInterval: TimeSpan.FromMinutes(30),
+                        validateInterval: TimeSpan.FromMinutes(1),
                         regenerateIdentity: (manager, user) => user.GenerateUserIdentityAsync(manager))
                 }
             });

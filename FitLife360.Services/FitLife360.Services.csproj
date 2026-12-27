@@ -83,6 +83,8 @@
     <Compile Include="Diet\MealPlanRules.cs" />
     <Compile Include="Diet\MealPlanService.cs" />
     <Compile Include="Diet\FoodDietService.cs" />
+    <Compile Include="Accounts\AccountRules.cs" />
+    <Compile Include="Accounts\UserAdminService.cs" />
     <Compile Include="Ai\MealSuggestionService.cs" />
     <Compile Include="Ai\AiChatService.cs" />
     <Compile Include="Ai\AiConversationStore.cs" />
