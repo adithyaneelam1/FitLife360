@@ -1,0 +1,11 @@
+@{
+    ViewBag.Title = "Request not accepted";
+    ViewBag.NoIndex = true;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container py-5 text-center">
+    <h1 class="display-6 fw-bold">Request not accepted</h1>
+    <p class="text-secondary mb-1">The site can't use this address or the text or file you sent, so nothing was saved.</p>
+    <p class="text-secondary">Go back in your browser, check what you entered, then try again.</p>
+    <a class="btn btn-success" href="@Url.Action("Index", "Home", new { area = "" })">Back to home</a>
+</div>

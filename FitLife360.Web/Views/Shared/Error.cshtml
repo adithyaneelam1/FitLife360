@@ -1,9 +1,15 @@
-@model System.Web.Mvc.HandleErrorInfo
 @{
-    ViewBag.Title = "Error";
+    ViewBag.Title = "Something went wrong";
+    ViewBag.NoIndex = true;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var errorNumber = Context.Items["FitLife360.ErrorId"] as string;
 }
 <div class="container py-5 text-center">
     <h1 class="display-6 fw-bold">Something went wrong</h1>
     <p class="text-secondary">We couldn't process your request. Please try again in a moment.</p>
-    <a class="btn btn-success" href="@Url.Action("Index", "Home")">Back to home</a>
+    @if (errorNumber != null)
+    {
+        <p class="text-secondary small">Error number: <strong>@errorNumber</strong></p>
+    }
+    <a class="btn btn-success" href="@Url.Action("Index", "Home", new { area = "" })">Back to home</a>
 </div>

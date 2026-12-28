@@ -40,7 +40,8 @@ namespace FitLife360.Core.Accounts
     {
         public bool HasPassword { get; set; }
 
-        public int FailedSignIns { get; set; }
+        /// <summary>Wrong passwords when an Admin confirms an action. Failed sign-ins are limited without touching the account.</summary>
+        public int FailedPasswordChecks { get; set; }
 
         /// <summary>Set only while the account is locked.</summary>
         public DateTime? LockedUntilUtc { get; set; }

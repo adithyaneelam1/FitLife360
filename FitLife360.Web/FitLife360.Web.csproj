@@ -154,6 +154,12 @@
     <Compile Include="Controllers\TrackingController.cs" />
     <Compile Include="Controllers\AssistantController.cs" />
     <Compile Include="Infrastructure\AiConfig.cs" />
+    <Compile Include="Infrastructure\SiteSettings.cs" />
+    <Compile Include="Infrastructure\ClientConnection.cs" />
+    <Compile Include="Infrastructure\DeviceCookie.cs" />
+    <Compile Include="Infrastructure\ErrorLog.cs" />
+    <Compile Include="Infrastructure\SiteErrors.cs" />
+    <Compile Include="Controllers\ErrorController.cs" />
     <Compile Include="Models\AssistantViewModels.cs" />
     <Compile Include="Controllers\WeightController.cs" />
     <Compile Include="Controllers\FoodDiaryController.cs" />
@@ -346,6 +352,9 @@
     <Content Include="Views\WorkoutPlans\Editor.cshtml" />
     <Content Include="Views\Shared\_Flash.cshtml" />
     <Content Include="Views\Shared\NotFound.cshtml" />
+    <Content Include="Views\Shared\BadRequest.cshtml" />
+    <Content Include="ErrorPages\404.html" />
+    <Content Include="ErrorPages\500.html" />
     <Content Include="Views\Shared\RequestValidationError.cshtml" />
     <Content Include="Views\Shared\_DirectorySearch.cshtml" />
     <Content Include="Views\Shared\_ExerciseFilters.cshtml" />

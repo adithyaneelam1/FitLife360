@@ -1,6 +1,7 @@
 using System;
 using FitLife360.Data;
 using FitLife360.Data.Identity;
+using FitLife360.Web.Infrastructure;
 using Microsoft.AspNet.Identity;
 using Microsoft.AspNet.Identity.Owin;
 using Microsoft.Owin;
@@ -26,7 +27,7 @@ namespace FitLife360.Web
                 LoginPath = new PathString("/Account/Login"),
                 CookieName = "FitLife360.Auth",
                 CookieHttpOnly = true,
-                CookieSecure = CookieSecureOption.SameAsRequest,
+                CookieSecure = SiteSettings.RequireHttps ? CookieSecureOption.Always : CookieSecureOption.SameAsRequest,
                 CookieSameSite = SameSiteMode.Lax,
                 // Avoids the known OWIN/System.Web cookie-loss issue.
                 CookieManager = new SystemWebCookieManager(),

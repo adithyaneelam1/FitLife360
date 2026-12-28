@@ -1,3 +1,5 @@
+using System;
+using System.Globalization;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.Mvc;
@@ -54,14 +56,23 @@ namespace FitLife360.Web.Controllers
                 return View(model);
             }
 
-            var result = await SignInManager.PasswordSignInAsync(model.Email, model.Password, model.RememberMe, shouldLockout: true);
+            // The account's id, because SQL Server treats several spellings of an address as the same one.
+            var user = await UserManager.FindByNameAsync(model.Email);
+            var attempt = SiteSettings.Attempts.SignIn(user?.Id ?? "none:" + model.Email.Trim().ToUpperInvariant(),
+                ClientConnection.Address(Request), DeviceCookie.Read(HttpContext, user?.Id));
+            if (!attempt.Allowed)
+            {
+                return TooManyAttempts(attempt, "sign-in", model);
+            }
+
+            // No lockout in the database: with it, anybody could keep another person's account locked.
+            var result = await SignInManager.PasswordSignInAsync(model.Email, model.Password, model.RememberMe, shouldLockout: false);
 
             switch (result)
             {
                 case SignInStatus.Success:
                     // Deactivated accounts are rejected only after a correct password,
                     // so account status is never disclosed to someone guessing.
-                    var user = await UserManager.FindByNameAsync(model.Email);
                     if (user == null || !user.IsActive)
                     {
                         AuthenticationManager.SignOut(DefaultAuthenticationTypes.ApplicationCookie);
@@ -69,10 +80,12 @@ namespace FitLife360.Web.Controllers
                         return View(model);
                     }
 
+                    attempt.Succeeded();
+                    DeviceCookie.Issue(HttpContext, user.Id);
                     return RedirectToLocal(returnUrl);
 
                 case SignInStatus.LockedOut:
-                    ModelState.AddModelError(string.Empty, "This account is locked, after several failed attempts or by an Admin. Please try again in 15 minutes, or contact support.");
+                    ModelState.AddModelError(string.Empty, "This account is locked. Please try again later, or contact support.");
                     return View(model);
 
                 default:
@@ -104,6 +117,12 @@ namespace FitLife360.Web.Controllers
                 return View(model);
             }
 
+            var attempt = SiteSettings.Attempts.SignUp(ClientConnection.Address(Request));
+            if (!attempt.Allowed)
+            {
+                return TooManyAttempts(attempt, "sign-up", model);
+            }
+
             var user = new ApplicationUser
             {
                 UserName = model.Email.Trim(),
@@ -121,6 +140,7 @@ namespace FitLife360.Web.Controllers
             if (result.Succeeded)
             {
                 await SignInManager.SignInAsync(user, isPersistent: false, rememberBrowser: false);
+                DeviceCookie.Issue(HttpContext, user.Id);
                 return RedirectToAction("Index", "Home");
             }
 
@@ -164,6 +184,8 @@ namespace FitLife360.Web.Controllers
                 return View(model);
             }
 
+            // The owner can log in now, even while strangers have used up the attempts for this account.
+            DeviceCookie.Issue(HttpContext, model.UserId);
             AuthenticationManager.SignOut(DefaultAuthenticationTypes.ApplicationCookie);
             TempData[AppControllerBase.SuccessMessageKey] = "Your new password is saved. Log in with it now.";
             return RedirectToAction("Login");
@@ -182,6 +204,22 @@ namespace FitLife360.Web.Controllers
 
             AuthenticationManager.SignOut(DefaultAuthenticationTypes.ApplicationCookie);
             return RedirectToAction("Index", "Home");
+        }
+
+        /// <summary>The same answer for existing and unknown accounts, and for right and wrong passwords.</summary>
+        private ActionResult TooManyAttempts(Attempt attempt, string what, object model)
+        {
+            if (attempt.NewlyReached != null)
+            {
+                ErrorLog.Current?.Warn("Too many " + what + " attempts; limit reached: " + attempt.NewlyReached);
+            }
+
+            var minutes = Math.Max(1, (int)Math.Ceiling(attempt.RetryAfter.TotalMinutes));
+            Response.StatusCode = 429;
+            Response.TrySkipIisCustomErrors = true;
+            Response.AppendHeader("Retry-After", (minutes * 60).ToString(CultureInfo.InvariantCulture));
+            ModelState.AddModelError(string.Empty, "Too many attempts. Please try again in " + minutes + (minutes == 1 ? " minute." : " minutes."));
+            return View(model);
         }
 
         private void AddErrors(IdentityResult result)

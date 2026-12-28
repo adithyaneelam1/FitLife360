@@ -15,6 +15,13 @@ namespace FitLife360.Web
                 url: "{controller}/{action}/{id}",
                 defaults: new { controller = "Home", action = "Index", id = UrlParameter.Optional },
                 namespaces: new[] { "FitLife360.Web.Controllers" });
+
+            // Addresses that fit no route, such as /a/b/c/d, get the site's own "not found" page.
+            routes.MapRoute(
+                name: "NotFound",
+                url: "{*address}",
+                defaults: new { controller = "Error", action = "Index" },
+                namespaces: new[] { "FitLife360.Web.Controllers" });
         }
     }
 }

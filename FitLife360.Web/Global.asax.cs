@@ -14,6 +14,8 @@ namespace FitLife360.Web
     {
         protected void Application_Start()
         {
+            ErrorLog.Current = new ErrorLog(Server.MapPath("~/App_Data/errors.log"));
+
             // Schema is managed exclusively by EF6 Code First Migrations (Update-Database),
             // never created or altered implicitly at runtime.
             Database.SetInitializer<FitLife360DbContext>(null);
@@ -34,5 +36,28 @@ namespace FitLife360.Web
             BundleConfig.RegisterBundles(BundleTable.Bundles);
             AiConfig.StartLog(Server.MapPath("~/App_Data/ai.log"));
         }
+
+        /// <summary>In production every page needs HTTPS. Local HTTP development has the setting off.</summary>
+        protected void Application_BeginRequest()
+        {
+            var context = new HttpContextWrapper(Context);
+            if (!SiteSettings.RequireHttps || ClientConnection.IsHttps(context.Request))
+            {
+                return;
+            }
+
+            if (Request.HttpMethod == "GET" || Request.HttpMethod == "HEAD")
+            {
+                Response.RedirectPermanent("https://" + Request.Url.Host + Request.RawUrl, false);
+            }
+            else
+            {
+                SiteErrors.ShowFile(context, 403); // what was sent, such as a password, has already travelled unprotected
+            }
+
+            CompleteRequest();
+        }
+
+        protected void Application_Error() => SiteErrors.Handle(this);
     }
 }

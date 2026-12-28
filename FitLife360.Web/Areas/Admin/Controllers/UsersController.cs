@@ -163,7 +163,7 @@ namespace FitLife360.Web.Areas.Admin.Controllers
                 FullName = code.FullName,
                 Email = code.Email,
                 IsLocked = code.IsLocked,
-                Url = Url.Action("ResetPassword", "Account", new { area = "", userId = code.UserId, code = code.Code }, Request.Url.Scheme)
+                Url = Url.Action("ResetPassword", "Account", new { area = "", userId = code.UserId, code = code.Code }, SiteSettings.RequireHttps ? "https" : Request.Url.Scheme)
             });
         }
 

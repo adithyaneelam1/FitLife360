@@ -29,7 +29,7 @@
                         <text>– @(u.IsLockedIndefinitely ? "until an Admin unlocks it" : "until " + u.LockedUntilUtc.Value.ToString("dd MMM yyyy, HH:mm") + " UTC")</text>
                     }
                 </dd>
-                <dt>Failed sign-ins</dt><dd>@u.FailedSignIns</dd>
+                <dt>Wrong password checks</dt><dd>@u.FailedPasswordChecks</dd>
                 <dt>Password</dt><dd>@(u.HasPassword ? "Chosen by the owner" : "Not chosen yet")</dd>
             </dl>
         </section>

@@ -110,7 +110,7 @@ namespace FitLife360.Services.Accounts
             var details = Fill(new UserDetails(), user, await RoleNamesByIdAsync(), now);
             var locked = IsLocked(user, now);
             details.HasPassword = user.PasswordHash != null;
-            details.FailedSignIns = user.AccessFailedCount;
+            details.FailedPasswordChecks = user.AccessFailedCount;
             details.LockedUntilUtc = locked ? user.LockoutEndDateUtc : null;
             details.IsLockedIndefinitely = locked && user.LockoutEndDateUtc >= AccountRules.IndefiniteLockEndUtc;
             details.IsSelf = user.Id == actor.UserId;

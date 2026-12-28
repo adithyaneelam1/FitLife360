@@ -48,6 +48,10 @@ $configPath = Join-Path $site "Web.config"
 [xml]$config = Get-Content $configPath -Raw
 $entry = $config.configuration.connectionStrings.add | Where-Object { $_.name -eq "FitLife360Connection" }
 $entry.connectionString = $connection
+# All tests come from one address; the limits for one account stay as they are.
+foreach ($key in "RateLimit.SignInsPerAddress", "RateLimit.SignUpsPerAddress") {
+    ($config.configuration.appSettings.add | Where-Object { $_.key -eq $key }).value = "100000"
+}
 $config.Save($configPath)
 
 Write-Host "3/4 Creating/migrating database $Database"

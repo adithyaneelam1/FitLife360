@@ -102,6 +102,9 @@
     <Compile Include="Services\DietPlannerTests.cs" />
     <Compile Include="Services\DietPlannerIntegrationTests.cs" />
     <Compile Include="Services\AccountRulesTests.cs" />
+    <Compile Include="Services\AttemptLimiterTests.cs" />
+    <Compile Include="Web\SiteProtectionTests.cs" />
+    <Compile Include="EndToEnd\SiteProtectionEndToEndTests.cs" />
     <Compile Include="Services\UserAdminIntegrationTests.cs" />
     <Compile Include="EndToEnd\AdminUsersEndToEndTests.cs" />
     <Compile Include="Services\AiPrivacyIntegrationTests.cs" />

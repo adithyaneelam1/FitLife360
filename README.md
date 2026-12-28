@@ -219,7 +219,9 @@ Never point the tests at a database that holds real data.
 
 ## Security and privacy
 
-- **Accounts:** passwords are hashed by ASP.NET Identity. Accounts lock for 15 minutes after five failed sign-ins.
+- **Accounts:** passwords are hashed by ASP.NET Identity. Wrong passwords are limited for each account and for each internet address, for 15 minutes. A browser that signed in before has its own limit, so nobody can lock out another person. Sign-ups are limited too.
+- **Errors:** unexpected errors are written to `App_Data/errors.log` without messages, addresses or personal data. Visitors see an error number.
+- **HTTPS:** the Release configuration redirects to HTTPS and sends cookies only over HTTPS. Behind a reverse proxy, set `Site.ProxyAddresses` in `Web.config`.
 - **Roles:** Admin, FoodEditor, Trainer and Member. Admin pages and services both check permissions.
 - **Account changes:** the last active Admin can't be locked, deactivated or lose the role, and Admins can't do this to themselves. Giving Admin access needs the acting Admin's password. Every change is recorded in the account history. Open sessions end within a minute.
 - **Forms:** all actions that change data are protected against forged requests.
