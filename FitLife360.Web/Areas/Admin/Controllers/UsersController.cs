@@ -134,7 +134,7 @@ namespace FitLife360.Web.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> AddRole(string id, string role, string password)
         {
-            return Finish(await Users.AddRoleAsync(id, role, password, CurrentActor), "The role " + AccountRules.KnownRole(role) + " was added.", ToDetails(id));
+            return Finish(await Users.AddRoleAsync(id, role, password, CurrentActor), "The role " + AccountRules.KnownRole(role) + " was added." + (AccountRules.KnownRole(role) == RoleNames.Admin ? " The person has to log in again." : string.Empty), ToDetails(id));
         }
 
         [HttpPost]

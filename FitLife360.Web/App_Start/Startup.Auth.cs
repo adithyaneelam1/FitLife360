@@ -35,7 +35,7 @@ namespace FitLife360.Web
                 Provider = new CookieAuthenticationProvider
                 {
                     // Re-reads the account once a minute: sessions end soon after a password reset, a lock,
-                    // a deactivation or a removed role, and added roles arrive without logging in again.
+                    // a deactivation or a removed role. Added roles arrive without logging in again, except Admin.
                     OnValidateIdentity = SecurityStampValidator.OnValidateIdentity<ApplicationUserManager, ApplicationUser>(
                         validateInterval: TimeSpan.FromMinutes(1),
                         regenerateIdentity: (manager, user) => user.GenerateUserIdentityAsync(manager))

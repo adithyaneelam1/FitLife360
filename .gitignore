@@ -20,6 +20,12 @@ packages/
 
 # Publish / misc
 *.pubxml.user
+*.bak
+*.mdf
+*.ldf
+*.log
+*.pfx
+.env
 **/PublishProfiles/*.pubxml
 App_Data/admin-setup-token.txt
 FitLife360.Web/App_Data/admin-setup-token.txt

@@ -325,6 +325,27 @@ namespace FitLife360.Tests.Services
         }
 
         [TestMethod]
+        public async Task NewPasswordLink_ReplacesTheEarlierOne()
+        {
+            var user = Add("user", RoleNames.Member);
+            var lost = (await Service.CreateResetCodeAsync(user.Id, null, _admin)).Value.Code;
+            var newest = (await Service.CreateResetCodeAsync(user.Id, null, _admin)).Value.Code;
+            Fails(OperationErrorKind.Conflict, await Service.ResetPasswordAsync(user.Id, lost, "Brand-New-2!"));
+            Ok(await Service.ResetPasswordAsync(user.Id, newest, "Brand-New-2!"));
+        }
+
+        [TestMethod]
+        public async Task GivingAdminAccess_CancelsPasswordLinksMadeBefore()
+        {
+            // A Member's link needs no password confirmation, so it must not open an Admin's account later.
+            var user = Add("user", RoleNames.Member);
+            var code = (await Service.CreateResetCodeAsync(user.Id, null, _admin)).Value.Code;
+            Ok(await Service.AddRoleAsync(user.Id, RoleNames.Admin, Password, _admin));
+            Fails(OperationErrorKind.Conflict, await Service.ResetPasswordAsync(user.Id, code, "Brand-New-2!"));
+            Assert.IsTrue(await _users.CheckPasswordAsync(Stored(user.Id), Password));
+        }
+
+        [TestMethod]
         public async Task PasswordLink_IsRefused_ForOwnDeactivatedAndUnconfirmedAdminAccounts()
         {
             Fails(OperationErrorKind.Conflict, await Service.CreateResetCodeAsync(_admin.UserId, Password, _admin));

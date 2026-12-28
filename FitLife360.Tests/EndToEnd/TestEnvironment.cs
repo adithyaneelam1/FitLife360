@@ -120,6 +120,8 @@ namespace FitLife360.Tests.EndToEnd
 
         public string NoSniff { get; set; }
 
+        public string CacheControl { get; set; }
+
         public string Body { get; set; }
     }
 
@@ -290,6 +292,7 @@ namespace FitLife360.Tests.EndToEnd
                     Location = response.Headers["Location"],
                     ContentType = response.ContentType,
                     NoSniff = response.Headers["X-Content-Type-Options"],
+                    CacheControl = response.Headers["Cache-Control"] ?? string.Empty,
                     Body = reader.ReadToEnd()
                 };
             }

@@ -4,6 +4,7 @@ using System.Data.Entity;
 using System.Linq;
 using System.Net;
 using System.Text.RegularExpressions;
+using System.Threading;
 using FitLife360.Common.Constants;
 using FitLife360.Data;
 using FitLife360.Data.Identity;
@@ -170,6 +171,49 @@ namespace FitLife360.Tests.EndToEnd
             {
                 StringAssert.Contains(history, text);
             }
+        }
+
+        /// <summary>Takes a little over a minute: open sessions are compared with the database once a minute.</summary>
+        [TestMethod]
+        public void OpenSessions_FollowAccountChanges_WithinAMinute()
+        {
+            var admin = Admin();
+            var sessions = new Dictionary<string, TestBrowser>();
+            var ids = new Dictionary<string, string>();
+            foreach (var kind in new[] { "locked", "deactivated", "roleremoved", "reset", "editor", "unchanged" })
+            {
+                var email = Email(kind);
+                sessions[kind] = SignIn(email, CreateAccount(email, RoleNames.Member));
+                ids[kind] = User(email).Id;
+                Assert.AreEqual(200, sessions[kind].Get("/dietplanner").Status, kind);
+            }
+
+            var home = admin.Get("/admin/users");
+            Action<string, string, Dictionary<string, string>> change = (action, kind, form) =>
+                Assert.AreEqual(302, admin.PostFrom(home, "/admin/users/" + action + "/" + ids[kind], form).Status, action);
+            change("lock", "locked", Form("duration", "OneDay"));
+            change("deactivate", "deactivated", Form());
+            change("removerole", "roleremoved", Form("role", RoleNames.Member));
+            change("addrole", "editor", Form("role", RoleNames.FoodEditor));
+
+            var link = admin.PostFrom(home, "/admin/users/resetlink/" + ids["reset"]);
+            StringAssert.Contains(link.CacheControl, "no-store", "the page shows a one-time link");
+            var url = new Uri(WebUtility.HtmlDecode(Regex.Match(link.Body, "id=\"reset-link\"[^>]*value=\"([^\"]+)\"").Groups[1].Value)).PathAndQuery;
+            var owner = new TestBrowser(BaseUrl);
+            var page = owner.Get(url);
+            var code = WebUtility.HtmlDecode(Regex.Match(page.Body, "name=\"Code\"[^>]*value=\"([^\"]+)\"").Groups[1].Value);
+            var password = NewPassword();
+            Assert.AreEqual(302, owner.PostFrom(page, "/account/resetpassword", Form("UserId", ids["reset"], "Code", code, "Password", password, "ConfirmPassword", password)).Status);
+
+            Thread.Sleep(TimeSpan.FromSeconds(62));
+            foreach (var kind in new[] { "locked", "deactivated", "roleremoved", "reset" })
+            {
+                Assert.AreEqual(302, sessions[kind].Get("/dietplanner").Status, kind + " must be logged out");
+            }
+
+            Assert.AreEqual(200, sessions["unchanged"].Get("/dietplanner").Status);
+            sessions["editor"].Get("/"); // the check happens on this request, the next one has the new roles
+            Assert.AreEqual(200, sessions["editor"].Get("/admin/foods").Status, "an added role arrives without logging in again");
         }
 
         [TestMethod]

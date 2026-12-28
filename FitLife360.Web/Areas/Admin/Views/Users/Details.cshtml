@@ -190,7 +190,7 @@
     {
         Id = "reset-password",
         Title = "Create a password link for " + u.FullName + "?",
-        Message = "You get a link that works once. The current password keeps working until the owner chooses a new one.",
+        Message = "You get a link that works once; earlier links stop working. The person is logged out, but the current password keeps working until the owner chooses a new one.",
         ActionUrl = Url.Action("ResetLink", new { id = u.Id }),
         ConfirmText = "Create link",
         ConfirmCssClass = "btn-success",

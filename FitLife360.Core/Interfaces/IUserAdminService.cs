@@ -34,7 +34,7 @@ namespace FitLife360.Core.Interfaces
 
         Task<OperationResult> RemoveRoleAsync(string userId, string role, Actor actor);
 
-        /// <summary>For another Admin's account it also needs the acting Admin's own password.</summary>
+        /// <summary>Replaces earlier codes and ends open sessions. For another Admin's account it also needs the acting Admin's own password.</summary>
         Task<OperationResult<PasswordResetCode>> CreateResetCodeAsync(string userId, string actorPassword, Actor actor);
 
         /// <summary>Used by the person who received the link; needs no sign-in, only a valid code.</summary>

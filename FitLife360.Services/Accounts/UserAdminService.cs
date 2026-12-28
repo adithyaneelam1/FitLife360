@@ -305,6 +305,11 @@ namespace FitLife360.Services.Accounts
                 }
 
                 user.Roles.Add(new IdentityUserRole { UserId = user.Id, RoleId = roleId });
+                if (name == RoleNames.Admin)
+                {
+                    EndSessions(user); // also cancels password links made while no confirmation was needed
+                }
+
                 Audit(AccountAuditAction.RoleAdded, user, actor, name);
                 return OperationResult.Success();
             });
@@ -384,6 +389,7 @@ namespace FitLife360.Services.Accounts
                     return OperationResult.Conflict("This account just became an Admin. Reload the page and try again.");
                 }
 
+                EndSessions(user); // earlier links stop working, so a lost one can't be used
                 code = new PasswordResetCode
                 {
                     UserId = user.Id,
@@ -442,7 +448,7 @@ namespace FitLife360.Services.Accounts
             return user.LockoutEnabled && user.LockoutEndDateUtc.HasValue && user.LockoutEndDateUtc.Value > now;
         }
 
-        /// <summary>Sign-in cookies carry the stamp and are refused soon after it changes.</summary>
+        /// <summary>Sign-in cookies and password links carry the stamp: links stop working at once, sessions soon after.</summary>
         private static void EndSessions(ApplicationUser user) => user.SecurityStamp = Guid.NewGuid().ToString();
 
         private static string Reason(string reason)
